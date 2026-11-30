@@ -214,7 +214,9 @@ export default function IbdUploadsScreen() {
                           <IconButton
                             size="small"
                             aria-label={`View ${row.fileName}`}
-                            onClick={() => router.push(`/admin/audit/ibd/${row.id}`)}
+                            onClick={() =>
+                              router.push(`/admin/audit/ibd/${row.id}`)
+                            }
                           >
                             <VisibilityIcon fontSize="small" />
                           </IconButton>

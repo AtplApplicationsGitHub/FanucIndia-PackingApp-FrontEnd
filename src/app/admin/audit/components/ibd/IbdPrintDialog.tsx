@@ -63,7 +63,8 @@ export default function IbdPrintDialog({
       try {
         const res = await fetchWithAuth(API.LOOKUP.PRINTERS);
         const json = await res.json().catch(() => []);
-        if (!res.ok) throw new Error(ibdError(json, "Failed to load printers."));
+        if (!res.ok)
+          throw new Error(ibdError(json, "Failed to load printers."));
         setPrinters(Array.isArray(json) ? json : []);
       } catch (e) {
         showGlobalMessage(
@@ -110,7 +111,12 @@ export default function IbdPrintDialog({
     : `all ${totalRows} rows`;
 
   return (
-    <Dialog open={open} onClose={printing ? undefined : onClose} maxWidth="xs" fullWidth>
+    <Dialog
+      open={open}
+      onClose={printing ? undefined : onClose}
+      maxWidth="xs"
+      fullWidth
+    >
       <DialogTitle
         sx={{
           display: "flex",

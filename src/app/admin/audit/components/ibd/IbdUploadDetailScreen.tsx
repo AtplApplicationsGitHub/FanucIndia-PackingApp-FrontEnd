@@ -29,22 +29,23 @@ import { useIbdUploadRows } from "../../hooks/ibd/useIbdUploadRows";
 import IbdPrintDialog from "./IbdPrintDialog";
 import type { IbdRow } from "../../types/ibd";
 
-const COLUMNS: { label: string; value: (r: IbdRow) => string | number | null }[] =
-  [
-    { label: "EXCEL ROW", value: (r) => r.rowNumber },
-    { label: "INBOUND DELIVERY", value: (r) => r.inboundDelivery },
-    { label: "MATERIAL NUMBER", value: (r) => r.materialNumber },
-    { label: "MATERIAL DESCRIPTION", value: (r) => r.materialDescription },
-    { label: "CUSTOMER NAME", value: (r) => r.customerName },
-    { label: "CUSTOMER M", value: (r) => r.customerM },
-    { label: "FIL PURCHASE", value: (r) => r.filPurchase },
-    { label: "FJ OA NUMBER", value: (r) => r.fjOaNumber },
-    { label: "FJ INVOICE", value: (r) => r.fjInvoice },
-    { label: "INVOICE DATE", value: (r) => r.invoiceDate },
-    { label: "CASE NUMBER", value: (r) => r.caseNumber },
-    { label: "FIL SO NUMBER", value: (r) => r.filSoNumber },
-    { label: "WEIGHT (KG)", value: (r) => r.weightKg },
-  ];
+const COLUMNS: {
+  label: string;
+  value: (r: IbdRow) => string | number | null;
+}[] = [
+  { label: "INBOUND DELIVERY", value: (r) => r.inboundDelivery },
+  { label: "MATERIAL NUMBER", value: (r) => r.materialNumber },
+  { label: "MATERIAL DESCRIPTION", value: (r) => r.materialDescription },
+  { label: "CUSTOMER NAME", value: (r) => r.customerName },
+  { label: "CUSTOMER M", value: (r) => r.customerM },
+  { label: "FIL PURCHASE", value: (r) => r.filPurchase },
+  { label: "FJ OA NUMBER", value: (r) => r.fjOaNumber },
+  { label: "FJ INVOICE", value: (r) => r.fjInvoice },
+  { label: "INVOICE DATE", value: (r) => r.invoiceDate },
+  { label: "CASE NUMBER", value: (r) => r.caseNumber },
+  { label: "FIL SO NUMBER", value: (r) => r.filSoNumber },
+  { label: "WEIGHT (KG)", value: (r) => r.weightKg },
+];
 
 export default function IbdUploadDetailScreen() {
   const theme = useTheme();
@@ -174,7 +175,11 @@ export default function IbdUploadDetailScreen() {
       {/* TABLE */}
       <Box sx={{ px: 2 }}>
         <Box sx={{ width: "100%", bgcolor: "background.paper" }}>
-          <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 0 }}>
+          <TableContainer
+            component={Paper}
+            elevation={0}
+            sx={{ borderRadius: 0 }}
+          >
             <Table
               sx={{
                 minWidth: 650,
