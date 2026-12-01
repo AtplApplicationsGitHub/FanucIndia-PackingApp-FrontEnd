@@ -37,6 +37,20 @@ type Props = {
 const INVALID_PAGE_SIZE = 10;
 const RACK_PAGE_SIZE = 10;
 
+const formatCreatedAt = (value: string | null) => {
+  if (!value) return "-";
+
+  return new Date(value).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  });
+};
+
 export default function LocationPanel({ state }: Props) {
   const theme = useTheme();
   const [deleteTarget, setDeleteTarget] = useState<RackLevel | null>(null);
@@ -53,13 +67,14 @@ export default function LocationPanel({ state }: Props) {
   );
 
   const rackNumbers = selectedLocation?.rackNumbers ?? [];
+  const rackLevels = selectedLocation?.levels ?? [];
 
   const currentRackPage = Math.min(
     rackPage,
     Math.max(0, Math.ceil(rackNumbers.length / RACK_PAGE_SIZE) - 1),
   );
 
-  const visibleRackNumbers = rackNumbers.slice(
+  const visibleRackNumbers = rackLevels.slice(
     currentRackPage * RACK_PAGE_SIZE,
     (currentRackPage + 1) * RACK_PAGE_SIZE,
   );
@@ -108,27 +123,35 @@ export default function LocationPanel({ state }: Props) {
             <Table stickyHeader size="small" sx={{ tableLayout: "fixed" }}>
               <TableHead>
                 <TableRow>
-                  <TableCell sx={{ ...headCell, width: "37%" }}>ID</TableCell>
+                  <TableCell sx={{ ...headCell, width: "10%" }}>ID</TableCell>
 
-                  <TableCell sx={{ ...headCell, width: "38%" }}>
+                  <TableCell sx={{ ...headCell, width: "15%" }}>
                     Plant Code
                   </TableCell>
 
                   <TableCell sx={{ ...headCell, width: "25%" }}>
                     Master Barcode
                   </TableCell>
+
+                  <TableCell sx={{ ...headCell, width: "30%" }}>
+                    Created On
+                  </TableCell>
+
+                  <TableCell sx={{ ...headCell, width: "20%" }}>
+                    Created By
+                  </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {state.loading ? (
                   <TableRow>
-                    <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
                       <CircularProgress size={24} />
                     </TableCell>
                   </TableRow>
                 ) : state.rows.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
                       <Typography color="text.secondary">
                         No items found.
                       </Typography>
@@ -172,6 +195,10 @@ export default function LocationPanel({ state }: Props) {
                           {row.masterBarcode}
                         </Link>
                       </TableCell>
+
+                      <TableCell>{formatCreatedAt(row.createdAt)}</TableCell>
+
+                      <TableCell>{row.createdBy ?? "-"}</TableCell>
                     </TableRow>
                   ))
                 )}
@@ -200,10 +227,10 @@ export default function LocationPanel({ state }: Props) {
           if (!state.deleting) setSelectedLocationId(null);
         }}
         fullWidth
-        maxWidth="xs"
+        maxWidth="md"
         slotProps={{
           paper: {
-            sx: { maxWidth: 340 },
+            sx: { maxWidth: 750 },
           },
         }}
       >
@@ -216,7 +243,7 @@ export default function LocationPanel({ state }: Props) {
             fontSize: "20px",
             letterSpacing: 0.5,
             color: "error.main",
-            pb: 1,
+            pb: 0.5,
             position: "relative",
           }}
         >
@@ -267,6 +294,9 @@ export default function LocationPanel({ state }: Props) {
                 size="small"
                 stickyHeader
                 sx={{
+                  "& .MuiTableBody-root .MuiTableCell-root": {
+                    py: 0.25,
+                  },
                   "& .MuiTableBody-root .MuiTableRow-root:nth-of-type(odd)": {
                     backgroundColor: alpha(theme.palette.primary.main, 0.25),
                   },
@@ -278,13 +308,21 @@ export default function LocationPanel({ state }: Props) {
               >
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ ...headCell, width: "60%" }}>
+                    <TableCell sx={{ ...headCell, width: "20%" }}>
                       Rack Number
+                    </TableCell>
+
+                    <TableCell sx={{ ...headCell, width: "40%" }}>
+                      Created On
+                    </TableCell>
+
+                    <TableCell sx={{ ...headCell, width: "25%" }}>
+                      Created By
                     </TableCell>
 
                     <TableCell
                       align="center"
-                      sx={{ ...headCell, width: "40%" }}
+                      sx={{ ...headCell, width: "15%" }}
                     >
                       Actions
                     </TableCell>
@@ -294,16 +332,22 @@ export default function LocationPanel({ state }: Props) {
                 <TableBody>
                   {visibleRackNumbers.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={2} align="center" sx={{ py: 3 }}>
+                      <TableCell colSpan={4} align="center" sx={{ py: 3 }}>
                         <Typography color="text.secondary">
                           No rack numbers found.
                         </Typography>
                       </TableCell>
                     </TableRow>
                   ) : (
-                    visibleRackNumbers.map((rackNumber) => (
-                      <TableRow key={rackNumber} hover>
-                        <TableCell>{rackNumber}</TableCell>
+                    visibleRackNumbers.map((level) => (
+                      <TableRow key={level.rackNumber} hover>
+                        <TableCell>{level.rackNumber}</TableCell>
+
+                        <TableCell>
+                          {formatCreatedAt(level.createdAt)}
+                        </TableCell>
+
+                        <TableCell>{level.createdBy ?? "-"}</TableCell>
 
                         <TableCell align="center">
                           <Tooltip title="Delete">
@@ -317,7 +361,9 @@ export default function LocationPanel({ state }: Props) {
 
                                   setDeleteTarget({
                                     plantCode: selectedLocation.plantCode,
-                                    rackNumber,
+                                    rackNumber: level.rackNumber,
+                                    createdAt: level.createdAt,
+                                    createdBy: level.createdBy,
                                   });
                                 }}
                               >

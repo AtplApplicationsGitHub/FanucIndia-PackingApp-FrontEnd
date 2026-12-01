@@ -192,11 +192,20 @@ export type LocationRow = {
   plantCode: string;
   masterBarcode: string;
   rackNumbers: string[];
+  createdAt: string | null;
+  createdBy: string | null;
+  levels: {
+    rackNumber: string;
+    createdAt: string | null;
+    createdBy: string | null;
+  }[];
 };
 
 export type RackLevel = {
   plantCode: string;
   rackNumber: string;
+  createdAt: string | null;
+  createdBy: string | null;
 };
 
 export type UploadPreviewRow = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   alpha,
   Paper,
@@ -15,7 +15,9 @@ import {
   useTheme,
   Link as MuiLink,
 } from "@mui/material";
-import AuditTableDialog from "../shared/AuditTableDialog";
+import AuditTableDialog, {
+  type AuditTableColumn,
+} from "../shared/AuditTableDialog";
 import BinOperatorCell from "./BinOperatorCell";
 import type { AuditOperator, AuditRow } from "../../types/audit";
 
@@ -26,6 +28,10 @@ type Props = {
   operators: AuditOperator[];
   operatorsLoading: boolean;
   onAssign: (storageBin: string, operator: AuditOperator) => void;
+  detailTitle?: string;
+  detailColumns?: AuditTableColumn[];
+  detailRow?: (row: AuditRow) => ReactNode[];
+  detailEmptyText?: string;
 };
 
 export default function BomAssignPreview({
@@ -35,6 +41,10 @@ export default function BomAssignPreview({
   operators,
   operatorsLoading,
   onAssign,
+  detailTitle = "MATERIALS",
+  detailColumns = [{ label: "Material" }, { label: "Qty", align: "right" }],
+  detailRow = (r) => [r.materialCode, r.quantity],
+  detailEmptyText = "No materials found.",
 }: Props) {
   const theme = useTheme();
 
@@ -54,13 +64,11 @@ export default function BomAssignPreview({
     }
     return [...seen.values()];
   }, [rows]);
-  // Materials + qty of the clicked location (rows are already parsed in the FE)
+
   const binMaterials = useMemo(
     () =>
-      rows
-        .filter((r) => r.storage === selectedBin)
-        .map((r) => [r.materialCode, r.quantity]),
-    [rows, selectedBin],
+      rows.filter((r) => r.storage === selectedBin).map((r) => detailRow(r)),
+    [rows, selectedBin, detailRow],
   );
   const headSx = {
     fontWeight: 700,
@@ -181,11 +189,11 @@ export default function BomAssignPreview({
       />
       <AuditTableDialog
         open={binOpen}
-        title={`${selectedBin ?? ""} - MATERIALS`}
+        title={`${selectedBin ?? ""} - ${detailTitle}`}
+        columns={detailColumns}
+        emptyText={detailEmptyText}
         showTotalCount
-        columns={[{ label: "Material" }, { label: "Qty", align: "right" }]}
         rows={binMaterials}
-        emptyText="No materials found."
         onClose={() => setBinOpen(false)}
       />
     </Paper>

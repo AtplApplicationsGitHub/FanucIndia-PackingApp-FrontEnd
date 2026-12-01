@@ -5,8 +5,8 @@ export type AuditRow = {
   materialCode: string;
   quantity: number;
   excelRow: number;
-  /** Template upload: operator of this row's storage bin, as written in the file ("Name (email)") */
   operator?: string;
+  ydNumber?: string | null;
 };
 export type BomAudit = {
   id: number;
@@ -50,7 +50,6 @@ export type AuditStatusOption = {
 
 export type BomAuditSummary = Omit<BomAudit, "totalRows" | "mergedRows">;
 
-/** data of POST /bom-audit - one audit per operator in the uploaded template */
 export type CreateBomAuditResult = {
   auditName: string;
   uploadBatchId: string;
@@ -71,7 +70,6 @@ export type BomAuditPagination = {
 export type AuditPagination = BomAuditPagination;
 
 export type AuditListRow = {
-  /** Cycle Count ERP issue-date selection range (date-only values). */
   issueFromDate?: string | null;
   issueToDate?: string | null;
   auditType: string;
@@ -93,7 +91,6 @@ export type AuditListRow = {
   };
   details: Record<string, unknown>;
 };
-/** Operator (role USER) from GET /audit/operators */
 export type AuditOperator = {
   id: number;
   name: string;
@@ -125,7 +122,6 @@ export type BomAuditLocation = {
   materials: BomAuditMaterial[];
 };
 
-/** POST /bom-audit/preview - the Excel as the server read it (nothing saved) */
 export type BomAuditPreview = {
   fileName: string;
   totalLocations: number;
@@ -134,7 +130,6 @@ export type BomAuditPreview = {
   mergedRows: number;
   locations: {
     storageBin: string;
-    /** Operator given in the file (null = to be assigned on the screen) */
     operatorId: number | null;
     operatorName: string | null;
     materials: { materialCode: string; expectedQty: number }[];

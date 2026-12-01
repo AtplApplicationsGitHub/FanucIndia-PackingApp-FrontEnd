@@ -512,6 +512,11 @@ export const API = {
   REASSIGN: (id: number) =>`${API_BASE_URL}/bom-audit/${id}/operator`,
   REPORT: (id: number) => `${API_BASE_URL}/bom-audit/${id}/report`,
 },
+  LOCATION_AUDIT: {
+    BASE: `${API_BASE_URL}/location-audit`,
+    PREVIEW: `${API_BASE_URL}/location-audit/preview`,
+    BY_ID: (id: number) => `${API_BASE_URL}/location-audit/${id}`,
+  },
 };
 
 export type DispatchSoPatchBody = {
