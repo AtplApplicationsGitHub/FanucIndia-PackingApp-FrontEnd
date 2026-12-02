@@ -33,18 +33,18 @@ const COLUMNS: {
   label: string;
   value: (r: IbdRow) => string | number | null;
 }[] = [
-  { label: "INBOUND DELIVERY", value: (r) => r.inboundDelivery },
-  { label: "MATERIAL NUMBER", value: (r) => r.materialNumber },
-  { label: "MATERIAL DESCRIPTION", value: (r) => r.materialDescription },
-  { label: "CUSTOMER NAME", value: (r) => r.customerName },
-  { label: "CUSTOMER M", value: (r) => r.customerM },
-  { label: "FIL PURCHASE", value: (r) => r.filPurchase },
-  { label: "FJ OA NUMBER", value: (r) => r.fjOaNumber },
-  { label: "FJ INVOICE", value: (r) => r.fjInvoice },
-  { label: "INVOICE DATE", value: (r) => r.invoiceDate },
-  { label: "CASE NUMBER", value: (r) => r.caseNumber },
-  { label: "FIL SO NUMBER", value: (r) => r.filSoNumber },
-  { label: "WEIGHT (KG)", value: (r) => r.weightKg },
+  { label: "Inbound delivery", value: (r) => r.inboundDelivery },
+  { label: "Material number", value: (r) => r.materialNumber },
+  { label: "Material description", value: (r) => r.materialDescription },
+  { label: "Customer name", value: (r) => r.customerName },
+  { label: "Customer M", value: (r) => r.customerM },
+  { label: "FIL purchase", value: (r) => r.filPurchase },
+  { label: "FJ OA number", value: (r) => r.fjOaNumber },
+  { label: "FJ invoice", value: (r) => r.fjInvoice },
+  { label: "Invoice date", value: (r) => r.invoiceDate },
+  { label: "Case number", value: (r) => r.caseNumber },
+  { label: "FIL SO number", value: (r) => r.filSoNumber },
+  { label: "Weight (kg)", value: (r) => r.weightKg },
 ];
 
 export default function IbdUploadDetailScreen() {
@@ -74,14 +74,16 @@ export default function IbdUploadDetailScreen() {
 
   const headCellSx = {
     fontWeight: 700,
+    fontFamily: "inherit",
+    fontSize: "0.8rem",
     color: theme.palette.primary.contrastText,
-    whiteSpace: "nowrap" as const,
+    whiteSpace: "normal" as const,
+    lineHeight: 1.2,
   };
   const colSpan = COLUMNS.length + 1;
 
   return (
     <Box sx={{ width: "100%" }}>
-      {/* TOOLBAR: search + print */}
       <Box sx={{ px: 2, pt: 0, pb: 2, mt: -1 }}>
         <Box sx={{ display: "flex", justifyContent: "center" }}>
           <Paper
@@ -182,7 +184,7 @@ export default function IbdUploadDetailScreen() {
           >
             <Table
               sx={{
-                minWidth: 650,
+                minWidth: 0,
                 "& .MuiTableBody-root .MuiTableRow-root:nth-of-type(odd)": {
                   backgroundColor: alpha(theme.palette.primary.main, 0.25),
                 },
@@ -191,15 +193,17 @@ export default function IbdUploadDetailScreen() {
                 },
                 "& .MuiTableCell-root": {
                   borderBottom: "none",
-                  py: 0.5,
-                  px: 1,
-                  fontSize: "0.875rem",
+                  py: 0,
+                  px: 0.75,
+                  fontSize: "0.8rem",
+                  fontFamily: "inherit",
+                  lineHeight: 1.4,
                   whiteSpace: "nowrap",
                 },
               }}
             >
               <TableHead sx={{ bgcolor: theme.palette.primary.main }}>
-                <TableRow sx={{ height: 50 }}>
+                <TableRow sx={{ height: 40 }}>
                   <TableCell padding="checkbox" sx={headCellSx}>
                     <Checkbox
                       size="small"
