@@ -5,6 +5,14 @@ export type IbdUpload = {
   uploadedByName: string;
   uploadedAt: string;
   rowCount: number;
+  printedBy: string | null;
+  printedAt: string | null;
+  printStatus: IbdFilePrintStatus;
+  canPrint: boolean;
+};
+export type IbdPrintHistory = {
+  printedBy: string;
+  printedAt: string | null;
 };
 
 export type IbdRow = {
@@ -23,12 +31,16 @@ export type IbdRow = {
   caseNumber: string | null;
   filSoNumber: string | null;
   weightKg: string | null;
+  printedBy: string | null;
+  printedAt: string | null;
+  printHistory: IbdPrintHistory[];
 };
 
 export type IbdListParams = {
   page: number;
   limit: number;
   search: string;
+  uploadedDate: string;
 };
 
 export type IbdRowsParams = {
@@ -41,3 +53,7 @@ export type IbdPrinter = {
   id: number;
   name: string;
 };
+
+export type IbdPrintMode = "ALL" | "SELECTED";
+
+export type IbdFilePrintStatus = "NOT_PRINTED" | "PENDING" | "SENT" | "UNKNOWN";

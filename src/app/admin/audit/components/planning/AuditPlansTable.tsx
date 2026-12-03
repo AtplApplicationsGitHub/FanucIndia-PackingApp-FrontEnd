@@ -139,8 +139,10 @@ export default function AuditPlansTable({ auditType }: Props) {
   };
 
   // Same rule as the "View" menu item: only these types have a view page
-  const viewAvailable = auditType === "bom" || auditType === "cycle_count";
-
+  const viewAvailable =
+    auditType === "bom" ||
+    auditType === "cycle_count" ||
+    auditType === "location";
   const headCellSx = {
     fontWeight: 700,
     color: theme.palette.primary.contrastText,

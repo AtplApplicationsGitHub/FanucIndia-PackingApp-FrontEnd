@@ -839,7 +839,7 @@ export default function MaterialDataPage() {
               position: "relative",
             }}
           >
-            PRINT ORDER LABEL
+            PRINT
             <IconButton
               onClick={() => setPrintDialogOpen(false)}
               size="small"

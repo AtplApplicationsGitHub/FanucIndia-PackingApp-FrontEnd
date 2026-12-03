@@ -28,6 +28,7 @@ export function useIbdUploadRows(uploadId: number) {
   const [loading, setLoading] = useState(true);
   // Selected row ids are kept across pages
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [selectingAll, setSelectingAll] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
 
   const fetchRows = useCallback(
@@ -98,6 +99,40 @@ export function useIbdUploadRows(uploadId: number) {
     });
 
   const clearSelection = () => setSelected(new Set());
+  const selectAll = async () => {
+    setSelectingAll(true);
+
+    try {
+      const res = await fetchWithAuth(API.IBD_PRINT.PRINT_DATA(uploadId), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          rowIds: [],
+        }),
+      });
+
+      const json = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(ibdError(json, "Failed to select all rows."));
+      }
+
+      if (!Array.isArray(json.data)) {
+        throw new Error("Invalid row data.");
+      }
+
+      setSelected(new Set<number>(json.data.map((row: IbdRow) => row.id)));
+    } catch (e) {
+      showGlobalMessage(
+        e instanceof Error ? e.message : "Failed to select all rows.",
+        "error",
+      );
+    } finally {
+      setSelectingAll(false);
+    }
+  };
 
   return {
     upload,
@@ -110,5 +145,8 @@ export function useIbdUploadRows(uploadId: number) {
     toggleRow,
     togglePage,
     clearSelection,
+    selectingAll,
+    selectAll,
+    refresh: () => fetchRows(params),
   };
 }

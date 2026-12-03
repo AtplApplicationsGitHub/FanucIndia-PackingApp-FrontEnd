@@ -47,13 +47,15 @@ export default function FreeStockDetailDialog({
     setError(null);
     void Promise.all([
       freeStockApi.detail(id, controller.signal),
-      freeStockApi.history(id, page + 1, controller.signal),
+      role === "ADMIN"
+        ? freeStockApi.history(id, page + 1, controller.signal)
+        : Promise.resolve(null),
     ])
       .then(([detail, result]) => {
         if (!controller.signal.aborted) {
           setRow(detail.data);
-          setHistory(result.data);
-          setPagination(result.pagination);
+          setHistory(result?.data ?? []);
+          setPagination(result?.pagination ?? null);
         }
       })
       .catch((reason: unknown) => {
@@ -68,7 +70,7 @@ export default function FreeStockDetailDialog({
         if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
-  }, [id, page]);
+  }, [id, page, role]);
   const detailValue = (key: keyof FreeStockRow) => {
     const column = FREE_STOCK_COLUMNS.find((item) => item.key === key);
     return row && column ? stockCell(row, column) : "—";
@@ -252,27 +254,30 @@ export default function FreeStockDetailDialog({
               Shortage: {row.shortageQty}.
             </Alert>
           )}
-          <Typography fontWeight={700} sx={{ mb: 1, color: "error.main" }}>
-            {role === "ADMIN"
-              ? "Reservation History"
-              : "My Reservation History"}
-          </Typography>
-          <Box sx={{ "& thead th": { textTransform: "none" } }}>
-            <FreeStockDataTable
-              columns={historyColumns}
-              rows={history}
-              rowKey={(entry) => entry.id}
-              stackBelow="md"
-              emptyText="No reservation history."
-              pagination={{
-                count: pagination?.total ?? 0,
-                page,
-                size: 10,
-                onPage: setPage,
-                disabled: busy,
-              }}
-            />
-          </Box>
+          {role === "ADMIN" && (
+            <>
+              <Typography fontWeight={700} sx={{ mb: 1, color: "error.main" }}>
+                Reservation History
+              </Typography>
+
+              <Box sx={{ "& thead th": { textTransform: "none" } }}>
+                <FreeStockDataTable
+                  columns={historyColumns}
+                  rows={history}
+                  rowKey={(entry) => entry.id}
+                  stackBelow="md"
+                  emptyText="No reservation history."
+                  pagination={{
+                    count: pagination?.total ?? 0,
+                    page,
+                    size: 10,
+                    onPage: setPage,
+                    disabled: busy,
+                  }}
+                />
+              </Box>
+            </>
+          )}
         </>
       )}
     </FreeStockDialog>

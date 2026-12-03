@@ -37,3 +37,28 @@ export type CreateLocationAuditResult = {
   storageBinCount: number;
   expectedOrderCount: number;
 };
+export type LocationAuditDetail = {
+  id: number;
+  auditNo: string;
+  auditName: string;
+  plantCode: string;
+  fileName: string;
+  status: string;
+  createdByName: string;
+  createdAt: string;
+  bins: {
+    id: number;
+    storageBin: string;
+    masterBarcode: string;
+    operatorId: number | null;
+    operatorName: string;
+    downloadedAt: string | null;
+    uploadedAt: string | null;
+    expectedOrders: {
+      id: number;
+      rowNumber: number;
+      soNo: string;
+      ydNumber: string | null;
+    }[];
+  }[];
+};

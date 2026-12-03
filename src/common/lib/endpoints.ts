@@ -80,7 +80,8 @@ export const API = {
     IBD_PRINT: {
     UPLOADS: `${API_BASE_URL}/ibd-print/uploads`,
     UPLOAD_BY_ID: (id: number) => `${API_BASE_URL}/ibd-print/uploads/${id}`,
-    PRINT: (id: number) => `${API_BASE_URL}/ibd-print/uploads/${id}/print`,  
+    PRINT: (id: number) => `${API_BASE_URL}/ibd-print/uploads/${id}/print`,
+     PRINT_DATA: (id: number) => `${API_BASE_URL}/ibd-print/uploads/${id}/print-data`,  
 
   },
   LOOKUP: {

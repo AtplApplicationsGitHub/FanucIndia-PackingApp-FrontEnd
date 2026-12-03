@@ -18,15 +18,18 @@ import {
   TablePagination,
   TableRow,
   Typography,
+  Tooltip,
   useTheme,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import PrintIcon from "@mui/icons-material/Print";
-
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import { formatDateTimeIST } from "@/common/utils/dateTime";
 import CommonButton from "@/common/components/CommonButton";
 import { useIbdUploadRows } from "../../hooks/ibd/useIbdUploadRows";
 import IbdPrintDialog from "./IbdPrintDialog";
+import AuditTableDialog from "../shared/AuditTableDialog";
 import type { IbdRow } from "../../types/ibd";
 
 const COLUMNS: {
@@ -44,7 +47,6 @@ const COLUMNS: {
   { label: "Invoice date", value: (r) => r.invoiceDate },
   { label: "Case number", value: (r) => r.caseNumber },
   { label: "FIL SO number", value: (r) => r.filSoNumber },
-  { label: "Weight (kg)", value: (r) => r.weightKg },
 ];
 
 export default function IbdUploadDetailScreen() {
@@ -63,10 +65,12 @@ export default function IbdUploadDetailScreen() {
     toggleRow,
     togglePage,
     clearSelection,
+    refresh,
   } = useIbdUploadRows(uploadId);
 
   const [searchInput, setSearchInput] = useState(params.search);
   const [printOpen, setPrintOpen] = useState(false);
+  const [historyRow, setHistoryRow] = useState<IbdRow | null>(null);
 
   const pageSelectedCount = rows.filter((r) => selected.has(r.id)).length;
   const allOnPage = rows.length > 0 && pageSelectedCount === rows.length;
@@ -80,7 +84,7 @@ export default function IbdUploadDetailScreen() {
     whiteSpace: "normal" as const,
     lineHeight: 1.2,
   };
-  const colSpan = COLUMNS.length + 1;
+  const colSpan = COLUMNS.length + 2;
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -151,25 +155,13 @@ export default function IbdUploadDetailScreen() {
                 <SearchIcon sx={{ fontSize: 20 }} />
               </IconButton>
             </Box>
-
             <CommonButton
               onClick={() => setPrintOpen(true)}
-              disabled={pagination.total === 0}
+              disabled={loading || printOpen || selected.size === 0}
               startIcon={<PrintIcon />}
             >
               PRINT{selected.size ? ` (${selected.size})` : ""}
             </CommonButton>
-
-            {selected.size > 0 && (
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{ cursor: "pointer", textDecoration: "underline" }}
-                onClick={clearSelection}
-              >
-                Clear selection
-              </Typography>
-            )}
           </Paper>
         </Box>
       </Box>
@@ -210,7 +202,7 @@ export default function IbdUploadDetailScreen() {
                       checked={allOnPage}
                       indeterminate={someOnPage}
                       onChange={togglePage}
-                      disabled={rows.length === 0}
+                      disabled={loading || printOpen || rows.length === 0}
                       inputProps={{ "aria-label": "select all rows on page" }}
                       sx={{
                         color: theme.palette.primary.contrastText,
@@ -219,6 +211,9 @@ export default function IbdUploadDetailScreen() {
                         },
                       }}
                     />
+                  </TableCell>
+                  <TableCell sx={headCellSx} align="center">
+                    Actions
                   </TableCell>
                   {COLUMNS.map((c) => (
                     <TableCell key={c.label} sx={headCellSx}>
@@ -251,11 +246,23 @@ export default function IbdUploadDetailScreen() {
                         <Checkbox
                           size="small"
                           checked={selected.has(row.id)}
+                          disabled={loading || printOpen}
                           onChange={() => toggleRow(row.id)}
                           inputProps={{
                             "aria-label": `select row ${row.rowNumber}`,
                           }}
                         />
+                      </TableCell>
+                      <TableCell align="center">
+                        <Tooltip title="Print history" arrow>
+                          <IconButton
+                            size="small"
+                            aria-label={`Print history for row ${row.rowNumber}`}
+                            onClick={() => setHistoryRow(row)}
+                          >
+                            <InfoOutlinedIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
                       </TableCell>
                       {COLUMNS.map((c) => (
                         <TableCell key={c.label}>
@@ -288,12 +295,37 @@ export default function IbdUploadDetailScreen() {
         </Box>
       </Box>
 
+      <AuditTableDialog
+        open={historyRow !== null}
+        title="PRINT HISTORY"
+        columns={[{ label: "Printed By" }, { label: "Printed At" }]}
+        rows={(historyRow?.printHistory ?? []).map((entry) => [
+          entry.printedBy ?? "-",
+          entry.printedAt ? formatDateTimeIST(entry.printedAt) : "-",
+        ])}
+        emptyText={
+          historyRow?.printHistory === undefined
+            ? "Print history is unavailable."
+            : "No print history found."
+        }
+        showSerialNumber={false}
+        onClose={() => setHistoryRow(null)}
+      />
+
       <IbdPrintDialog
         open={printOpen}
         onClose={() => setPrintOpen(false)}
         uploadId={uploadId}
+        mode="SELECTED"
         rowIds={Array.from(selected)}
         totalRows={upload?.rowCount ?? pagination.total}
+        onSuccess={() => {
+          clearSelection();
+          void refresh();
+        }}
+        onFailure={() => {
+          void refresh();
+        }}
       />
     </Box>
   );

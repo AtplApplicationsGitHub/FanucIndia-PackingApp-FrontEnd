@@ -35,7 +35,10 @@ export default function AuditProgressDetail({
   auditId,
   view,
 }: Props) {
-  const themed = auditType === "bom" || auditType === "cycle_count";
+  const themed =
+    auditType === "bom" ||
+    auditType === "cycle_count" ||
+    auditType === "location";
   const compact = false;
   const [uploadsOpen, setUploadsOpen] = useState(false);
   const [status, setStatus] = useState(view.status);

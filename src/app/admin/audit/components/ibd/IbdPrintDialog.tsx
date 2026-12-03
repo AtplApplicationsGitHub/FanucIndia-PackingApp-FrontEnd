@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogActions,
@@ -11,7 +11,7 @@ import {
   InputLabel,
   MenuItem,
   Select,
-  TextField,
+  // TextField,
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -20,32 +20,35 @@ import CommonButton from "@/common/components/CommonButton";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import { showGlobalMessage } from "../../utils/auditEvents";
 import { ibdError } from "../../hooks/ibd/useIbdUploads";
-import type { IbdPrinter } from "../../types/ibd";
+import type { IbdPrinter, IbdPrintMode } from "../../types/ibd";
 
 type Props = {
   open: boolean;
   onClose: () => void;
   uploadId: number;
-  /** Selected row ids. Empty = print every row of the upload. */
+  mode: IbdPrintMode;
   rowIds: number[];
   totalRows: number;
+  onSuccess: () => void;
+  onFailure: () => void;
 };
-
-/** Same "PRINT ORDER LABEL" dialog and printers API as the order page. */
 export default function IbdPrintDialog({
   open,
   onClose,
   uploadId,
+  mode,
   rowIds,
   totalRows,
+  onSuccess,
+  onFailure,
 }: Props) {
   const [printers, setPrinters] = useState<IbdPrinter[]>([]);
   const [selectedPrinter, setSelectedPrinter] = useState<number | "">("");
-  const [quantity, setQuantity] = useState(1);
+  // const [quantity, setQuantity] = useState(1);
   const [printing, setPrinting] = useState(false);
+  const submitting = useRef(false);
   const [userId, setUserId] = useState<string | number | null>(null);
 
-  // Remembered printer (same localStorage key as the order page) + printers list
   useEffect(() => {
     if (!open) return;
     try {
@@ -55,9 +58,7 @@ export default function IbdPrintDialog({
         ? localStorage.getItem(`printer_pref_${user.id}`)
         : null;
       if (saved) setSelectedPrinter(Number(saved));
-    } catch {
-      /* ignore */
-    }
+    } catch {}
 
     void (async () => {
       try {
@@ -75,40 +76,60 @@ export default function IbdPrintDialog({
     })();
   }, [open]);
 
+  const invalidSelection =
+    mode === "SELECTED" ? rowIds.length === 0 : totalRows === 0;
+
   const handlePrint = async () => {
-    if (selectedPrinter === "") return;
+    if (submitting.current || selectedPrinter === "" || invalidSelection) {
+      return;
+    }
+
+    submitting.current = true;
     setPrinting(true);
+
     try {
       const res = await fetchWithAuth(API.IBD_PRINT.PRINT(uploadId), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           printerId: Number(selectedPrinter),
-          quantity,
-          ...(rowIds.length ? { rowIds } : {}),
+          mode,
+          ...(mode === "SELECTED" ? { rowIds } : {}),
         }),
       });
+
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(ibdError(json, "Failed to print labels."));
+
+      if (!res.ok) {
+        throw new Error(ibdError(json, "Failed to print labels."));
+      }
 
       showGlobalMessage(
         `Print job submitted (${json.totalLabels ?? 0} labels).`,
         "success",
       );
+
+      onSuccess();
       onClose();
     } catch (e) {
       showGlobalMessage(
         e instanceof Error ? e.message : "Failed to print labels.",
         "error",
       );
+
+      onFailure();
+
+      if (mode === "ALL") {
+        onClose();
+      }
     } finally {
+      submitting.current = false;
       setPrinting(false);
     }
   };
 
-  const rowText = rowIds.length
-    ? `${rowIds.length} selected row${rowIds.length > 1 ? "s" : ""}`
-    : `all ${totalRows} rows`;
 
   return (
     <Dialog
@@ -130,7 +151,7 @@ export default function IbdPrintDialog({
           position: "relative",
         }}
       >
-        PRINT ORDER LABEL
+        PRINT
         <IconButton
           onClick={onClose}
           size="small"
@@ -168,22 +189,27 @@ export default function IbdPrintDialog({
           </Select>
         </FormControl>
 
-        <TextField
-          label="Quantity"
-          type="number"
-          size="small"
-          value={quantity}
-          onChange={(e) => {
-            let val = parseInt(e.target.value, 10);
-            if (isNaN(val)) val = 1;
-            if (val > 10) val = 10;
-            if (val < 1) val = 1;
-            setQuantity(val);
-          }}
-          inputProps={{ min: 1, max: 10 }}
-          helperText={`Copies per row - printing ${rowText}`}
-          fullWidth
-        />
+        {/* {mode === "SELECTED" && (
+  <TextField
+    label="Quantity"
+    type="number"
+    size="small"
+    value={quantity}
+    onChange={(e) => {
+      let val = parseInt(e.target.value, 10);
+      if (isNaN(val)) val = 1;
+      if (val > 10) val = 10;
+      if (val < 1) val = 1;
+      setQuantity(val);
+    }}
+    inputProps={{ min: 1, max: 10 }}
+    helperText={`Copies per row - printing ${rowText}`}
+    fullWidth
+  />
+)} */}
+
+        <Typography variant="caption" color="text.secondary">
+        </Typography>
         {printers.length === 0 && (
           <Typography variant="caption" color="text.secondary">
             No printers found.
@@ -193,7 +219,7 @@ export default function IbdPrintDialog({
       <DialogActions sx={{ px: 3, pb: 2 }}>
         <CommonButton
           onClick={handlePrint}
-          disabled={printing || selectedPrinter === ""}
+          disabled={printing || selectedPrinter === "" || invalidSelection}
         >
           {printing ? "PRINTING..." : "PRINT"}
         </CommonButton>

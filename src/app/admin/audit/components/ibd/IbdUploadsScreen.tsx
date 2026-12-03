@@ -19,18 +19,29 @@ import {
   Tooltip,
   Typography,
   useTheme,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  TextField,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-
-import { formatDateIST } from "@/common/utils/dateTime";
+import PrintIcon from "@mui/icons-material/Print";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import { formatDateTimeIST } from "@/common/utils/dateTime";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import { useIbdUploads } from "../../hooks/ibd/useIbdUploads";
+import IbdPrintDialog from "./IbdPrintDialog";
+import type { IbdUpload } from "../../types/ibd";
 import { showGlobalMessage } from "../../utils/auditEvents";
 
-const UPLOAD_HINT =
-  "Upload a .xlsx file. Row 1 must contain the IBD Print column headers.";
+const UPLOAD_HINT = "Upload a .xlsx file.";
 
 export default function IbdUploadsScreen() {
   const theme = useTheme();
@@ -42,11 +53,21 @@ export default function IbdUploadsScreen() {
     loading,
     uploading,
     updateParams,
+    refresh,
     upload,
   } = useIbdUploads();
 
   const [searchInput, setSearchInput] = useState(params.search);
 
+  const [printUpload, setPrintUpload] = useState<IbdUpload | null>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+
+  const [actionRow, setActionRow] = useState<IbdUpload | null>(null);
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+    setActionRow(null);
+  };
   const headCellSx = {
     fontWeight: 700,
     color: theme.palette.primary.contrastText,
@@ -103,7 +124,7 @@ export default function IbdUploadsScreen() {
             >
               <InputBase
                 sx={{ ml: 1, flex: 1, fontSize: "14px" }}
-                placeholder="Search ID, file name or uploaded by"
+                placeholder="Search "
                 inputProps={{ "aria-label": "search uploads" }}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -124,8 +145,40 @@ export default function IbdUploadsScreen() {
                 <SearchIcon sx={{ fontSize: 20 }} />
               </IconButton>
             </Box>
+            {/* UPLOADED DATE FILTER */}
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label="Date"
+                format="DD-MM-YYYY"
+                value={params.uploadedDate ? dayjs(params.uploadedDate) : null}
+                minDate={dayjs().subtract(6, "day").startOf("day")}
+                maxDate={dayjs().endOf("day")}
+                disableFuture
+                onChange={(value, context) => {
+                  if (context.validationError) return;
 
-            {/* UPLOAD: the file is sent as soon as it is picked */}
+                  updateParams({
+                    uploadedDate: value ? value.format("YYYY-MM-DD") : "",
+                    page: 1,
+                  });
+                }}
+                slotProps={{
+                  field: {
+                    clearable: true,
+                  },
+                  textField: {
+                    size: "small",
+                    sx: {
+                      width: { xs: "100%", sm: 185 },
+                      "& .MuiInputBase-root": {
+                        height: 40,
+                        fontSize: "14px",
+                      },
+                    },
+                  },
+                }}
+              />
+            </LocalizationProvider>
             <Box sx={{ minWidth: 0, display: "flex", alignItems: "center" }}>
               <ExcelUploadButton
                 file={null}
@@ -175,29 +228,31 @@ export default function IbdUploadsScreen() {
               }}
             >
               <TableHead sx={{ bgcolor: theme.palette.primary.main }}>
-                <TableRow sx={{ height: 50 }}>
-                  <TableCell sx={headCellSx}>ID</TableCell>
-                  <TableCell sx={headCellSx}>FILE NAME</TableCell>
-                  <TableCell sx={headCellSx}>UPLOADED BY</TableCell>
-                  <TableCell sx={headCellSx}>UPLOADED AT</TableCell>
-                  <TableCell sx={headCellSx} align="right">
+                <TableRow sx={{ height: 40 }}>
+                  <TableCell sx={{ ...headCellSx, width: "1%" }} align="center">
                     ACTIONS
                   </TableCell>
+                  <TableCell sx={headCellSx}>FILE NAME</TableCell>
+                  <TableCell sx={headCellSx}>TOTAL ROWS</TableCell>
+                  <TableCell sx={headCellSx}>UPLOADED BY</TableCell>
+                  <TableCell sx={headCellSx}>UPLOADED AT</TableCell>
+                  <TableCell sx={headCellSx}>PRINTED BY</TableCell>
+                  <TableCell sx={headCellSx}>PRINTED AT</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
                       <CircularProgress size={24} />
                     </TableCell>
                   </TableRow>
                 ) : uploads.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
-                        {params.search
-                          ? "No uploads match your search."
+                        {params.search || params.uploadedDate
+                          ? "No uploads match your filters."
                           : "No uploads yet."}
                       </Typography>
                     </TableCell>
@@ -205,23 +260,26 @@ export default function IbdUploadsScreen() {
                 ) : (
                   uploads.map((row) => (
                     <TableRow key={row.id}>
-                      <TableCell>{row.id}</TableCell>
-                      <TableCell>{row.fileName}</TableCell>
-                      <TableCell>{row.uploadedByName}</TableCell>
-                      <TableCell>{formatDateIST(row.uploadedAt)}</TableCell>
-                      <TableCell align="right" sx={{ width: "1%" }}>
-                        <Tooltip title="View" arrow>
+                      <TableCell align="center" sx={{ width: "1%" }}>
+                        <Tooltip title="Actions" arrow>
                           <IconButton
                             size="small"
-                            aria-label={`View ${row.fileName}`}
-                            onClick={() =>
-                              router.push(`/admin/audit/ibd/${row.id}`)
-                            }
+                            aria-label={`Actions for ${row.fileName}`}
+                            onClick={(e) => {
+                              setAnchorEl(e.currentTarget);
+                              setActionRow(row);
+                            }}
                           >
-                            <VisibilityIcon fontSize="small" />
+                            <MoreVertIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
                       </TableCell>
+                      <TableCell>{row.fileName}</TableCell>
+                      <TableCell>{row.rowCount}</TableCell>
+                      <TableCell>{row.uploadedByName}</TableCell>
+                      <TableCell>{formatDateTimeIST(row.uploadedAt)}</TableCell>
+                      <TableCell>{row.printedBy ?? "-"}</TableCell>
+                      <TableCell>{formatDateTimeIST(row.printedAt)}</TableCell>
                     </TableRow>
                   ))
                 )}
@@ -247,6 +305,64 @@ export default function IbdUploadsScreen() {
           />
         </Box>
       </Box>
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "left",
+        }}
+        transformOrigin={{
+          vertical: "top",
+          horizontal: "left",
+        }}
+      >
+        <MenuItem
+          disabled={loading || actionRow?.canPrint !== true || !!printUpload}
+          onClick={() => {
+            if (!actionRow || !actionRow.canPrint) return;
+
+            setPrintUpload(actionRow);
+            handleMenuClose();
+          }}
+        >
+          <ListItemIcon>
+            <PrintIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Print</ListItemText>
+        </MenuItem>
+
+        <MenuItem
+          onClick={() => {
+            if (!actionRow) return;
+
+            router.push(`/admin/audit/ibd/${actionRow.id}`);
+            handleMenuClose();
+          }}
+        >
+          <ListItemIcon>
+            <VisibilityIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>View</ListItemText>
+        </MenuItem>
+      </Menu>
+      {printUpload && (
+        <IbdPrintDialog
+          open
+          onClose={() => setPrintUpload(null)}
+          uploadId={printUpload.id}
+          mode="ALL"
+          rowIds={[]}
+          totalRows={printUpload.rowCount}
+          onSuccess={() => {
+            void refresh();
+          }}
+          onFailure={() => {
+            void refresh();
+          }}
+        />
+      )}
     </Box>
   );
 }

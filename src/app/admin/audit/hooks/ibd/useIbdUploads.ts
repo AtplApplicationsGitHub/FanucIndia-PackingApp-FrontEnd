@@ -36,6 +36,7 @@ export function useIbdUploads() {
     page: 1,
     limit: 10,
     search: "",
+    uploadedDate: "",
   });
   const [uploads, setUploads] = useState<IbdUpload[]>([]);
   const [pagination, setPagination] =
@@ -55,6 +56,9 @@ export function useIbdUploads() {
         limit: String(p.limit),
       });
       if (p.search) qs.set("search", p.search);
+      if (p.uploadedDate) {
+        qs.set("uploadedDate", p.uploadedDate);
+      }
 
       const res = await fetchWithAuth(`${API.IBD_PRINT.UPLOADS}?${qs}`, {
         signal: controller.signal,
@@ -68,9 +72,11 @@ export function useIbdUploads() {
       setUploads(list);
       setPagination(meta);
 
-      // Current page became empty (e.g. after a delete) -> last page with data
       if (list.length === 0 && p.page > 1) {
-        setParams((prev) => ({ ...prev, page: Math.max(1, meta.totalPages) }));
+        setParams((prev) => ({
+          ...prev,
+          page: 1,
+        }));
       }
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
@@ -114,7 +120,12 @@ export function useIbdUploads() {
         "success",
       );
       // Newest upload is first: clear the search and go to page 1
-      setParams((prev) => ({ ...prev, page: 1, search: "" }));
+      setParams((prev) => ({
+        ...prev,
+        page: 1,
+        search: "",
+        uploadedDate: "",
+      }));
     } catch (e) {
       showGlobalMessage(
         e instanceof Error ? e.message : "Failed to upload file.",
@@ -132,6 +143,7 @@ export function useIbdUploads() {
     loading,
     uploading,
     updateParams,
+    refresh: () => fetchList(params),
     upload,
   };
 }
