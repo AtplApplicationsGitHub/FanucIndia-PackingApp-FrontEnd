@@ -204,6 +204,7 @@ export default function ReconciliationPanel({
         id: r.excelRow,
         storageBin: r.storage,
         materialCode: r.materialCode,
+        ydNumber: r.ydNumber,
         expectedQty: r.quantity,
         scannedQty: null,
         pending: true,

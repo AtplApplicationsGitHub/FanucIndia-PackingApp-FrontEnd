@@ -188,7 +188,7 @@ export default function AuditProgressDetail({
         auditType={auditType}
         auditId={auditId}
         auditStatus={status}
-        pending={!themed || status === "ASSIGNED"}
+        pending={!themed || status === "ASSIGNED" || auditType === "location"}
         expectedLines={view.totalItems}
         onAuditStatusChange={setStatus}
         onClosedAtChange={setClosedAt}
@@ -302,6 +302,7 @@ export default function AuditProgressDetail({
     </Box>
   );
 }
+// Infocard component for displaying audit details in a card format
 function InfoCard({
   icon,
   label,

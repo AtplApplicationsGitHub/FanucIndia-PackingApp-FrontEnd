@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import AuditDetailScreen from "../../../components/reconciliation/AuditDetailScreen";
+import AuditDetailScreen from "@/app/admin/audit/components/reconciliation/AuditDetailScreen";
 
 export default function AuditViewPage() {
   return (

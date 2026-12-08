@@ -44,6 +44,7 @@ function PlanningAuditDetail({
 
   const backToPlanning = () => router.push(planningRoute(auditType));
 
+  // Check for invalid auditId or loading state
   if (!Number.isInteger(auditId) || auditId <= 0) {
     return <ErrorState message="Invalid audit." onBack={backToPlanning} />;
   }

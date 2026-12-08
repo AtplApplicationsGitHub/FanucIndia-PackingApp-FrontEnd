@@ -8,7 +8,7 @@ import type { LocationAuditDetail } from "../../types/locationAudit";
 export function useLocationAuditDetail(id: number | null) {
   const [detail, setDetail] = useState<LocationAuditDetail | null>(null);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(id !== null);
   const [error, setError] = useState("");
 
   useEffect(() => {
