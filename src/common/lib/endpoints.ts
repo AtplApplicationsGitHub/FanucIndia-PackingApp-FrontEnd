@@ -25,6 +25,8 @@ export const API = {
       page?: number;
       limit?: number;
       search?: string;
+      zoneId?: number;
+      reservedDays?: string;
     }) => {
       const query = new URLSearchParams();
 
@@ -33,7 +35,10 @@ export const API = {
       if (params?.limit !== undefined) query.set("limit", String(params.limit));
 
       if (params?.search) query.set("search", params.search);
-
+      if (params?.zoneId !== undefined)
+        query.set("zoneId", String(params.zoneId));
+      if (params?.reservedDays && params.reservedDays !== "ALL")
+        query.set("reservedDays", params.reservedDays);
       const suffix = query.toString();
 
       return `${API_BASE_URL}/free-stock/distinct-so${

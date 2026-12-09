@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Box, IconButton, Stack, Tooltip } from "@mui/material";
+import {
+  Box,
+  IconButton,
+  Stack,
+  Tooltip,
+  MenuItem,
+  TextField,
+} from "@mui/material";
+import ClearIcon from "@mui/icons-material/Clear";
 
 import { Eye, FileSpreadsheet, LockOpen } from "lucide-react";
 
@@ -15,6 +23,8 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import type {
   FreeStockDistinctSoRow,
   FreeStockPagination,
+  FreeStockReservedDays,
+  FreeStockZone,
 } from "../../../types/freeStock";
 
 import AuditStatusPill from "../../shared/AuditStatusPill";
@@ -24,10 +34,11 @@ import FreeStockSoDetailDialog from "./FreeStockSoDetailDialog";
 import FreeStockSoReleaseDialog from "./FreeStockSoReleaseDialog";
 
 type Props = {
+  zones: FreeStockZone[];
   onChanged: () => void;
 };
 
-export default function FreeStockSoTable({ onChanged }: Props) {
+export default function FreeStockSoTable({ zones, onChanged }: Props) {
   const [rows, setRows] = useState<FreeStockDistinctSoRow[]>([]);
 
   const [pagination, setPagination] = useState<FreeStockPagination | null>(
@@ -36,6 +47,9 @@ export default function FreeStockSoTable({ onChanged }: Props) {
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [zoneId, setZoneId] = useState<number | "">("");
+  const [reservedDays, setReservedDays] =
+    useState<FreeStockReservedDays>("ALL");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
@@ -66,6 +80,8 @@ export default function FreeStockSoTable({ onChanged }: Props) {
           page: page + 1,
           limit: pageSize,
           search,
+          zoneId: zoneId === "" ? undefined : zoneId,
+          reservedDays,
         },
         controller.signal,
       )
@@ -98,7 +114,7 @@ export default function FreeStockSoTable({ onChanged }: Props) {
       });
 
     return () => controller.abort();
-  }, [page, pageSize, search, version]);
+  }, [page, pageSize, search, zoneId, reservedDays, version]);
 
   const applySearch = (value: string) => {
     setSearch(value.trim());
@@ -145,6 +161,69 @@ export default function FreeStockSoTable({ onChanged }: Props) {
               applySearch("");
             }}
           />
+          <TextField
+            select
+            size="small"
+            label="Zone"
+            value={zoneId}
+            slotProps={{
+              select: { displayEmpty: true },
+              inputLabel: { shrink: true },
+            }}
+            onChange={(event) => {
+              setZoneId(
+                event.target.value === "" ? "" : Number(event.target.value),
+              );
+              setPage(0);
+            }}
+            sx={{
+              width: { xs: "100%", sm: 130 },
+              "& .MuiInputBase-root": { height: 38, fontSize: 14 },
+            }}
+          >
+            <MenuItem value="">All zones</MenuItem>
+            {zones.map((zone) => (
+              <MenuItem key={zone.id} value={zone.id}>
+                {zone.name}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          <TextField
+            select
+            size="small"
+            label="Reserved Days"
+            value={reservedDays}
+            onChange={(event) => {
+              setReservedDays(event.target.value as FreeStockReservedDays);
+              setPage(0);
+            }}
+            sx={{
+              width: { xs: "100%", sm: 150 },
+              "& .MuiInputBase-root": { height: 38, fontSize: 14 },
+            }}
+          >
+            <MenuItem value="ALL">All</MenuItem>
+            <MenuItem value="0_30">0–30 days</MenuItem>
+            <MenuItem value="31_90">31–90 days</MenuItem>
+            <MenuItem value="OVER_90">More than 90 days</MenuItem>
+          </TextField>
+
+          {(zoneId !== "" || reservedDays !== "ALL") && (
+            <Tooltip title="Clear filters">
+              <IconButton
+                size="small"
+                aria-label="Clear reservation filters"
+                onClick={() => {
+                  setZoneId("");
+                  setReservedDays("ALL");
+                  setPage(0);
+                }}
+              >
+                <ClearIcon sx={{ fontSize: 20 }} />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       </Box>
 

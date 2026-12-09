@@ -180,7 +180,7 @@ export default function FreeStockAdminScreen({
         }}
       >
         {soView ? (
-          <FreeStockSoTable onChanged={refresh} />
+          <FreeStockSoTable zones={stock.zones} onChanged={refresh} />
         ) : (
           <>
             <Box sx={{ px: 2, py: 1 }}>

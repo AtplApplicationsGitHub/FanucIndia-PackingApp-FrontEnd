@@ -88,6 +88,8 @@ export const freeStockApi = {
       page?: number;
       limit?: number;
       search?: string;
+      zoneId?: number;
+      reservedDays?: string;
     } = {},
     signal?: AbortSignal,
   ) =>
