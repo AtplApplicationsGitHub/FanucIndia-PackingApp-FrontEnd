@@ -206,12 +206,15 @@ export type BulkReservationResult = BulkReservationPreview & {
 };
 export type FreeStockDistinctSoRow = {
   soNumber: string;
-  requestedBy: string | null;
-  requestedAt: string | null;
+  reservedBy: string | null;
+  reservedZone: string | null;
+  reservedAt: string | null;
+  reservedDays: number | null;
   rowCount: number;
+  stockQty: string;
   reservedQty: string;
+  status: "RESERVED";
 };
-
 export type FreeStockDistinctSoResponse = {
   distinctSoCount: number;
   data: FreeStockDistinctSoRow[];

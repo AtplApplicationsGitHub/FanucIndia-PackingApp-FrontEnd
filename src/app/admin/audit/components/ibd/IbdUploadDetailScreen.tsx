@@ -165,7 +165,6 @@ export default function IbdUploadDetailScreen() {
           </Paper>
         </Box>
       </Box>
-
       {/* TABLE */}
       <Box sx={{ px: 2 }}>
         <Box sx={{ width: "100%", bgcolor: "background.paper" }}>
@@ -294,21 +293,34 @@ export default function IbdUploadDetailScreen() {
           />
         </Box>
       </Box>
-
       <AuditTableDialog
         open={historyRow !== null}
         title="PRINT HISTORY"
-        columns={[{ label: "Printed By" }, { label: "Printed At" }]}
-        rows={(historyRow?.printHistory ?? []).map((entry) => [
-          entry.printedBy ?? "-",
-          entry.printedAt ? formatDateTimeIST(entry.printedAt) : "-",
-        ])}
+        width={850}
+        serialColumnWidth={45}
+        showSerialNumber={true}
+        columns={[
+          { label: "Status", width: 90 },
+          { label: "Error", width: 250 },
+          { label: "Printed By", width: 120 },
+          { label: "Printed At", width: 180 },
+        ]}
+        rows={(historyRow?.printHistory ?? []).map((entry) => {
+          const date =
+            entry.printedAt ?? entry.completedAt ?? entry.attemptedAt;
+
+          return [
+            entry.status ?? "-",
+            entry.error || "-",
+            entry.printedBy ?? "-",
+            date ? formatDateTimeIST(date) : "-",
+          ];
+        })}
         emptyText={
           historyRow?.printHistory === undefined
             ? "Print history is unavailable."
             : "No print history found."
         }
-        showSerialNumber={false}
         onClose={() => setHistoryRow(null)}
       />
 

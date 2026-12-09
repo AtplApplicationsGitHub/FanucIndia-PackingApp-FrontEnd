@@ -103,6 +103,17 @@ export const freeStockApi = {
     );
     return response.blob();
   },
+  viewSo: (soNumber: string, page = 1, limit = 10, signal?: AbortSignal) =>
+    request<{
+      data: FreeStockRow[];
+      pagination: FreeStockPagination;
+    }>(API.FREE_STOCK.DISTINCT_SO_DETAILS(soNumber, page, limit), { signal }),
+
+  releaseSo: (soNumber: string) =>
+    request<{
+      message: string;
+      data: { releasedRows: number };
+    }>(API.FREE_STOCK.DISTINCT_SO_RELEASE, post({ soNumber })),
   // View details
   detail: (id: number, signal?: AbortSignal) =>
     request<{ data: FreeStockRow }>(API.FREE_STOCK.STOCK_BY_ID(id), { signal }),

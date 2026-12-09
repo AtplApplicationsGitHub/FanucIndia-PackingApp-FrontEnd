@@ -21,46 +21,65 @@ function buildManualFgLocationQuery(params?: ManualFgLocationQuery) {
 
 export const API = {
   FREE_STOCK: {
-   DISTINCT_SO: (params?: {
-  page?: number;
-  limit?: number;
-  search?: string;
-}) => {
-  const query = new URLSearchParams();
+    DISTINCT_SO: (params?: {
+      page?: number;
+      limit?: number;
+      search?: string;
+    }) => {
+      const query = new URLSearchParams();
 
-  if (params?.page !== undefined)
-    query.set("page", String(params.page));
+      if (params?.page !== undefined) query.set("page", String(params.page));
 
-  if (params?.limit !== undefined)
-    query.set("limit", String(params.limit));
+      if (params?.limit !== undefined) query.set("limit", String(params.limit));
 
-  if (params?.search)
-    query.set("search", params.search);
+      if (params?.search) query.set("search", params.search);
 
-  const suffix = query.toString();
+      const suffix = query.toString();
 
-  return `${API_BASE_URL}/free-stock/distinct-so${
-    suffix ? `?${suffix}` : ""
-  }`;
-},
+      return `${API_BASE_URL}/free-stock/distinct-so${
+        suffix ? `?${suffix}` : ""
+      }`;
+    },
     DISTINCT_SO_EXPORT: (soNumber: string) =>
       `${API_BASE_URL}/free-stock/distinct-so/export?soNumber=${encodeURIComponent(soNumber)}`,
-    STOCKS: (params?: { page?: number; limit?: number; search?: string; status?: string; mine?: boolean; zoneId?: number; reservedDays?: string }) => {
+    STOCKS: (params?: {
+      page?: number;
+      limit?: number;
+      search?: string;
+      status?: string;
+      mine?: boolean;
+      zoneId?: number;
+      reservedDays?: string;
+    }) => {
       const query = new URLSearchParams();
       if (params?.page !== undefined) query.set("page", String(params.page));
       if (params?.limit !== undefined) query.set("limit", String(params.limit));
       if (params?.search) query.set("search", params.search);
       if (params?.status) query.set("status", params.status);
       if (params?.mine !== undefined) query.set("mine", String(params.mine));
-      if (params?.zoneId !== undefined) query.set("zoneId", String(params.zoneId));
-      if (params?.reservedDays && params.reservedDays !== "ALL") query.set("reservedDays", params.reservedDays);
+      if (params?.zoneId !== undefined)
+        query.set("zoneId", String(params.zoneId));
+      if (params?.reservedDays && params.reservedDays !== "ALL")
+        query.set("reservedDays", params.reservedDays);
       const suffix = query.toString();
       return `${API_BASE_URL}/free-stock/stocks${suffix ? `?${suffix}` : ""}`;
     },
+    DISTINCT_SO_DETAILS: (soNumber: string, page: number, limit: number) => {
+      const query = new URLSearchParams({
+        soNumber,
+        page: String(page),
+        limit: String(limit),
+      });
+
+      return `${API_BASE_URL}/free-stock/distinct-so/details?${query}`;
+    },
+
+    DISTINCT_SO_RELEASE: `${API_BASE_URL}/free-stock/distinct-so/release`,
     STOCK_BY_ID: (id: number) => `${API_BASE_URL}/free-stock/stocks/${id}`,
     RESERVATION_HISTORY: (id: number, page = 1, limit = 10) =>
       `${API_BASE_URL}/free-stock/stocks/${id}/history?page=${page}&limit=${limit}`,
-    UPLOADS: (page = 1, limit = 10) => `${API_BASE_URL}/free-stock/stock-uploads?page=${page}&limit=${limit}`,
+    UPLOADS: (page = 1, limit = 10) =>
+      `${API_BASE_URL}/free-stock/stock-uploads?page=${page}&limit=${limit}`,
     PREVIEW_STOCK: `${API_BASE_URL}/free-stock/stock-uploads/preview`,
     UPLOAD_STOCK: `${API_BASE_URL}/free-stock/stock-uploads`,
     RESERVATION_TEMPLATE: `${API_BASE_URL}/free-stock/reservations/template`,
@@ -77,12 +96,12 @@ export const API = {
     RESERVE: `${API_BASE_URL}/free-stock/reservations`,
     RELEASE: `${API_BASE_URL}/free-stock/reservations/release`,
   },
-    IBD_PRINT: {
+  IBD_PRINT: {
     UPLOADS: `${API_BASE_URL}/ibd-print/uploads`,
     UPLOAD_BY_ID: (id: number) => `${API_BASE_URL}/ibd-print/uploads/${id}`,
     PRINT: (id: number) => `${API_BASE_URL}/ibd-print/uploads/${id}/print`,
-     PRINT_DATA: (id: number) => `${API_BASE_URL}/ibd-print/uploads/${id}/print-data`,  
-
+    PRINT_DATA: (id: number) =>
+      `${API_BASE_URL}/ibd-print/uploads/${id}/print-data`,
   },
   LOOKUP: {
     PRODUCTS: `${API_BASE_URL}/lookup/products`,
@@ -114,12 +133,12 @@ export const API = {
     BULK_IMPORT: `${API_BASE_URL}/lookup/bulk-import`,
   },
   LOCATIONS: {
-  LIST: `${API_BASE_URL}/locations`,
-  DELETE: `${API_BASE_URL}/locations`,
-  TEMPLATE: `${API_BASE_URL}/locations/template`,
-  UPLOAD_PREVIEW: `${API_BASE_URL}/locations/uploads/preview`,
-  UPLOAD: `${API_BASE_URL}/locations/uploads`,
-},
+    LIST: `${API_BASE_URL}/locations`,
+    DELETE: `${API_BASE_URL}/locations`,
+    TEMPLATE: `${API_BASE_URL}/locations/template`,
+    UPLOAD_PREVIEW: `${API_BASE_URL}/locations/uploads/preview`,
+    UPLOAD: `${API_BASE_URL}/locations/uploads`,
+  },
   ADMIN: {
     SALES_ORDERS: `${API_BASE_URL}/admin/sales-orders`,
     SALES_ORDER_BY_ID: (id: string | number) =>
@@ -452,7 +471,7 @@ export const API = {
     FILES: `${API_BASE_URL}/samba/files`,
     DOWNLOAD: `${API_BASE_URL}/samba/download`,
   },
-   AUDIT: {
+  AUDIT: {
     STATUSES: `${API_BASE_URL}/audit/statuses`,
     STATUS_COUNTS: `${API_BASE_URL}/audit/status-counts`,
     OPERATORS: `${API_BASE_URL}/audit/operators`,
@@ -494,10 +513,20 @@ export const API = {
   CYCLE_COUNT: {
     REPORT: (id: number) => `${API_BASE_URL}/cycle-count-audit/${id}/report`,
     BASE: `${API_BASE_URL}/cycle-count-audit`,
-    REASSIGN: (id: number) => `${API_BASE_URL}/cycle-count-audit/${id}/operator`,
+    REASSIGN: (id: number) =>
+      `${API_BASE_URL}/cycle-count-audit/${id}/operator`,
     PREVIEW: `${API_BASE_URL}/cycle-count-audit/preview`,
     BY_ID: (id: number) => `${API_BASE_URL}/cycle-count-audit/${id}`,
-    LIST: (params: { page?: number; limit?: number; search?: string; status?: string; fromDate?: string; toDate?: string } = {}) => {
+    LIST: (
+      params: {
+        page?: number;
+        limit?: number;
+        search?: string;
+        status?: string;
+        fromDate?: string;
+        toDate?: string;
+      } = {},
+    ) => {
       const query = new URLSearchParams();
       for (const [key, value] of Object.entries(params)) {
         if (value !== undefined && value !== "") query.set(key, String(value));
@@ -505,14 +534,14 @@ export const API = {
       return `${API_BASE_URL}/cycle-count-audit${query.size ? `?${query.toString()}` : ""}`;
     },
   },
-     BOM_AUDIT: {
-  BASE: `${API_BASE_URL}/bom-audit`,
-  TEMPLATE: `${API_BASE_URL}/bom-audit/template`,
-  PREVIEW: `${API_BASE_URL}/bom-audit/preview`,
-  BY_ID: (id: number) => `${API_BASE_URL}/bom-audit/${id}`,
-  REASSIGN: (id: number) =>`${API_BASE_URL}/bom-audit/${id}/operator`,
-  REPORT: (id: number) => `${API_BASE_URL}/bom-audit/${id}/report`,
-},
+  BOM_AUDIT: {
+    BASE: `${API_BASE_URL}/bom-audit`,
+    TEMPLATE: `${API_BASE_URL}/bom-audit/template`,
+    PREVIEW: `${API_BASE_URL}/bom-audit/preview`,
+    BY_ID: (id: number) => `${API_BASE_URL}/bom-audit/${id}`,
+    REASSIGN: (id: number) => `${API_BASE_URL}/bom-audit/${id}/operator`,
+    REPORT: (id: number) => `${API_BASE_URL}/bom-audit/${id}/report`,
+  },
   LOCATION_AUDIT: {
     BASE: `${API_BASE_URL}/location-audit`,
     PREVIEW: `${API_BASE_URL}/location-audit/preview`,

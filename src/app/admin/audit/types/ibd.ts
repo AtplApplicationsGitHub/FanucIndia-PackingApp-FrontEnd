@@ -9,12 +9,16 @@ export type IbdUpload = {
   printedAt: string | null;
   printStatus: IbdFilePrintStatus;
   canPrint: boolean;
+  printHistory: IbdPrintHistory[];
 };
 export type IbdPrintHistory = {
+  status: "PENDING" | "SENT" | "FAILED" | "UNKNOWN";
+  error: string | null;
   printedBy: string;
   printedAt: string | null;
+  attemptedAt: string;
+  completedAt: string | null;
 };
-
 export type IbdRow = {
   id: number;
   uploadId: number;

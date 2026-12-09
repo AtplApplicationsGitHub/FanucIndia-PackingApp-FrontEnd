@@ -26,6 +26,7 @@ type Props = {
   onMineChange: (value: boolean) => void;
   distinctSoCount: number | null;
   onDistinctSoClick: () => void;
+  distinctSoSelected?: boolean;
 };
 
 const CARDS = [
@@ -45,6 +46,7 @@ export default function FreeStockStatusCards({
   onMineChange,
   distinctSoCount,
   onDistinctSoClick,
+  distinctSoSelected = false,
 }: Props) {
   const distinctSoCard = {
     key: "DISTINCT_SO" as const,
@@ -82,10 +84,9 @@ export default function FreeStockStatusCards({
         const isDistinctSo = card.key === "DISTINCT_SO";
 
         const isSelected = isDistinctSo
-          ? false
-          : isMine
-            ? mine
-            : !mine && status === card.key;
+          ? distinctSoSelected
+          : !distinctSoSelected &&
+            (isMine ? mine : !mine && status === card.key);
 
         const metrics = isDistinctSo
           ? null

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { FormEvent } from "react";
 import {
   alpha,
   Box,
@@ -32,7 +32,6 @@ import {
   Users,
 } from "lucide-react";
 
-import CommonButton from "@/common/components/CommonButton";
 import type {
   FreeStockRow,
   FreeStockReservedDays,
@@ -63,43 +62,66 @@ type Props = {
   onHistory: (open: boolean) => void;
 };
 
-type ToolbarButtonProps = {
-  label: string;
-  icon: ReactNode;
-  disabled?: boolean;
-  onClick: () => void;
+type SearchProps = {
+  search: string;
+  onSearch: (value: string) => void;
+  onSubmitSearch: () => void;
+  onClearSearch: () => void;
+  placeholder?: string;
 };
 
-function ToolbarButton({ label, icon, disabled, onClick }: ToolbarButtonProps) {
+export function FreeStockSearch({
+  search,
+  onSearch,
+  onSubmitSearch,
+  onClearSearch,
+  placeholder = "Search",
+}: SearchProps) {
   return (
-    <Tooltip title={label} arrow>
-      <Box component="span" sx={{ display: "inline-flex" }}>
-        <CommonButton
-          type="button"
-          aria-label={label}
-          disabled={disabled}
-          onClick={onClick}
-          sx={{
-            width: 44,
-            minWidth: 44,
-            height: 44,
-            p: 0,
-            "&.Mui-focusVisible": {
-              outline: "2px solid currentColor",
-              outlineOffset: -4,
-            },
-          }}
+    <Box
+      component="form"
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault();
+        onSubmitSearch();
+      }}
+      sx={{
+        p: "2px 4px",
+        display: "flex",
+        alignItems: "center",
+        width: { xs: "100%", sm: 230 },
+        border: 1,
+        borderColor: (t) =>
+          t.palette.mode === "dark" ? "rgba(255, 255, 255, 0.23)" : "#e0e0e0",
+        borderRadius: "4px",
+        height: 38,
+        bgcolor: "background.paper",
+      }}
+    >
+      <InputBase
+        sx={{ ml: 1, flex: 1, fontSize: "14px" }}
+        placeholder={placeholder}
+        inputProps={{
+          "aria-label": "search free stock",
+          maxLength: 255,
+        }}
+        value={search}
+        onChange={(event) => onSearch(event.target.value)}
+      />
+
+      {search && (
+        <IconButton
+          sx={{ p: "5px" }}
+          aria-label="clear search"
+          onClick={onClearSearch}
         >
-          <Box
-            component="span"
-            aria-hidden="true"
-            sx={{ display: "inline-flex" }}
-          >
-            {icon}
-          </Box>
-        </CommonButton>
-      </Box>
-    </Tooltip>
+          <ClearIcon sx={{ fontSize: 20 }} />
+        </IconButton>
+      )}
+
+      <IconButton type="submit" sx={{ p: "5px" }} aria-label="search">
+        <SearchIcon sx={{ fontSize: 20 }} />
+      </IconButton>
+    </Box>
   );
 }
 export default function FreeStockToolbar({
@@ -141,52 +163,12 @@ export default function FreeStockToolbar({
         useFlexGap
         gap={1}
       >
-        <Box
-          component="form"
-          onSubmit={(event: FormEvent) => {
-            event.preventDefault();
-            onSubmitSearch();
-          }}
-          sx={{
-            p: "2px 4px",
-            display: "flex",
-            alignItems: "center",
-            width: { xs: "100%", sm: 230 },
-            border: 1,
-            borderColor: (t) =>
-              t.palette.mode === "dark"
-                ? "rgba(255, 255, 255, 0.23)"
-                : "#e0e0e0",
-            borderRadius: "4px",
-            height: 38,
-            bgcolor: "background.paper",
-          }}
-        >
-          <InputBase
-            sx={{ ml: 1, flex: 1, fontSize: "14px" }}
-            placeholder="Search"
-            inputProps={{
-              "aria-label": "search free stock",
-              maxLength: 255,
-            }}
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-          />
-
-          {search && (
-            <IconButton
-              sx={{ p: "5px" }}
-              aria-label="clear search"
-              onClick={onClearSearch}
-            >
-              <ClearIcon sx={{ fontSize: 20 }} />
-            </IconButton>
-          )}
-
-          <IconButton type="submit" sx={{ p: "5px" }} aria-label="search">
-            <SearchIcon sx={{ fontSize: 20 }} />
-          </IconButton>
-        </Box>
+        <FreeStockSearch
+          search={search}
+          onSearch={onSearch}
+          onSubmitSearch={onSubmitSearch}
+          onClearSearch={onClearSearch}
+        />
 
         <TextField
           select
@@ -264,7 +246,7 @@ export default function FreeStockToolbar({
                 color: "info.main",
                 bgcolor: (theme) => alpha(theme.palette.info.main, 0.12),
                 borderRadius: 1,
-                p: 0.30,
+                p: 0.3,
               }}
             >
               <Users size={12} />
@@ -297,38 +279,6 @@ export default function FreeStockToolbar({
           />
         )}
 
-        {admin && (
-          <ToolbarButton
-            label="UPLOAD EXCEL"
-            icon={<Upload size={17} />}
-            onClick={() => onUpload("stock")}
-          />
-        )}
-
-        {!admin && (
-          <>
-            <ToolbarButton
-              label="DOWNLOAD TEMPLATE"
-              icon={<FileSpreadsheet size={17} />}
-              disabled={downloading}
-              onClick={() => void onDownload(true)}
-            />
-
-            <ToolbarButton
-              label="UPLOAD EXCEL"
-              icon={<Upload size={17} />}
-              onClick={() => onUpload("reservation")}
-            />
-          </>
-        )}
-
-        <ToolbarButton
-          label={downloading ? "DOWNLOADING..." : "EXPORT EXCEL"}
-          icon={<Download size={17} />}
-          disabled={pending || downloading || !hasData}
-          onClick={() => void onDownload(false)}
-        />
-
         <Tooltip title="Actions">
           <IconButton
             aria-label="Free Stock actions"
@@ -355,6 +305,41 @@ export default function FreeStockToolbar({
           },
         }}
       >
+        {!admin && (
+          <MenuItem
+            disabled={downloading}
+            onClick={() => menuAction(() => void onDownload(true))}
+          >
+            <ListItemIcon>
+              <FileSpreadsheet size={17} />
+            </ListItemIcon>
+            <ListItemText>DOWNLOAD TEMPLATE</ListItemText>
+          </MenuItem>
+        )}
+
+        <MenuItem
+          onClick={() =>
+            menuAction(() => onUpload(admin ? "stock" : "reservation"))
+          }
+        >
+          <ListItemIcon>
+            <Upload size={17} />
+          </ListItemIcon>
+          <ListItemText>UPLOAD EXCEL</ListItemText>
+        </MenuItem>
+
+        <MenuItem
+          disabled={pending || downloading || !hasData}
+          onClick={() => menuAction(() => void onDownload(false))}
+        >
+          <ListItemIcon>
+            <Download size={17} />
+          </ListItemIcon>
+          <ListItemText>
+            {downloading ? "DOWNLOADING..." : "EXPORT EXCEL"}
+          </ListItemText>
+        </MenuItem>
+
         {!admin && (
           <MenuItem
             disabled={

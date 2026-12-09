@@ -25,6 +25,8 @@ import {
   ListItemText,
   TextField,
 } from "@mui/material";
+import HistoryIcon from "@mui/icons-material/History";
+import AuditTableDialog from "../shared/AuditTableDialog";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -63,7 +65,7 @@ export default function IbdUploadsScreen() {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const [actionRow, setActionRow] = useState<IbdUpload | null>(null);
-
+  const [historyUpload, setHistoryUpload] = useState<IbdUpload | null>(null);
   const handleMenuClose = () => {
     setAnchorEl(null);
     setActionRow(null);
@@ -346,7 +348,50 @@ export default function IbdUploadsScreen() {
           </ListItemIcon>
           <ListItemText>View</ListItemText>
         </MenuItem>
+        <MenuItem
+          onClick={() => {
+            if (!actionRow) return;
+
+            setHistoryUpload(actionRow);
+            handleMenuClose();
+          }}
+        >
+          <ListItemIcon>
+            <HistoryIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Logs</ListItemText>
+        </MenuItem>
       </Menu>
+      <AuditTableDialog
+        open={historyUpload !== null}
+        title="PRINT HISTORY"
+        width={850}
+        serialColumnWidth={45}
+        showSerialNumber={true}
+        columns={[
+          { label: "Status", width: 90 },
+          { label: "Error", width: 250 },
+          { label: "Printed By", width: 120 },
+          { label: "Printed At", width: 180 },
+        ]}
+        rows={(historyUpload?.printHistory ?? []).map((entry) => {
+          const date =
+            entry.printedAt ?? entry.completedAt ?? entry.attemptedAt;
+
+          return [
+            entry.status ?? "-",
+            entry.error || "-",
+            entry.printedBy ?? "-",
+            date ? formatDateTimeIST(date) : "-",
+          ];
+        })}
+        emptyText={
+          historyUpload?.printHistory === undefined
+            ? "Print history is unavailable."
+            : "No print history found."
+        }
+        onClose={() => setHistoryUpload(null)}
+      />
       {printUpload && (
         <IbdPrintDialog
           open

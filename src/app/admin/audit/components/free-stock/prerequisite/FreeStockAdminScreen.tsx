@@ -9,12 +9,12 @@ import {
   downloadReservationTemplate,
   exportStock,
 } from "../../../utils/free-stock/freeStockExport";
-import FreeStockDistinctSoDialog from "./FreeStockDistinctSoDialog";
 import { freeStockApi } from "../../../services/freeStock.service";
 import { useFreeStock } from "../../../hooks/free-stock/useFreeStock";
 import { showGlobalMessage } from "../../../utils/auditEvents";
 
 import FreeStockTable from "./FreeStockTable";
+import FreeStockSoTable from "./FreeStockSoTable";
 import FreeStockGroupedTable from "./FreeStockGroupedTable";
 import FreeStockStatusCards from "./FreeStockStatusCards";
 import FreeStockToolbar from "./FreeStockToolbar";
@@ -48,7 +48,7 @@ export default function FreeStockAdminScreen({
   const [reserveRows, setReserveRows] = useState<FreeStockRow[] | null>(null);
   const [releaseRows, setReleaseRows] = useState<FreeStockRow[] | null>(null);
   const [history, setHistory] = useState(false);
-  const [distinctSoOpen, setDistinctSoOpen] = useState(false);
+  const [soView, setSoView] = useState(false);
   const [distinctSoCount, setDistinctSoCount] = useState<number | null>(null);
   const [distinctSoError, setDistinctSoError] = useState<Error | null>(null);
   const [downloading, setDownloading] = useState(false);
@@ -152,13 +152,23 @@ export default function FreeStockAdminScreen({
       <FreeStockStatusCards
         status={stock.status}
         summary={statusSummary}
-        onChange={stock.changeStatus}
+        onChange={(status) => {
+          setSoView(false);
+          stock.changeStatus(status);
+        }}
         admin={admin}
         mine={stock.mine}
         myReservations={myReservations}
-        onMineChange={stock.changeMine}
+        onMineChange={(value) => {
+          setSoView(false);
+          stock.changeMine(value);
+        }}
         distinctSoCount={distinctSoCount}
-        onDistinctSoClick={() => setDistinctSoOpen(true)}
+        distinctSoSelected={soView}
+        onDistinctSoClick={() => {
+          setSelected([]);
+          setSoView(true);
+        }}
       />
 
       <Box
@@ -169,62 +179,68 @@ export default function FreeStockAdminScreen({
           bgcolor: "background.paper",
         }}
       >
-        <Box sx={{ px: 2, py: 1 }}>
-          <FreeStockToolbar
-            admin={admin}
-            search={stock.searchInput}
-            onSearch={stock.setSearchInput}
-            onSubmitSearch={stock.submitSearch}
-            onClearSearch={stock.clearSearch}
-            zoneId={stock.zoneId}
-            zones={stock.zones}
-            onZoneChange={stock.changeZone}
-            reservedDays={stock.reservedDays}
-            onReservedDaysChange={stock.changeReservedDays}
-            onClearFilters={stock.clearReservationFilters}
-            selectedCount={selected.length}
-            selectedRows={selectedRows}
-            pending={pending}
-            downloading={downloading}
-            hasData={Boolean(data)}
-            onDownload={download}
-            onUpload={setUpload}
-            onReserve={setReserveRows}
-            onRelease={setReleaseRows}
-            onHistory={setHistory}
-          />
-        </Box>
-        {data?.groupedBy === "SO_NUMBER" ? (
-          <FreeStockGroupedTable
-            role={role}
-            groups={data.data}
-            total={data.pagination.total}
-            page={stock.page}
-            size={stock.size}
-            loading={pending}
-            selected={selected}
-            onSelect={setSelected}
-            onPage={stock.setPage}
-            onSize={stock.changeSize}
-            onView={setDetailId}
-            onRelease={release}
-          />
+        {soView ? (
+          <FreeStockSoTable onChanged={refresh} />
         ) : (
-          <FreeStockTable
-            rows={rows}
-            role={role}
-            onStockChanged={refresh}
-            total={data?.pagination.total ?? 0}
-            page={stock.page}
-            size={stock.size}
-            loading={pending}
-            selected={selected}
-            onSelect={setSelected}
-            onPage={stock.setPage}
-            onSize={stock.changeSize}
-            onView={setDetailId}
-            onRelease={release}
-          />
+          <>
+            <Box sx={{ px: 2, py: 1 }}>
+              <FreeStockToolbar
+                admin={admin}
+                search={stock.searchInput}
+                onSearch={stock.setSearchInput}
+                onSubmitSearch={stock.submitSearch}
+                onClearSearch={stock.clearSearch}
+                zoneId={stock.zoneId}
+                zones={stock.zones}
+                onZoneChange={stock.changeZone}
+                reservedDays={stock.reservedDays}
+                onReservedDaysChange={stock.changeReservedDays}
+                onClearFilters={stock.clearReservationFilters}
+                selectedCount={selected.length}
+                selectedRows={selectedRows}
+                pending={pending}
+                downloading={downloading}
+                hasData={Boolean(data)}
+                onDownload={download}
+                onUpload={setUpload}
+                onReserve={setReserveRows}
+                onRelease={setReleaseRows}
+                onHistory={setHistory}
+              />
+            </Box>
+            {data?.groupedBy === "SO_NUMBER" ? (
+              <FreeStockGroupedTable
+                role={role}
+                groups={data.data}
+                total={data.pagination.total}
+                page={stock.page}
+                size={stock.size}
+                loading={pending}
+                selected={selected}
+                onSelect={setSelected}
+                onPage={stock.setPage}
+                onSize={stock.changeSize}
+                onView={setDetailId}
+                onRelease={release}
+              />
+            ) : (
+              <FreeStockTable
+                rows={rows}
+                role={role}
+                onStockChanged={refresh}
+                total={data?.pagination.total ?? 0}
+                page={stock.page}
+                size={stock.size}
+                loading={pending}
+                selected={selected}
+                onSelect={setSelected}
+                onPage={stock.setPage}
+                onSize={stock.changeSize}
+                onView={setDetailId}
+                onRelease={release}
+              />
+            )}
+          </>
         )}
       </Box>
 
@@ -271,13 +287,6 @@ export default function FreeStockAdminScreen({
       )}
 
       {history && <FreeStockUploadHistory onClose={() => setHistory(false)} />}
-
-      {distinctSoOpen && (
-        <FreeStockDistinctSoDialog
-          role={role}
-          onClose={() => setDistinctSoOpen(false)}
-        />
-      )}
     </Box>
   );
 }
