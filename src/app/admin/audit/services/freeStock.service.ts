@@ -117,8 +117,12 @@ export const freeStockApi = {
       data: { releasedRows: number };
     }>(API.FREE_STOCK.DISTINCT_SO_RELEASE, post({ soNumber })),
   // View details
-  detail: (id: number, signal?: AbortSignal) =>
-    request<{ data: FreeStockRow }>(API.FREE_STOCK.STOCK_BY_ID(id), { signal }),
+  detail: (id: number, signal?: AbortSignal, reservationId?: number) =>
+    request<{ data: FreeStockRow }>(
+      API.FREE_STOCK.STOCK_BY_ID(id) +
+        (reservationId === undefined ? "" : `?reservationId=${reservationId}`),
+      { signal },
+    ),
   // reservation history
   history: (id: number, page: number, signal?: AbortSignal) =>
     request<{ data: FreeStockHistory[]; pagination: FreeStockPagination }>(
@@ -160,9 +164,9 @@ export const freeStockApi = {
   reserve: (lines: ReservationLine[]) =>
     request<{ message: string }>(API.FREE_STOCK.RESERVE, post({ lines })),
   // Release single or multiple reserved stock items for ADMIN and SALES.
-  release: (stockItemIds: number[]) =>
+  release: (reservationIds: number[]) =>
     request<{ message: string }>(
       API.FREE_STOCK.RELEASE,
-      post({ stockItemIds }),
+      post({ reservationIds }),
     ),
 };

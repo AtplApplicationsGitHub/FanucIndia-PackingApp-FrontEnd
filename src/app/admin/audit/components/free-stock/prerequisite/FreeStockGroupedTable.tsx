@@ -39,7 +39,7 @@ type Props = {
   onSelect: (ids: number[]) => void;
   onPage: (page: number) => void;
   onSize: (size: number) => void;
-  onView: (id: number) => void;
+  onView: (id: number, reservationId?: number) => void;
   onRelease: (row: FreeStockRow) => void;
 };
 
@@ -70,7 +70,7 @@ export default function FreeStockGroupedTable({
   const theme = useTheme();
   const columns = getFreeStockTableColumns(role);
   const selectable = groups.flatMap((group) =>
-    group.items.filter(isSelectable).map((row) => row.id),
+    group.items.filter(isSelectable).map((row) => row.reservationId!),
   );
   const all =
     selectable.length > 0 && selectable.every((id) => selected.includes(id));
@@ -219,7 +219,7 @@ export default function FreeStockGroupedTable({
                 const groupKey = group.soNumber ?? "-";
                 const groupIds = group.items
                   .filter(isSelectable)
-                  .map((row) => row.id);
+                  .map((row) => row.reservationId!);
                 const groupSelected = groupIds.filter((id) =>
                   selected.includes(id),
                 ).length;
@@ -283,7 +283,7 @@ export default function FreeStockGroupedTable({
 
                   // stock rows of this SO
                   ...group.items.map((row) => (
-                    <TableRow key={row.id} className="so-data-row">
+                    <TableRow key={row.reservationId!} className="so-data-row">
                       <TableCell>
                         <Box
                           sx={{
@@ -297,12 +297,14 @@ export default function FreeStockGroupedTable({
                             size="small"
                             sx={{ p: 0.4 }}
                             disabled={loading || !isSelectable(row)}
-                            checked={selected.includes(row.id)}
+                            checked={selected.includes(row.reservationId!)}
                             onChange={() =>
                               onSelect(
-                                selected.includes(row.id)
-                                  ? selected.filter((id) => id !== row.id)
-                                  : [...selected, row.id],
+                                selected.includes(row.reservationId!)
+                                  ? selected.filter(
+                                      (id) => id !== row.reservationId!,
+                                    )
+                                  : [...selected, row.reservationId!],
                               )
                             }
                             inputProps={{
@@ -316,7 +318,9 @@ export default function FreeStockGroupedTable({
                                 size="small"
                                 sx={{ p: 0.25 }}
                                 disabled={loading}
-                                onClick={() => onView(row.id)}
+                                onClick={() =>
+                                  onView(row.id, row.reservationId ?? undefined)
+                                }
                               >
                                 <VisibilityIcon fontSize="small" />
                               </IconButton>

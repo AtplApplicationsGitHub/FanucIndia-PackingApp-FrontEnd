@@ -95,6 +95,11 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
             render: (row) => row.stockQty,
           },
           {
+            key: "unreservedQty",
+            label: "Unreserved Qty",
+            render: (row) => row.unreservedQty,
+          },
+          {
             key: "reservedQty",
             label: "Reserved Qty",
             render: (row) => row.reservedQty ?? "—",
@@ -112,7 +117,7 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
           },
         ]}
         rows={rows}
-        rowKey={(row) => row.id}
+        rowKey={(row) => row.reservationId!}
         emptyText={loading ? "" : "No reserved items found."}
         pagination={
           pagination

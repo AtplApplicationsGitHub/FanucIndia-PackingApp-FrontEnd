@@ -37,7 +37,12 @@ export default function FreeStockReleaseDialog({
     setError(null);
 
     try {
-      const result = await freeStockApi.release(rows.map((row) => row.id));
+      if (rows.some((row) => !row.canRelease || row.reservationId === null)) {
+        throw new Error("Select active reservations from the RESERVED tab.");
+      }
+      const result = await freeStockApi.release(
+        rows.map((row) => row.reservationId!),
+      );
 
       onSuccess(result.message);
     } catch (reason) {
@@ -153,7 +158,7 @@ export default function FreeStockReleaseDialog({
             },
           ]}
           rows={rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)}
-          rowKey={(row) => row.id}
+          rowKey={(row) => row.reservationId!}
           maxHeight={300}
           pagination={
             rows.length > PAGE_SIZE

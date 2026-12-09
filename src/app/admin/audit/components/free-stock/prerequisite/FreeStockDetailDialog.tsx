@@ -28,10 +28,12 @@ const statusMeta = (
       : { label: "Closed", color: "default" };
 export default function FreeStockDetailDialog({
   id,
+  reservationId,
   role,
   onClose,
 }: {
   id: number;
+  reservationId?: number;
   role: FreeStockRole;
   onClose: () => void;
 }) {
@@ -46,7 +48,7 @@ export default function FreeStockDetailDialog({
     setBusy(true);
     setError(null);
     void Promise.all([
-      freeStockApi.detail(id, controller.signal),
+      freeStockApi.detail(id, controller.signal, reservationId),
       role === "ADMIN"
         ? freeStockApi.history(id, page + 1, controller.signal)
         : Promise.resolve(null),
@@ -70,7 +72,7 @@ export default function FreeStockDetailDialog({
         if (!controller.signal.aborted) setBusy(false);
       });
     return () => controller.abort();
-  }, [id, page, role]);
+  }, [id, page, role, reservationId]);
   const detailValue = (key: keyof FreeStockRow) => {
     const column = FREE_STOCK_COLUMNS.find((item) => item.key === key);
     return row && column ? stockCell(row, column) : "—";
@@ -237,6 +239,12 @@ export default function FreeStockDetailDialog({
                 value: detailValue("lastChanger"),
               },
               {
+                title: "Stock Qty",
+                value: row.stockQty,
+              },
+              { title: "Total Reserved Qty", value: row.totalReservedQty },
+              { title: "Unreserved Qty", value: row.unreservedQty },
+              {
                 title: "SO Number",
                 value: row.soNumber || "—",
               },
@@ -250,8 +258,9 @@ export default function FreeStockDetailDialog({
           </Box>
           {row.hasShortage && (
             <Alert severity="error" sx={{ mb: 2 }}>
-              Reserved {row.reservedQty}, current stock {row.stockQty}.
-              Shortage: {row.shortageQty}.
+              Reserved{" "}
+              {row.status === "CLOSED" ? row.reservedQty : row.totalReservedQty}
+              , current stock {row.stockQty}. Shortage: {row.shortageQty}.
             </Alert>
           )}
           {role === "ADMIN" && (

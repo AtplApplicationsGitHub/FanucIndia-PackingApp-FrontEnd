@@ -38,7 +38,7 @@ type Props = {
   onSelect: (ids: number[]) => void;
   onPage: (page: number) => void;
   onSize: (size: number) => void;
-  onView: (id: number) => void;
+  onView: (id: number, reservationId?: number) => void;
   onRelease: (row: FreeStockRow) => void;
   onStockChanged: () => void;
 };
@@ -78,7 +78,7 @@ export default function FreeStockTable({
   const visibleOpenRows =
     role === "SALES"
       ? rows
-          .filter((row) => row.status === "OPEN")
+          .filter((row) => row.canReserve)
           .map((row) => row.id)
           .join(",")
       : "";
@@ -267,7 +267,9 @@ export default function FreeStockTable({
                               color: "inherit",
                             }}
                             disabled={loading}
-                            onClick={() => onView(row.id)}
+                            onClick={() =>
+                              onView(row.id, row.reservationId ?? undefined)
+                            }
                           >
                             <VisibilityIcon fontSize="small" />
                           </IconButton>
@@ -275,7 +277,7 @@ export default function FreeStockTable({
                       </Tooltip>
 
                       {role === "SALES" &&
-                        row.status === "OPEN" &&
+                        row.canReserve &&
                         beingPreviewed.has(row.id) && (
                           <Tooltip
                             title="Another sales user is viewing this stock"

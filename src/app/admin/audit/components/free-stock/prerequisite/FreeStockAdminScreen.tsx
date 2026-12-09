@@ -43,7 +43,10 @@ export default function FreeStockAdminScreen({
   const stock = useFreeStock();
   const { data, filters, refresh, statusSummary, myReservations } = stock;
   const [selected, setSelected] = useState<number[]>([]);
-  const [detailId, setDetailId] = useState<number | null>(null);
+  const [detailId, setDetailId] = useState<{
+    id: number;
+    reservationId?: number;
+  } | null>(null);
   const [upload, setUpload] = useState<"stock" | "reservation" | null>(null);
   const [reserveRows, setReserveRows] = useState<FreeStockRow[] | null>(null);
   const [releaseRows, setReleaseRows] = useState<FreeStockRow[] | null>(null);
@@ -61,7 +64,11 @@ export default function FreeStockAdminScreen({
     : data.groupedBy === "SO_NUMBER"
       ? data.data.flatMap((group) => group.items)
       : data.data;
-  const selectedRows = rows.filter((row) => selected.includes(row.id));
+  const selectedRows = rows.filter((row) =>
+    selected.includes(
+      data?.groupedBy === "SO_NUMBER" ? (row.reservationId ?? -1) : row.id,
+    ),
+  );
   const pending = stock.loading;
 
   useEffect(() => {
@@ -220,7 +227,9 @@ export default function FreeStockAdminScreen({
                 onSelect={setSelected}
                 onPage={stock.setPage}
                 onSize={stock.changeSize}
-                onView={setDetailId}
+                onView={(id, reservationId) =>
+                  setDetailId({ id, reservationId })
+                }
                 onRelease={release}
               />
             ) : (
@@ -236,7 +245,9 @@ export default function FreeStockAdminScreen({
                 onSelect={setSelected}
                 onPage={stock.setPage}
                 onSize={stock.changeSize}
-                onView={setDetailId}
+                onView={(id, reservationId) =>
+                  setDetailId({ id, reservationId })
+                }
                 onRelease={release}
               />
             )}
@@ -246,7 +257,8 @@ export default function FreeStockAdminScreen({
 
       {detailId !== null && (
         <FreeStockDetailDialog
-          id={detailId}
+          id={detailId.id}
+          reservationId={detailId.reservationId}
           role={role}
           onClose={() => setDetailId(null)}
         />

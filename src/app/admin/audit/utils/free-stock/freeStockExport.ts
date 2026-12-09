@@ -47,9 +47,11 @@ export async function exportStock(filters: FreeStockFilters) {
         ? result.data.flatMap((group) => group.items)
         : result.data;
     for (const row of exportRows) {
-      if (seen.has(row.id))
+      const key =
+        result.groupedBy === "SO_NUMBER" ? row.reservationId! : row.id;
+      if (seen.has(key))
         throw new Error("Stock changed during export. Please export again.");
-      seen.add(row.id);
+      seen.add(key);
       sheet.addRow({
         status: row.status,
         ...Object.fromEntries(

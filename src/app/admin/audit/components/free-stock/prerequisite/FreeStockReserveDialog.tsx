@@ -221,9 +221,9 @@ export default function FreeStockReserveDialog({
     },
     {
       key: "stock",
-      label: "Stock",
-      width: "7%",
-      render: (row) => row.stockQty,
+      label: "Unreserved Qty",
+      width: "12%",
+      render: (row) => row.unreservedQty,
     },
     {
       key: "qty",

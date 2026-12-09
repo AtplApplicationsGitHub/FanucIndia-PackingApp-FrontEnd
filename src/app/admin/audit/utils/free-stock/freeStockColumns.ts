@@ -17,6 +17,8 @@ export const FREE_STOCK_COLUMNS: FreeStockColumn[] = [
   { key: "lastChanger", label: "Last Changer" },
   { key: "reservation", label: "Reservation" },
   { key: "reservedQty", label: "Reserved Qty" },
+  { key: "totalReservedQty", label: "Total Reserved Qty" },
+  { key: "unreservedQty", label: "Unreserved Qty" },
   { key: "soNumber", label: "SO Number" },
   { key: "name", label: "Reserved By" },
   { key: "zone", label: "Zone" },
@@ -27,24 +29,26 @@ export const FREE_STOCK_COLUMNS: FreeStockColumn[] = [
 ];
 
 // Main table only. Keep FREE_STOCK_COLUMNS complete for details and exports.
-// These widths total 93%; the Actions column uses the remaining 7%.
+// Keep the existing layout while making room for the two quantity columns.
 export const FREE_STOCK_TABLE_COLUMNS: (FreeStockColumn & { width: string })[] =
   [
     { key: "storageBin", label: "Bin", width: "6%" },
-    { key: "materialCode", label: "Material", width: "9%" },
-    { key: "batch", label: "Batch", width: "8%" },
-    { key: "certificateNo", label: "Cert. No.", width: "8%" },
-    { key: "grDate", label: "GR Date / Age", date: true, width: "13%" },
+    { key: "materialCode", label: "Material", width: "8%" },
+    { key: "batch", label: "Batch", width: "7%" },
+    { key: "certificateNo", label: "Cert. No.", width: "7%" },
+    { key: "grDate", label: "GR Date / Age", date: true, width: "8%" },
     {
       key: "reservedDate",
       label: "Reserved Date / Days",
       date: true,
-      width: "13%",
+      width: "8%",
     },
-    { key: "status", label: "Status", width: "8%" },
+    { key: "status", label: "Status", width: "7%" },
     { key: "stockQty", label: "Stock", width: "5%" },
     { key: "reservedQty", label: "Reserved Qty", width: "7%" },
-    { key: "name", label: "Reserved By / Zone", width: "9%" },
+    { key: "unreservedQty", label: "Unreserved Qty", width: "7%" },
+    { key: "totalReservedQty", label: "Total Reserved Qty", width: "7%" },
+    { key: "name", label: "Reserved By / Zone", width: "8%" },
     { key: "shortageQty", label: "Shortage Qty", width: "7%" },
   ];
 

@@ -20,6 +20,8 @@ export type FreeStockRow = {
   reservation: string | null;
   reservationId: number | null;
   reservedQty: string | null;
+  totalReservedQty: string;
+  unreservedQty: string;
   soNumber: string | null;
   name: string | null;
   zone: string | null;
