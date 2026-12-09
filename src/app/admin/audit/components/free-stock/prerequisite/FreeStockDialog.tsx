@@ -23,6 +23,7 @@ type Props = {
   onBack?: () => void;
   disableBackdropClose?: boolean;
   dialogHeight?: string;
+  hideClose?: boolean;
 };
 export default function FreeStockDialog({
   title,
@@ -36,6 +37,7 @@ export default function FreeStockDialog({
   onBack,
   disableBackdropClose = false,
   dialogHeight,
+  hideClose = false,
 }: Props) {
   return (
     <Dialog
@@ -136,19 +138,21 @@ export default function FreeStockDialog({
             <ArrowLeft size={20} />
           </IconButton>
         )}
-        <IconButton
-          onClick={onClose}
-          disabled={busy}
-          size="small"
-          aria-label={`Close ${title}`}
-          sx={{
-            position: "absolute",
-            right: 12,
-            top: stackTitleDetails ? 4 : 10,
-          }}
-        >
-          <X size={18} />
-        </IconButton>
+        {!hideClose && (
+          <IconButton
+            onClick={onClose}
+            disabled={busy}
+            size="small"
+            aria-label={`Close ${title}`}
+            sx={{
+              position: "absolute",
+              right: 12,
+              top: stackTitleDetails ? 4 : 10,
+            }}
+          >
+            <X size={18} />
+          </IconButton>
+        )}
       </DialogTitle>
       <Divider />
       <DialogContent

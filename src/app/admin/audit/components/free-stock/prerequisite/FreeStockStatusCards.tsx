@@ -99,10 +99,6 @@ export default function FreeStockStatusCards({
           : (metrics?.count ?? "-");
         const lines = count.toLocaleString();
 
-        const units = Number(metrics?.stockQty ?? 0).toLocaleString("en-IN", {
-          maximumFractionDigits: 3,
-        });
-
         const Icon = card.Icon;
 
         const handleClick = () => {
@@ -125,7 +121,7 @@ export default function FreeStockStatusCards({
             aria-label={
               isDistinctSo
                 ? `${card.title}: ${lines} unique Sales Orders`
-                : `${card.title}: ${lines} lines, ${units} units`
+                : `${card.title}: ${lines} lines`
             }
             onClick={handleClick}
             onKeyDown={(event) => {
@@ -201,7 +197,6 @@ export default function FreeStockStatusCards({
                 {/* Total lines */}
                 <Typography
                   sx={{
-                    minWidth: 80,
                     flexShrink: 0,
                     fontSize: 22,
                     fontWeight: 800,
@@ -213,44 +208,6 @@ export default function FreeStockStatusCards({
                 >
                   {lines}
                 </Typography>
-                {!isDistinctSo && (
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "baseline",
-                      gap: 0.5,
-                      maxWidth: "100%",
-                      flexWrap: "wrap",
-                      borderLeft: 1,
-                      borderColor: "divider",
-                      pl: 0.75,
-                      py: 0.5,
-                    }}
-                  >
-                    <Typography
-                      sx={{
-                        fontSize: 12,
-                        fontWeight: 600,
-                        color: "text.primary",
-                        lineHeight: 1.2,
-                        fontVariantNumeric: "tabular-nums",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {units}
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontSize: 13,
-                        color: "text.secondary",
-                        lineHeight: 1.2,
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      units
-                    </Typography>
-                  </Box>
-                )}
               </Box>
             </Box>
 

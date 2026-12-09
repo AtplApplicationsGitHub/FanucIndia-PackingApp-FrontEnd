@@ -46,7 +46,7 @@ export const FREE_STOCK_TABLE_COLUMNS: (FreeStockColumn & { width: string })[] =
     { key: "status", label: "Status", width: "7%" },
     { key: "stockQty", label: "Stock", width: "5%" },
     { key: "reservedQty", label: "Reserved Qty", width: "7%" },
-    { key: "unreservedQty", label: "Unreserved Qty", width: "7%" },
+    { key: "unreservedQty", label: "Available Qty", width: "7%" },
     { key: "totalReservedQty", label: "Total Reserved Qty", width: "7%" },
     { key: "name", label: "Reserved By / Zone", width: "8%" },
     { key: "shortageQty", label: "Shortage Qty", width: "7%" },

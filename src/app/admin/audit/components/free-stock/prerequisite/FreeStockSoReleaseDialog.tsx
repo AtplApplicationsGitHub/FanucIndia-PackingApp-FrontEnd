@@ -47,45 +47,86 @@ export default function FreeStockSoReleaseDialog({
     }
   };
 
+  const stats = [
+    {
+      label: "Reservations",
+      value: row.rowCount,
+      color: "text.primary",
+    },
+    {
+      label: "Qty to Release",
+      value: row.reservedQty,
+      color: "error.main",
+    },
+  ];
+
   return (
     <FreeStockDialog
       title="Release Reservation"
       maxWidth="xs"
       onClose={onClose}
       busy={busy}
+      hideClose
       actions={
-        <CommonButton disabled={busy} onClick={() => void submit()}>
-          {busy ? "Releasing…" : "Release"}
-        </CommonButton>
+        <>
+          <CommonButton disabled={busy} onClick={onClose}>
+            Cancel
+          </CommonButton>
+
+          <CommonButton disabled={busy} onClick={() => void submit()}>
+            {busy ? "Releasing…" : "Release"}
+          </CommonButton>
+        </>
       }
     >
-      <Box sx={{ display: "grid", gap: 1 }}>
-        {[
-          ["SO Number", row.soNumber],
-          ["Reserved Rows", row.rowCount],
-          ["Total Items", row.stockQty],
-          ["Required Qty", row.reservedQty],
-        ].map(([label, value]) => (
-          <Box
-            key={label}
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 1,
-            }}
-          >
-            <Typography variant="body2">{label}</Typography>
-
-            <Typography variant="body2" fontWeight={600}>
-              {value}
-            </Typography>
+      <Box sx={{ display: "grid", gap: 2 }}>
+        {/* Confirmation */}
+        <Typography
+          variant="body2"
+          textAlign="center"
+          sx={{ overflowWrap: "anywhere" }}
+        >
+          Are you sure you want to release all active reservations for SO Number{" "}
+          <Box component="span" sx={{ fontWeight: 700 }}>
+            {row.soNumber}
           </Box>
-        ))}
-
-        <Typography variant="body2" sx={{ mt: 1 }}>
-          All active reservations accessible to you under this SO Number will be
-          released.
+          ?
         </Typography>
+
+        {/* Stat tiles */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "repeat(2, 1fr)",
+            gap: 1,
+          }}
+        >
+          {stats.map(({ label, value, color }) => (
+            <Box
+              key={label}
+              sx={{
+                p: 1,
+                textAlign: "center",
+                borderRadius: 2,
+                border: "1px solid",
+                borderColor: "divider",
+                bgcolor: "background.paper",
+              }}
+            >
+              <Typography fontWeight={700} fontSize={20} lineHeight={1.3}>
+                {value}
+              </Typography>
+
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block", lineHeight: 1.2 }}
+              >
+                {label}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
       </Box>
 
       <FreeStockError error={error} />
