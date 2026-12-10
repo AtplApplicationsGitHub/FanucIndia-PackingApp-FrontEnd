@@ -120,6 +120,7 @@ export default function FreeStockReserveDialog({
     closeSnackbar();
 
     if (result) {
+      onChanged();
       onClose();
       return;
     }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Box, Paper } from "@mui/material";
 
 import type { FreeStockRole, FreeStockRow } from "../../../types/freeStock";
@@ -42,7 +42,7 @@ export default function FreeStockAdminScreen({
 }) {
   const stock = useFreeStock();
   const { data, filters, refresh, statusSummary, myReservations } = stock;
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selectedRows, setSelectedRows] = useState<FreeStockRow[]>([]);
   const [detailId, setDetailId] = useState<{
     id: number;
     reservationId?: number;
@@ -64,16 +64,40 @@ export default function FreeStockAdminScreen({
     : data.groupedBy === "SO_NUMBER"
       ? data.data.flatMap((group) => group.items)
       : data.data;
-  const selectedRows = rows.filter((row) =>
-    selected.includes(
-      data?.groupedBy === "SO_NUMBER" ? (row.reservationId ?? -1) : row.id,
-    ),
-  );
-  const pending = stock.loading;
+  const getSelectionId = (row: FreeStockRow) =>
+    data?.groupedBy === "SO_NUMBER" ? (row.reservationId ?? -1) : row.id;
 
-  useEffect(() => {
-    setSelected([]);
-  }, [filters, data]);
+  const selected = selectedRows.map(getSelectionId);
+
+  const handleSelection = (ids: number[]) => {
+    setSelectedRows((previous) => {
+      const rowMap = new Map<number, FreeStockRow>();
+
+      previous.forEach((row) => {
+        rowMap.set(getSelectionId(row), row);
+      });
+
+      rows.forEach((row) => {
+        rowMap.set(getSelectionId(row), row);
+      });
+
+      return ids.flatMap((id) => {
+        const row = rowMap.get(id);
+        return row ? [row] : [];
+      });
+    });
+  };
+
+  const clearSelection = useCallback(() => {
+    setSelectedRows([]);
+  }, []);
+
+  const refreshAndClear = useCallback(() => {
+    clearSelection();
+    refresh();
+  }, [clearSelection, refresh]);
+
+  const pending = stock.loading;
   // One toast for all errors; identical messages (e.g. server down) show once
   useEffect(() => {
     const messages = Array.from(
@@ -115,7 +139,7 @@ export default function FreeStockAdminScreen({
     setUpload(null);
     setReserveRows(null);
     setReleaseRows(null);
-    setSelected([]);
+    clearSelection();
     setActionError(null);
     showGlobalMessage(message, "success");
     refresh();
@@ -160,6 +184,10 @@ export default function FreeStockAdminScreen({
         status={stock.status}
         summary={statusSummary}
         onChange={(status) => {
+          if (stock.status !== status || stock.mine || soView) {
+            clearSelection();
+          }
+
           setSoView(false);
           stock.changeStatus(status);
         }}
@@ -167,13 +195,17 @@ export default function FreeStockAdminScreen({
         mine={stock.mine}
         myReservations={myReservations}
         onMineChange={(value) => {
+          if (stock.mine !== value || soView) {
+            clearSelection();
+          }
+
           setSoView(false);
           stock.changeMine(value);
         }}
         distinctSoCount={distinctSoCount}
         distinctSoSelected={soView}
         onDistinctSoClick={() => {
-          setSelected([]);
+          clearSelection();
           setSoView(true);
         }}
       />
@@ -187,7 +219,7 @@ export default function FreeStockAdminScreen({
         }}
       >
         {soView ? (
-          <FreeStockSoTable zones={stock.zones} onChanged={refresh} />
+          <FreeStockSoTable zones={stock.zones} onChanged={refreshAndClear} />
         ) : (
           <>
             <Box sx={{ px: 2, py: 1 }}>
@@ -203,9 +235,10 @@ export default function FreeStockAdminScreen({
                 reservedDays={stock.reservedDays}
                 onReservedDaysChange={stock.changeReservedDays}
                 onClearFilters={stock.clearReservationFilters}
-                selectedCount={selected.length}
+                selectedCount={selectedRows.length}
                 selectedRows={selectedRows}
-                pending={pending}
+                onClearSelection={clearSelection}
+                pending={pending || !data}
                 downloading={downloading}
                 hasData={Boolean(data)}
                 onDownload={download}
@@ -224,7 +257,7 @@ export default function FreeStockAdminScreen({
                 size={stock.size}
                 loading={pending}
                 selected={selected}
-                onSelect={setSelected}
+                onSelect={handleSelection}
                 onPage={stock.setPage}
                 onSize={stock.changeSize}
                 onView={(id, reservationId) =>
@@ -236,13 +269,13 @@ export default function FreeStockAdminScreen({
               <FreeStockTable
                 rows={rows}
                 role={role}
-                onStockChanged={refresh}
+                onStockChanged={refreshAndClear}
                 total={data?.pagination.total ?? 0}
                 page={stock.page}
                 size={stock.size}
                 loading={pending}
                 selected={selected}
-                onSelect={setSelected}
+                onSelect={handleSelection}
                 onPage={stock.setPage}
                 onSize={stock.changeSize}
                 onView={(id, reservationId) =>
@@ -267,7 +300,7 @@ export default function FreeStockAdminScreen({
       {upload === "reservation" && (
         <FreeStockBulkReservationDialog
           onClose={() => setUpload(null)}
-          onChanged={refresh}
+          onChanged={refreshAndClear}
         />
       )}
       {upload === "stock" && (
@@ -275,7 +308,7 @@ export default function FreeStockAdminScreen({
           mode={upload}
           onClose={() => setUpload(null)}
           onSuccess={success}
-          onChanged={refresh}
+          onChanged={refreshAndClear}
         />
       )}
 
@@ -284,7 +317,7 @@ export default function FreeStockAdminScreen({
           rows={reserveRows}
           onClose={() => setReserveRows(null)}
           onSuccess={success}
-          onChanged={refresh}
+          onChanged={refreshAndClear}
         />
       )}
 
@@ -294,7 +327,7 @@ export default function FreeStockAdminScreen({
           rows={releaseRows}
           onClose={() => setReleaseRows(null)}
           onSuccess={success}
-          onChanged={refresh}
+          onChanged={refreshAndClear}
         />
       )}
 

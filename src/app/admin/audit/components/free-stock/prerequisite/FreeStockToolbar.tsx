@@ -60,6 +60,7 @@ type Props = {
   onReserve: (rows: FreeStockRow[]) => void;
   onRelease: (rows: FreeStockRow[]) => void;
   onHistory: (open: boolean) => void;
+  onClearSelection: () => void;
 };
 
 type SearchProps = {
@@ -146,6 +147,7 @@ export default function FreeStockToolbar({
   onReserve,
   onRelease,
   onHistory,
+  onClearSelection,
 }: Props) {
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
@@ -270,6 +272,7 @@ export default function FreeStockToolbar({
           <Chip
             size="small"
             label={`${selectedCount} selected`}
+            onDelete={onClearSelection}
             sx={{
               bgcolor: "primary.main",
               color: "primary.contrastText",

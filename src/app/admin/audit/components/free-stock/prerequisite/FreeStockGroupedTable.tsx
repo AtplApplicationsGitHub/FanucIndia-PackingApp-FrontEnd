@@ -169,8 +169,16 @@ export default function FreeStockGroupedTable({
                     }}
                     disabled={loading || !selectable.length}
                     checked={all}
-                    indeterminate={!all && selected.length > 0}
-                    onChange={() => onSelect(all ? [] : selectable)}
+                    indeterminate={
+                      !all && selectable.some((id) => selected.includes(id))
+                    }
+                    onChange={() =>
+                      onSelect(
+                        all
+                          ? selected.filter((id) => !selectable.includes(id))
+                          : Array.from(new Set([...selected, ...selectable])),
+                      )
+                    }
                     inputProps={{
                       "aria-label": "Select eligible rows on this page",
                     }}
