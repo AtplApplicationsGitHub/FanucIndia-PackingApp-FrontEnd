@@ -310,7 +310,7 @@ export default function FreeStockSoTable({ zones, onChanged }: Props) {
           {
             key: "stockQty",
             label: "Total Items",
-            render: (row) => row.stockQty,
+            render: (row) => row.rowCount,
           },
           {
             key: "reservedQty",
