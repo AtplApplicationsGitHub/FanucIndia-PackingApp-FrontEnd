@@ -27,6 +27,7 @@ type PaginationProps = {
   onPage: (page: number) => void;
   onSize?: (size: number) => void;
   disabled?: boolean;
+  rowsPerPageOptions?: number[];
 };
 type Props<T> = {
   columns: FreeStockDataColumn<T>[];
@@ -205,7 +206,9 @@ export default function FreeStockDataTable<T>({
           )}
           rowsPerPage={pagination.size}
           rowsPerPageOptions={
-            pagination.onSize ? [10, 25, 50, 100, 200] : [pagination.size]
+            pagination.onSize
+              ? (pagination.rowsPerPageOptions ?? [10, 25, 50, 100, 200])
+              : [pagination.size]
           }
           labelRowsPerPage="Rows:"
           onPageChange={(_, page) => {

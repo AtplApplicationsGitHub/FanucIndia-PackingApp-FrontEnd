@@ -243,11 +243,7 @@ export default function FreeStockDetailDialog({
                 value: row.stockQty,
               },
               { title: "Total Reserved Qty", value: row.totalReservedQty },
-              { title: "Unreserved Qty", value: row.unreservedQty },
-              {
-                title: "SO Number",
-                value: row.soNumber || "—",
-              },
+              { title: "Available Qty", value: row.unreservedQty },
             ].map((card) => (
               <FreeStockMetricCard
                 key={card.title}

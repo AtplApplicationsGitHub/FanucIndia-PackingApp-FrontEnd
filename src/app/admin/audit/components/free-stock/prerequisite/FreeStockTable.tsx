@@ -20,15 +20,21 @@ import {
   useTheme,
 } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { LockOpen, Users } from "lucide-react";
 import { getFreeStockTableColumns } from "../../../utils/free-stock/freeStockColumns";
-import type { FreeStockRole, FreeStockRow } from "../../../types/freeStock";
+import type {
+  FreeStockFilters,
+  FreeStockRole,
+  FreeStockRow,
+} from "../../../types/freeStock";
 import { stockCell } from "../../../utils/free-stock/freeStockFormat";
 import { useFreeStockPreviewActivity } from "../../../hooks/free-stock/useFreeStockPreviewActivity";
 import AuditStatusPill from "../../shared/AuditStatusPill";
 
 type Props = {
   role: FreeStockRole;
+  status: FreeStockFilters["status"];
   rows: FreeStockRow[];
   total: number;
   page: number;
@@ -39,6 +45,7 @@ type Props = {
   onPage: (page: number) => void;
   onSize: (size: number) => void;
   onView: (id: number, reservationId?: number) => void;
+  onInfo: (id: number) => void;
   onRelease: (row: FreeStockRow) => void;
   onStockChanged: () => void;
 };
@@ -52,6 +59,7 @@ const NO_WRAP_COLUMNS = new Set<string>(["grDate", "reservedDate"]);
 
 export default function FreeStockTable({
   role,
+  status,
   rows,
   total,
   page,
@@ -62,6 +70,7 @@ export default function FreeStockTable({
   onPage,
   onSize,
   onView,
+  onInfo,
   onRelease,
   onStockChanged,
 }: Props) {
@@ -74,7 +83,7 @@ export default function FreeStockTable({
     }
   }, [page, size]);
 
-  const columns = getFreeStockTableColumns(role);
+  const columns = getFreeStockTableColumns(role, status);
   const visibleOpenRows =
     role === "SALES"
       ? rows
@@ -309,7 +318,7 @@ export default function FreeStockTable({
                             </Box>
                           </Tooltip>
                         )}
-                      {row.canRelease && (
+                      {status !== "ALL" && row.canRelease && (
                         <Tooltip title="Release reservation">
                           <span>
                             <IconButton
@@ -378,6 +387,34 @@ export default function FreeStockTable({
                         `${stockCell(row, column)}${row.grDate && row.ageFromGrDays !== null ? ` (${row.ageFromGrDays} days)` : ""}`
                       ) : column.key === "reservedDate" ? (
                         `${stockCell(row, column)}${row.reservedDate && row.reservedDays !== null ? ` (${row.reservedDays} days)` : ""}`
+                      ) : column.key === "stockQty" ? (
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                          }}
+                        >
+                          <span>{stockCell(row, column)}</span>
+                          {status !== "RESERVED" &&
+                            row.status !== "CLOSED" &&
+                            row.reservation === "Yes" && (
+                              <Tooltip title="Reservation details">
+                                <IconButton
+                                  size="small"
+                                  aria-label={`Reservation details for batch ${row.batch}`}
+                                  disabled={loading}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    onInfo(row.id);
+                                  }}
+                                  sx={{ p: 0.25, color: "info.main" }}
+                                >
+                                  <InfoOutlinedIcon sx={{ fontSize: 17 }} />
+                                </IconButton>
+                              </Tooltip>
+                            )}
+                        </Box>
                       ) : column.key === "shortageQty" ? (
                         <Typography
                           component="span"

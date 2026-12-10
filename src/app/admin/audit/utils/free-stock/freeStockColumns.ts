@@ -1,4 +1,8 @@
-import type { FreeStockColumn, FreeStockRole } from "../../types/freeStock";
+import type {
+  FreeStockColumn,
+  FreeStockFilters,
+  FreeStockRole,
+} from "../../types/freeStock";
 
 export const FREE_STOCK_COLUMNS: FreeStockColumn[] = [
   { key: "storageType", label: "Typ" },
@@ -49,11 +53,48 @@ export const FREE_STOCK_TABLE_COLUMNS: (FreeStockColumn & { width: string })[] =
     { key: "unreservedQty", label: "Available Qty", width: "7%" },
     { key: "totalReservedQty", label: "Total Reserved Qty", width: "7%" },
     { key: "name", label: "Reserved By / Zone", width: "8%" },
-    { key: "shortageQty", label: "Shortage Qty", width: "7%" },
+    // { key: "shortageQty", label: "Shortage Qty", width: "7%" },
   ];
 
-// SALES does not see Shortage Qty in the main table; ADMIN sees all columns.
-export const getFreeStockTableColumns = (role: FreeStockRole) =>
-  role === "SALES"
-    ? FREE_STOCK_TABLE_COLUMNS.filter((c) => c.key !== "shortageQty")
-    : FREE_STOCK_TABLE_COLUMNS;
+// These rules apply only to the main tables, not to details or exports.
+type StockTableView = FreeStockFilters["status"] | "MY_RESERVATIONS";
+
+export const getFreeStockTableColumns = (
+  role: FreeStockRole,
+  view: StockTableView,
+) => {
+  // CLOSED was not part of the redesign; retain its existing columns.
+  if (view === "CLOSED") {
+    return role === "SALES"
+      ? FREE_STOCK_TABLE_COLUMNS.filter((c) => c.key !== "shortageQty")
+      : FREE_STOCK_TABLE_COLUMNS;
+  }
+
+  return FREE_STOCK_TABLE_COLUMNS.filter((c) => {
+    if (c.key === "totalReservedQty") return false;
+    if (view === "RESERVED" && c.key === "unreservedQty") {
+      return false;
+    }
+    if (view === "ALL" || view === "OPEN") {
+      if (["reservedDate", "reservedQty", "name"].includes(c.key)) {
+        return false;
+      }
+      if (view === "ALL" || view === "OPEN") {
+        if (["reservedDate", "reservedQty", "name"].includes(c.key)) {
+          return false;
+        }
+      }
+    }
+
+    if (view === "MY_RESERVATIONS" && c.key === "name") return false;
+
+    // The BE still controls whether shortageQty is visible to the caller.
+    return true;
+  }).map((c) =>
+    c.key === "stockQty"
+      ? { ...c, label: "Stock Qty", width: "7%" }
+      : c.key === "reservedDate"
+        ? { ...c, label: "Aging" }
+        : c,
+  );
+};

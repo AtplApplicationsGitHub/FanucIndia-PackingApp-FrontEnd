@@ -3,6 +3,7 @@ import type {
   BulkReservationPreview,
   BulkReservationResult,
   FreeStockFilters,
+  FreeStockDetailResponse,
   FreeStockHistory,
   FreeStockList,
   FreeStockPagination,
@@ -118,7 +119,7 @@ export const freeStockApi = {
     }>(API.FREE_STOCK.DISTINCT_SO_RELEASE, post({ soNumber })),
   // View details
   detail: (id: number, signal?: AbortSignal, reservationId?: number) =>
-    request<{ data: FreeStockRow }>(
+    request<FreeStockDetailResponse>(
       API.FREE_STOCK.STOCK_BY_ID(id) +
         (reservationId === undefined ? "" : `?reservationId=${reservationId}`),
       { signal },

@@ -110,6 +110,23 @@ export type FreeStockHistory = {
   releasedByName: string | null;
   closedAt: string | null;
 };
+export type FreeStockActiveReservation = Pick<
+  FreeStockHistory,
+  | "id"
+  | "reservedByName"
+  | "reservedZoneName"
+  | "reservedQty"
+  | "soNumber"
+  | "reservedAt"
+> & {
+  reservedDays: number;
+};
+
+export type FreeStockDetailResponse = {
+  data: FreeStockRow;
+  activeReservations: FreeStockActiveReservation[];
+};
+
 export type ReservationLine = {
   materialCode: string;
   qty: string;

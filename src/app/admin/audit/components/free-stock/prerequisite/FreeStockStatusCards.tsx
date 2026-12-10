@@ -30,7 +30,7 @@ type Props = {
 };
 
 const CARDS = [
-  { key: "ALL", title: "Total Stock", Icon: Layers3 },
+  { key: "ALL", title: "Total", Icon: Layers3 },
   { key: "OPEN", title: "Open", Icon: BoxIcon },
   { key: "RESERVED", title: "Reserved", Icon: Bookmark },
   { key: "CLOSED", title: "Closed", Icon: LockKeyhole },

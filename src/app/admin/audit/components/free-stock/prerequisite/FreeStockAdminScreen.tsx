@@ -19,6 +19,7 @@ import FreeStockGroupedTable from "./FreeStockGroupedTable";
 import FreeStockStatusCards from "./FreeStockStatusCards";
 import FreeStockToolbar from "./FreeStockToolbar";
 import FreeStockDetailDialog from "./FreeStockDetailDialog";
+import FreeStockReservationInfoDialog from "./FreeStockReservationInfoDialog";
 import FreeStockUploadDialog from "./FreeStockUploadDialog";
 import FreeStockBulkReservationDialog from "./FreeStockBulkReservationDialog";
 import FreeStockReserveDialog from "./FreeStockReserveDialog";
@@ -47,6 +48,7 @@ export default function FreeStockAdminScreen({
     id: number;
     reservationId?: number;
   } | null>(null);
+  const [reservationInfoId, setReservationInfoId] = useState<number | null>(null);
   const [upload, setUpload] = useState<"stock" | "reservation" | null>(null);
   const [reserveRows, setReserveRows] = useState<FreeStockRow[] | null>(null);
   const [releaseRows, setReleaseRows] = useState<FreeStockRow[] | null>(null);
@@ -251,6 +253,7 @@ export default function FreeStockAdminScreen({
             {data?.groupedBy === "SO_NUMBER" ? (
               <FreeStockGroupedTable
                 role={role}
+                mine={stock.mine}
                 groups={data.data}
                 total={data.pagination.total}
                 page={stock.page}
@@ -263,12 +266,14 @@ export default function FreeStockAdminScreen({
                 onView={(id, reservationId) =>
                   setDetailId({ id, reservationId })
                 }
+                onInfo={setReservationInfoId}
                 onRelease={release}
               />
             ) : (
               <FreeStockTable
                 rows={rows}
                 role={role}
+                status={stock.status}
                 onStockChanged={refreshAndClear}
                 total={data?.pagination.total ?? 0}
                 page={stock.page}
@@ -281,6 +286,7 @@ export default function FreeStockAdminScreen({
                 onView={(id, reservationId) =>
                   setDetailId({ id, reservationId })
                 }
+                onInfo={setReservationInfoId}
                 onRelease={release}
               />
             )}
@@ -294,6 +300,13 @@ export default function FreeStockAdminScreen({
           reservationId={detailId.reservationId}
           role={role}
           onClose={() => setDetailId(null)}
+        />
+      )}
+
+      {reservationInfoId !== null && (
+        <FreeStockReservationInfoDialog
+          id={reservationInfoId}
+          onClose={() => setReservationInfoId(null)}
         />
       )}
 

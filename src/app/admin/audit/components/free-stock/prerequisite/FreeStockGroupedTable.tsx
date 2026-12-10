@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import { Package } from "lucide-react";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { LockOpen } from "lucide-react";
 import { getFreeStockTableColumns } from "../../../utils/free-stock/freeStockColumns";
 import type {
@@ -30,6 +31,7 @@ import AuditStatusPill from "../../shared/AuditStatusPill";
 
 type Props = {
   role: FreeStockRole;
+  mine: boolean;
   groups: FreeStockSoGroup[];
   total: number; // number of SO groups (the API paginates by SO)
   page: number;
@@ -40,6 +42,7 @@ type Props = {
   onPage: (page: number) => void;
   onSize: (size: number) => void;
   onView: (id: number, reservationId?: number) => void;
+  onInfo: (id: number) => void;
   onRelease: (row: FreeStockRow) => void;
 };
 
@@ -55,6 +58,7 @@ const isSelectable = (row: FreeStockRow) => row.canReserve || row.canRelease;
 
 export default function FreeStockGroupedTable({
   role,
+  mine,
   groups,
   total,
   page,
@@ -65,10 +69,14 @@ export default function FreeStockGroupedTable({
   onPage,
   onSize,
   onView,
+  onInfo,
   onRelease,
 }: Props) {
   const theme = useTheme();
-  const columns = getFreeStockTableColumns(role);
+  const columns = getFreeStockTableColumns(
+    role,
+    mine ? "MY_RESERVATIONS" : "RESERVED",
+  );
   const selectable = groups.flatMap((group) =>
     group.items.filter(isSelectable).map((row) => row.reservationId!),
   );
@@ -400,6 +408,34 @@ export default function FreeStockGroupedTable({
                             `${stockCell(row, column)}${row.grDate && row.ageFromGrDays !== null ? ` (${row.ageFromGrDays} days)` : ""}`
                           ) : column.key === "reservedDate" ? (
                             `${stockCell(row, column)}${row.reservedDate && row.reservedDays !== null ? ` (${row.reservedDays} days)` : ""}`
+                          ) : column.key === "stockQty" ? (
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 0.5,
+                              }}
+                            >
+                              <span>{stockCell(row, column)}</span>
+                              {mine &&
+                                row.status !== "CLOSED" &&
+                                row.reservation === "Yes" && (
+                                  <Tooltip title="Reservation details">
+                                    <IconButton
+                                      size="small"
+                                      aria-label={`Reservation details for batch ${row.batch}`}
+                                      disabled={loading}
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        onInfo(row.id);
+                                      }}
+                                      sx={{ p: 0.25, color: "info.main" }}
+                                    >
+                                      <InfoOutlinedIcon sx={{ fontSize: 17 }} />
+                                    </IconButton>
+                                  </Tooltip>
+                                )}
+                            </Box>
                           ) : column.key === "shortageQty" ? (
                             <Typography
                               component="span"
