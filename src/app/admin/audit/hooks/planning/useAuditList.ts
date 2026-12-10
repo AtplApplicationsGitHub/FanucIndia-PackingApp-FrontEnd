@@ -2,22 +2,24 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../utils/getBomAuditError";
-import { cycleCountListRow } from "../utils/cycleCountView";
-import type { CycleCountAuditListItem } from "../types/cycleCount";
-import { AUDIT_TYPE_API } from "../utils/auditLabels";
-import { AUDITS_UPDATED_EVENT, showGlobalMessage } from "../utils/auditEvents";
+import { getBomAuditError } from "../../utils/getBomAuditError";
+import { cycleCountListRow } from "../../utils/cycleCountView";
+import type { CycleCountAuditListItem } from "../../types/cycleCount";
+import { AUDIT_TYPE_API } from "../../utils/auditLabels";
+import {
+  AUDITS_UPDATED_EVENT,
+  showGlobalMessage,
+} from "../../utils/auditEvents";
 import type {
   AuditListParams,
   AuditListRow,
   AuditPagination,
   AuditType,
-} from "../types/audit";
+} from "../../types/audit";
 import {
   loadSavedParams,
   savePlanningState,
-} from "../utils/auditPlanningState";
-
+} from "../../utils/auditPlanningState";
 
 const EMPTY_STATUS_COUNTS = {
   ASSIGNED: 0,
@@ -70,9 +72,12 @@ export function useAuditList(auditType: AuditType) {
         }
         if (controller.signal.aborted) return;
         setStatusCounts(json.statusCounts ?? EMPTY_STATUS_COUNTS);
-        const list: AuditListRow[] = auditType === "cycle_count"
-          ? ((json.data ?? []) as CycleCountAuditListItem[]).map(cycleCountListRow)
-          : json.data ?? [];
+        const list: AuditListRow[] =
+          auditType === "cycle_count"
+            ? ((json.data ?? []) as CycleCountAuditListItem[]).map(
+                cycleCountListRow,
+              )
+            : (json.data ?? []);
         const meta: AuditPagination = json.pagination ?? EMPTY_PAGINATION;
         setAudits(list);
         setPagination(meta);

@@ -2,15 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../utils/getBomAuditError";
-import { AUDIT_TYPE_API } from "../utils/auditLabels";
-import { notifyAuditsUpdated } from "../utils/auditEvents";
-import type { AuditType } from "../types/audit";
+import { getBomAuditError } from "../../utils/getBomAuditError";
+import { AUDIT_TYPE_API } from "../../utils/auditLabels";
+import { notifyAuditsUpdated } from "../../utils/auditEvents";
+import type { AuditType } from "../../types/audit";
 import type {
   ReconAuditDetail,
   ReconDecision,
   ReconSapAction,
-} from "../types/reconciliation";
+} from "../../types/reconciliation";
 
 const readDetail = async (res: Response, fallback: string) => {
   const json = await res.json().catch(() => ({}));
@@ -18,7 +18,10 @@ const readDetail = async (res: Response, fallback: string) => {
   return json.data as ReconAuditDetail;
 };
 
-export function useReconciliationDetail(auditType: AuditType, id: number | null) {
+export function useReconciliationDetail(
+  auditType: AuditType,
+  id: number | null,
+) {
   const [detail, setDetail] = useState<ReconAuditDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -38,15 +41,25 @@ export function useReconciliationDetail(auditType: AuditType, id: number | null)
     setLoading(true);
     setError("");
     try {
-      const res = await fetchWithAuth(API.AUDIT.RECONCILIATION.DETAIL(apiType, id), {
-        signal: controller.signal,
-      });
-      const data = await readDetail(res, "Failed to load reconciliation details.");
+      const res = await fetchWithAuth(
+        API.AUDIT.RECONCILIATION.DETAIL(apiType, id),
+        {
+          signal: controller.signal,
+        },
+      );
+      const data = await readDetail(
+        res,
+        "Failed to load reconciliation details.",
+      );
       if (!controller.signal.aborted) setDetail(data);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       setDetail(null);
-      setError(e instanceof Error ? e.message : "Failed to load reconciliation details.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : "Failed to load reconciliation details.",
+      );
     } finally {
       if (controllerRef.current === controller) setLoading(false);
     }
@@ -101,9 +114,12 @@ export function useReconciliationDetail(auditType: AuditType, id: number | null)
 
   const closeAudit = useCallback(async () => {
     if (id === null) return null;
-    const res = await fetchWithAuth(API.AUDIT.RECONCILIATION.CLOSE(apiType, id), {
-      method: "POST",
-    });
+    const res = await fetchWithAuth(
+      API.AUDIT.RECONCILIATION.CLOSE(apiType, id),
+      {
+        method: "POST",
+      },
+    );
     const data = await readDetail(res, "Failed to close the audit.");
     setDetail(data);
     notifyAuditsUpdated();

@@ -7,7 +7,7 @@ import { Package, FileText, MapPin, Tag } from "lucide-react";
 
 import AuditTypeCard from "./AuditTypeCard";
 import AuditPlansTable from "./AuditPlansTable";
-import { useAuditCounts } from "../../hooks/useAuditCounts";
+import { useAuditCounts } from "../../hooks/planning/useAuditCounts";
 import type { AuditType } from "../../types/audit";
 import { AUDIT_LABELS } from "../../utils/auditLabels";
 import { useEffect, useState } from "react";
@@ -75,7 +75,7 @@ export default function AuditPlanning() {
               card.type !== "bom" &&
               card.type !== "cycle_count" &&
               card.type !== "location"
-            } 
+            }
             onSelect={() =>
               router.replace(planningRoute(card.type), { scroll: false })
             }

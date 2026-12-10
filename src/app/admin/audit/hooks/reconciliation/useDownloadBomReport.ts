@@ -2,25 +2,26 @@
 
 import { useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../utils/getBomAuditError";
+import { getBomAuditError } from "../../utils/getBomAuditError";
 
-/**
- * Downloads the report Excel of a submitted BOM audit (GET /bom-audit/:id/report).
- * The server returns the file saved on SFTP (or builds it again if it is not there).
- */
 export function useDownloadBomReport(auditType: "bom" | "cycle_count" = "bom") {
   const [loading, setLoading] = useState(false);
 
   const downloadReport = async (auditId: number, auditNo: string) => {
     setLoading(true);
     try {
-      const res = await fetchWithAuth(auditType === "cycle_count" ? API.CYCLE_COUNT.REPORT(auditId) : API.BOM_AUDIT.REPORT(auditId));
+      const res = await fetchWithAuth(
+        auditType === "cycle_count"
+          ? API.CYCLE_COUNT.REPORT(auditId)
+          : API.BOM_AUDIT.REPORT(auditId),
+      );
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        throw new Error(getBomAuditError(json, "Failed to download the report."));
+        throw new Error(
+          getBomAuditError(json, "Failed to download the report."),
+        );
       }
 
-      // File name from the server (Content-Disposition), else <Audit No>_Report.xlsx
       const disposition = res.headers.get("Content-Disposition") ?? "";
       const match = /filename="?([^";]+)"?/i.exec(disposition);
       const fileName = match?.[1] ?? `${auditNo}_Report.xlsx`;
@@ -39,7 +40,9 @@ export function useDownloadBomReport(auditType: "bom" | "cycle_count" = "bom") {
         new CustomEvent("show-global-message", {
           detail: {
             message:
-              err instanceof Error ? err.message : "Failed to download the report.",
+              err instanceof Error
+                ? err.message
+                : "Failed to download the report.",
             severity: "error",
           },
         }),

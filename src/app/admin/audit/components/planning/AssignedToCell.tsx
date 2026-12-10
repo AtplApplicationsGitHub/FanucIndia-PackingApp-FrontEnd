@@ -23,12 +23,6 @@ type Props = {
   onReassign: (audit: AuditListRow, operator: AuditOperator) => Promise<void>;
 };
 
-/**
- * "ASSIGNED TO" cell.
- *  - not reassignable: plain text
- *  - reassignable: borderless field with a dashed underline. Click, type 3+ characters,
- *    pick an operator -> reassign. Blur / Escape reverts without saving.
- */
 export default function AssignedToCell({
   audit,
   operators,
@@ -39,8 +33,6 @@ export default function AssignedToCell({
   const [typed, setTyped] = useState("");
   const [pending, setPending] = useState<AuditOperator | null>(null);
 
-  // Stable references: a new object on every render makes Autocomplete reset the typed text.
-  // Hooks must stay above the early return below.
   const current = useMemo<AuditOperator>(
     () => ({
       id: audit.operatorId,

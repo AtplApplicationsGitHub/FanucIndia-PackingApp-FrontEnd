@@ -1,13 +1,3 @@
-/**
- * BOM audit reconciliation (Stage C).
- * One audit = one operator (the server creates one audit per operator from the uploaded file).
- * A "variance" is a BomAuditMaterial line whose lineStatus is not VALID
- * (VALID lines are also returned, as issueType VALID, for the Valid filter):
- *   backend lineStatus  ->  issueType
- *   MISSING             ->  MISSING            (expected, not scanned)
- *   UNEXPECTED          ->  EXCESS             (scanned, not in the audit file)
- *   MISMATCH            ->  QUANTITY_MISMATCH  (actualQty != expectedQty)
- */
 export type ReconAuditStatus =
   | "AWAITING_UPLOAD"
   | "NOT_STARTED"
@@ -30,10 +20,8 @@ export type ReconDecision =
   | "CORRECT_SYSTEM_RECORD" // physical count is right -> SAP / system record needs correcting
   | "CORRECT_PHYSICAL_STOCK"; // system record is right -> physical stock needs correcting
 
-/** Optional SAP follow-up. Behaviour is not finalised - stored only, nothing is posted. */
 export type ReconSapAction = "NONE" | "FLAG_FOR_ADJUSTMENT";
 
-/** One dropdown option of the review form (GET /audit/reconciliation/options - backend constants) */
 export type ReconOption<T extends string = string> = {
   value: T;
   label: string;
@@ -67,11 +55,6 @@ export type ReconVariance = {
   resolvedByName: string | null;
 };
 
-/**
- * One row of the Discrepancy table (GET .../lines, filtered and paged on the server).
- * pending = location not uploaded yet (In Progress): scanned values are null and shown as "-".
- * VALID and pending rows have no review status.
- */
 export type ReconLine = Omit<
   ReconVariance,
   "scannedQty" | "issueType" | "status" | "sapAction"

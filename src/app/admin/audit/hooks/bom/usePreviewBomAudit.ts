@@ -2,8 +2,8 @@
 
 import { useCallback, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../utils/getBomAuditError";
-import type { BomAuditPreview } from "../types/audit";
+import { getBomAuditError } from "../../utils/getBomAuditError";
+import type { BomAuditPreview } from "../../types/audit";
 
 export function usePreviewBomAudit() {
   const [loading, setLoading] = useState(false);
@@ -20,7 +20,9 @@ export function usePreviewBomAudit() {
       });
 
       if (res.status === 413) {
-        throw new Error("The server or proxy rejected the upload. Please check its upload settings.");
+        throw new Error(
+          "The server or proxy rejected the upload. Please check its upload settings.",
+        );
       }
 
       const json = await res.json().catch(() => ({}));

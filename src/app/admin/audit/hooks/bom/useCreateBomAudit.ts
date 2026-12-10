@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import type { CreateBomAuditResult } from "../types/audit";
-import { getBomAuditError } from "../utils/getBomAuditError";
-import { notifyAuditsUpdated } from "../utils/auditEvents";
+import type { CreateBomAuditResult } from "../../types/audit";
+import { getBomAuditError } from "../../utils/getBomAuditError";
+import { notifyAuditsUpdated } from "../../utils/auditEvents";
 
 export function useCreateBomAudit() {
   const [loading, setLoading] = useState(false);
 
-  // The Excel may contain Operator IDs; auditName and the operators chosen on the screen are sent separately.
   const createBomAudit = async (data: {
     file: File;
     auditName: string;
@@ -30,7 +29,9 @@ export function useCreateBomAudit() {
       });
 
       if (res.status === 413) {
-        throw new Error("The server or proxy rejected the upload. Please check its upload settings.");
+        throw new Error(
+          "The server or proxy rejected the upload. Please check its upload settings.",
+        );
       }
 
       const json = await res.json().catch(() => ({}));

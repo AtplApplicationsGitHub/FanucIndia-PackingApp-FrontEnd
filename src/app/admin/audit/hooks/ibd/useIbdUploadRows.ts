@@ -14,7 +14,6 @@ const EMPTY_PAGINATION: AuditPagination = {
   totalPages: 0,
 };
 
-/** Rows of one IBD upload (search + pagination) and the checkbox selection. */
 export function useIbdUploadRows(uploadId: number) {
   const [params, setParams] = useState<IbdRowsParams>({
     page: 1,

@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../utils/getBomAuditError";
-import type { AuditType } from "../types/audit";
+import { getBomAuditError } from "../../utils/getBomAuditError";
+import type { AuditType } from "../../types/audit";
 
-/** DELETE endpoint of each audit type (permanent delete, only while ASSIGNED). */
 const DELETE_URL: Partial<Record<AuditType, (id: number) => string>> = {
   bom: API.BOM_AUDIT.BY_ID,
 };

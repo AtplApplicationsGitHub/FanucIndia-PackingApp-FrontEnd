@@ -1,10 +1,15 @@
 import type { Dayjs } from "dayjs";
 
-export function getCycleCountRangeError(from: Dayjs | null, to: Dayjs | null): string {
-  if ((from && !from.isValid()) || (to && !to.isValid())) return "Enter valid FROM and TO dates";
+export function getCycleCountRangeError(
+  from: Dayjs | null,
+  to: Dayjs | null,
+): string {
+  if ((from && !from.isValid()) || (to && !to.isValid()))
+    return "Enter valid FROM and TO dates";
   if (!from || !to) return "";
   if (to.isBefore(from, "day")) return "TO date cannot be before FROM date";
-  if (to.isAfter(from.add(1, "month"), "day")) return "Date range cannot be more than one calendar month";
+  if (to.isAfter(from.add(1, "month"), "day"))
+    return "Date range cannot be more than one calendar month";
   return "";
 }
 

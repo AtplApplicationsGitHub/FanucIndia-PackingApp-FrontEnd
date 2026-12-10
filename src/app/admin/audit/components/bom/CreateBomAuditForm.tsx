@@ -18,11 +18,11 @@ import CommonButton from "@/common/components/CommonButton";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import BomAssignPreview from "./BomAssignPreview";
 import OperatorListDialog from "./OperatorListDialog";
-import { useAuditOperators } from "../../hooks/useAuditOperators";
+import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
 
 import { planningRoute } from "../../utils/auditRoutes";
-import { useCreateBomAudit } from "../../hooks/useCreateBomAudit";
-import { usePreviewBomAudit } from "../../hooks/usePreviewBomAudit";
+import { useCreateBomAudit } from "../../hooks/bom/useCreateBomAudit";
+import { usePreviewBomAudit } from "../../hooks/bom/usePreviewBomAudit";
 import type {
   AuditOperator,
   AuditRow,

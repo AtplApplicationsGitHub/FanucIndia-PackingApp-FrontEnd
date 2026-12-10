@@ -1,8 +1,8 @@
 "use client";
 
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../utils/getBomAuditError";
-import type { AuditType } from "../types/audit";
+import { getBomAuditError } from "../../utils/getBomAuditError";
+import type { AuditType } from "../../types/audit";
 
 const REASSIGN_URL: Partial<Record<AuditType, (id: number) => string>> = {
   bom: API.BOM_AUDIT.REASSIGN,
@@ -10,7 +10,6 @@ const REASSIGN_URL: Partial<Record<AuditType, (id: number) => string>> = {
 };
 
 export function useReassignAudit(auditType: AuditType) {
-  /** Resolves with the server message; throws an Error with the server message on failure. */
   const reassignAudit = async (
     id: number,
     operatorId: number,

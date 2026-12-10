@@ -26,7 +26,10 @@ import CommonButton from "@/common/components/CommonButton";
 import ReconDecisionFields from "./ReconDecisionFields";
 import { IssueChip, VarianceStatusChip } from "./ReconChips";
 import { ISSUE_HINTS, formatDateTime } from "../../utils/reconLabels";
-import { optionLabel, useReconOptions } from "../../hooks/useReconOptions";
+import {
+  optionLabel,
+  useReconOptions,
+} from "../../hooks/reconciliation/useReconOptions";
 import type {
   ReconDecision,
   ReconSapAction,
@@ -64,8 +67,6 @@ export default function DiscrepancyReviewDialog({
   }, [variance]);
 
   const diff = variance ? variance.scannedQty - variance.expectedQty : 0;
-  // Closed audit = view only: saved values show as read-only cards, not input fields.
-  // An audit that is still open keeps the editable fields + SAVE, even for resolved lines.
   const viewOnly = readOnly;
 
   return (
@@ -154,7 +155,6 @@ export default function DiscrepancyReviewDialog({
                   borderColor: "divider",
                   overflowWrap: "anywhere",
                 },
-                // Vertical separators between Field, Expected, and Actual.
                 "& .MuiTableCell-root:not(:last-child)": {
                   borderRight: "1px solid",
                   borderRightColor: "divider",
@@ -287,7 +287,6 @@ export default function DiscrepancyReviewDialog({
   );
 }
 
-/** Read-only counterpart of a form input: label on top, the saved value below (wraps). */
 function ReadOnlyField({
   label,
   value,

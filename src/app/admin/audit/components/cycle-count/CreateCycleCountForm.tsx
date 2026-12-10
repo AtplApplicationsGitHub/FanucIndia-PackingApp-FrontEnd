@@ -23,9 +23,9 @@ import CommonButton from "@/common/components/CommonButton";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import BomAssignPreview from "../bom/BomAssignPreview";
 import OperatorListDialog from "../bom/OperatorListDialog";
-import { useAuditOperators } from "../../hooks/useAuditOperators";
-import { useCreateCycleCount } from "../../hooks/useCreateCycleCount";
-import { usePreviewCycleCount } from "../../hooks/usePreviewCycleCount";
+import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
+import { useCreateCycleCount } from "../../hooks/cycle-count/useCreateCycleCount";
+import { usePreviewCycleCount } from "../../hooks/cycle-count/usePreviewCycleCount";
 import { planningRoute } from "../../utils/auditRoutes";
 import type {
   CycleCountPreview,

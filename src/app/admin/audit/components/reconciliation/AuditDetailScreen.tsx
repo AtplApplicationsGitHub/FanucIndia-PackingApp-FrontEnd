@@ -6,7 +6,7 @@ import { Alert, Box, CircularProgress } from "@mui/material";
 
 import CommonButton from "@/common/components/CommonButton";
 import AuditProgressDetail from "./AuditProgressDetail";
-import { useAuditDetailView } from "../../hooks/useAuditDetailView";
+import { useAuditDetailView } from "../../hooks/reconciliation/useAuditDetailView";
 import {
   isPlanningTab,
   planningRoute,

@@ -95,9 +95,6 @@ export default function FreeStockReserveDialog({
     }));
   };
 
-  // Validate Requested Qty and SO Number.
-  // Requested Qty must be a positive whole number.
-  // Backend handles partial allocation when Qty exceeds stock.
   const valid =
     rows.length > 0 &&
     rows.every(

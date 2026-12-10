@@ -14,7 +14,10 @@ export type CycleCountSelection = CycleCountDateInput & {
   excludedBinCount: number;
 };
 
-export type CycleCountPreview = Pick<BomAuditPreview, "fileName" | "totalLocations" | "totalMaterials" | "locations"> & {
+export type CycleCountPreview = Pick<
+  BomAuditPreview,
+  "fileName" | "totalLocations" | "totalMaterials" | "locations"
+> & {
   uploadedRows: number;
   uploadedMergedRows: number;
   selection: CycleCountSelection;
@@ -53,7 +56,14 @@ export type CycleCountAuditSummary = {
   matchedBinCount: number;
 };
 
-export type CreateCycleCountResult = Pick<CycleCountPreview, "totalLocations" | "totalMaterials" | "uploadedRows" | "uploadedMergedRows" | "selection"> & {
+export type CreateCycleCountResult = Pick<
+  CycleCountPreview,
+  | "totalLocations"
+  | "totalMaterials"
+  | "uploadedRows"
+  | "uploadedMergedRows"
+  | "selection"
+> & {
   auditName: string;
   uploadBatchId: string;
   audits: CycleCountAuditSummary[];
@@ -67,5 +77,14 @@ export type CycleCountAuditListItem = CycleCountAuditSummary & {
 
 export type CycleCountAuditDetail = CycleCountAuditSummary & {
   updatedAt: string;
-  locations: Pick<BomAuditLocation, "id" | "sequenceNo" | "storageBin" | "expectedMaterials" | "materials" | "verifiedAt" | "uploadedAt">[];
+  locations: Pick<
+    BomAuditLocation,
+    | "id"
+    | "sequenceNo"
+    | "storageBin"
+    | "expectedMaterials"
+    | "materials"
+    | "verifiedAt"
+    | "uploadedAt"
+  >[];
 };

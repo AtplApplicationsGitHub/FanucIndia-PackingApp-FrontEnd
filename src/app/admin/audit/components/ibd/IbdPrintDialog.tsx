@@ -130,7 +130,6 @@ export default function IbdPrintDialog({
     }
   };
 
-
   return (
     <Dialog
       open={open}
@@ -208,8 +207,7 @@ export default function IbdPrintDialog({
   />
 )} */}
 
-        <Typography variant="caption" color="text.secondary">
-        </Typography>
+        <Typography variant="caption" color="text.secondary"></Typography>
         {printers.length === 0 && (
           <Typography variant="caption" color="text.secondary">
             No printers found.

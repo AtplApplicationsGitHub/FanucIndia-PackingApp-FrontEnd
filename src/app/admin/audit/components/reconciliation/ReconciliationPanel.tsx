@@ -63,9 +63,9 @@ import ReconDetailStatCards from "./ReconDetailStatCards";
 import ReconMetricCard from "./ReconMetricCard";
 import AccuracyInfoCard from "./AccuracyInfoCard";
 import { IssueChip, VarianceStatusChip } from "./ReconChips";
-import { useDownloadBomReport } from "../../hooks/useDownloadBomReport";
-import { useReconciliationDetail } from "../../hooks/useReconciliationDetail";
-import { useReconciliationLines } from "../../hooks/useReconciliationLines";
+import { useDownloadBomReport } from "../../hooks/reconciliation/useDownloadBomReport";
+import { useReconciliationDetail } from "../../hooks/reconciliation/useReconciliationDetail";
+import { useReconciliationLines } from "../../hooks/reconciliation/useReconciliationLines";
 import {
   CATEGORY_ALL,
   CATEGORY_ALL_EXCEPT_VALID,

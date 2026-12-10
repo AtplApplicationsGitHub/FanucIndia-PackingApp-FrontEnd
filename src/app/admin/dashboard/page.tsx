@@ -94,11 +94,6 @@ function AdminDashboardContent() {
       return;
     }
 
-    if (newView === "audit_history") {
-      router.push("/admin/audit/history");
-      return;
-    }
-
     admin.setView(newView);
     sessionStorage.setItem("adminView", newView);
     router.push(`/admin/dashboard?view=${newView}`);

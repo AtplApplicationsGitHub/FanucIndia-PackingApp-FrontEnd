@@ -19,13 +19,9 @@ export type ReconDetailMetrics = {
   matched: number;
   totalVariances: number;
   openVariances: number;
-  /** Line accuracy from the server (null = nothing to judge yet) */
   accuracy: number | null;
-  /** Quantity accuracy from the server (null = nothing expected) */
   qtyAccuracy: number | null;
-  /** In Progress: the numbers cover the uploaded locations only */
   partial?: boolean;
-  /** Expected lines of the whole audit file (shown while partial) */
   auditExpected?: number;
 };
 
@@ -34,7 +30,6 @@ const formatPercent = (value: number | null) =>
 
 type Props = {
   expected: number;
-  /** null / undefined = the operator has not uploaded yet -> scanned, matched ... show "-" */
   metrics?: ReconDetailMetrics | null;
   extraCard?: ReactNode;
 };

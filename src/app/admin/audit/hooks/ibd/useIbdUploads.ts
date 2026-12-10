@@ -119,7 +119,6 @@ export function useIbdUploads() {
         `${file.name} uploaded (${json.rowCount ?? 0} rows).`,
         "success",
       );
-      // Newest upload is first: clear the search and go to page 1
       setParams((prev) => ({
         ...prev,
         page: 1,

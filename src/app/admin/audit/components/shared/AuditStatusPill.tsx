@@ -3,7 +3,6 @@
 import { Box, alpha, useTheme } from "@mui/material";
 import type { ChipProps } from "@mui/material";
 
-/** Same pill as the STATUS / PAYMENT column of the Orders list. */
 export default function AuditStatusPill({
   label,
   color = "default",

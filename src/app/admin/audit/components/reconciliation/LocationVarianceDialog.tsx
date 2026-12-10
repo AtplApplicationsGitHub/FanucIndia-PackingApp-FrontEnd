@@ -114,8 +114,6 @@ export default function LocationVarianceDialog({
   const theme = useTheme();
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
-  // ASSIGNED audits have no reconciliation response; use planning location data.
-  // For other statuses, the reconciliation response supplies variance counts.
   const displayLocations: ReconLocationSummary[] = locations.length
     ? locations
     : (locationUploads ?? []).map((l) => ({
@@ -282,11 +280,20 @@ export default function LocationVarianceDialog({
                             ) : (
                               <>
                                 {value}
-                                {column.label === "Storage Bin" && location.skipReason && (
-                                  <Typography variant="caption" component="div" color="warning.main" sx={{ whiteSpace: "normal", maxWidth: 240 }}>
-                                    Skipped: {location.skipReason}
-                                  </Typography>
-                                )}
+                                {column.label === "Storage Bin" &&
+                                  location.skipReason && (
+                                    <Typography
+                                      variant="caption"
+                                      component="div"
+                                      color="warning.main"
+                                      sx={{
+                                        whiteSpace: "normal",
+                                        maxWidth: 240,
+                                      }}
+                                    >
+                                      Skipped: {location.skipReason}
+                                    </Typography>
+                                  )}
                               </>
                             )}
                           </TableCell>

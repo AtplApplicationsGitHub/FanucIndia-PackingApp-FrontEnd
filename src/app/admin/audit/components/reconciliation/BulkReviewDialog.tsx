@@ -58,7 +58,7 @@ export default function BulkReviewDialog({
     setRemarks("");
   }, [open]);
 
-  // Selected lines per category, e.g. Mismatch 2 / Missing 9
+  // Selected lines per category
   const breakdown = useMemo(
     () =>
       ISSUE_ORDER.map((type) => ({

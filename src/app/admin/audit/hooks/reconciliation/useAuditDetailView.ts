@@ -2,14 +2,14 @@
 
 import { useMemo } from "react";
 
-import { cycleCountDetailToView } from "../utils/cycleCountView";
-import { useCycleCountDetail } from "./useCycleCountDetail";
-import { bomDetailToView } from "../utils/auditDetailView";
-import { useBomAuditDetail } from "./useBomAuditDetail";
-import { locationDetailToView } from "../utils/locationAuditView";
-import { useLocationAuditDetail } from "./location-audit/useLocationAuditDetail";
-import type { AuditType } from "../types/audit";
-import type { AuditDetailView } from "../types/auditDetail";
+import { cycleCountDetailToView } from "../../utils/cycleCountView";
+import { useCycleCountDetail } from "../cycle-count/useCycleCountDetail";
+import { bomDetailToView } from "../../utils/auditDetailView";
+import { useBomAuditDetail } from "../bom/useBomAuditDetail";
+import { locationDetailToView } from "../../utils/locationAuditView";
+import { useLocationAuditDetail } from "../location-audit/useLocationAuditDetail";
+import type { AuditType } from "../../types/audit";
+import type { AuditDetailView } from "../../types/auditDetail";
 
 export function useAuditDetailView(auditType: AuditType, auditId: number) {
   const bom = useBomAuditDetail(auditType === "bom" ? auditId : null);

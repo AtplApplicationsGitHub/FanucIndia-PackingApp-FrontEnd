@@ -40,7 +40,6 @@ type Props = {
 
 const ROWS_PER_PAGE = 10;
 
-/** Small popup with a paginated table (S.No + the given columns). Used for locations, location materials ... */
 export default function AuditTableDialog({
   open,
   title,

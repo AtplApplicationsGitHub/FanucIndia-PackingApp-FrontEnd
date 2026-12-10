@@ -20,11 +20,8 @@ export type AuditTimelineStep = {
   key: string;
   label: string;
   icon: ReactNode;
-  /** Date-time from the API, null until the step happens */
   at: string | null;
-  /** Shown under the time (only the Created step uses it) */
   by?: string | null;
-  /** Enabled (yellow) once the step is reached */
   reached: boolean;
 };
 

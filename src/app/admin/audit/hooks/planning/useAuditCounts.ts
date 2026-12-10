@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { AUDITS_UPDATED_EVENT } from "../utils/auditEvents";
-import { auditTypeFromApi } from "../utils/auditLabels";
-import type { AuditStatus, AuditType } from "../types/audit";
-
+import { AUDITS_UPDATED_EVENT } from "../../utils/auditEvents";
+import { auditTypeFromApi } from "../../utils/auditLabels";
+import type { AuditStatus, AuditType } from "../../types/audit";
 
 export type AuditCounts = Record<AuditType, number>;
 

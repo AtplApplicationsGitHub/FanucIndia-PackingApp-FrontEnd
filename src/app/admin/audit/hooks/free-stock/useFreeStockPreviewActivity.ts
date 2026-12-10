@@ -29,10 +29,16 @@ export function useFreeStockPreviewActivity(
           AbortSignal.timeout(POLL_INTERVAL_MS),
         ]);
         try {
-          const response = await freeStockApi.previewActivity(stockItemIds, signal);
+          const response = await freeStockApi.previewActivity(
+            stockItemIds,
+            signal,
+          );
           if (lifecycle.signal.aborted) return;
 
-          setActivity({ scope: stockItemIds, ids: new Set(response.stockItemIds) });
+          setActivity({
+            scope: stockItemIds,
+            ids: new Set(response.stockItemIds),
+          });
           if (response.staleStockItemIds?.length) {
             // Refresh the current filters so rows, pagination and counts agree.
             onStockChanged();

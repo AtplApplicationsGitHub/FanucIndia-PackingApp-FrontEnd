@@ -23,7 +23,6 @@ export function loadPlanningState(): Saved | null {
     return null;
   }
 }
-//
 export function savePlanningState(tab: AuditType, params: AuditListParams) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ tab, params }));

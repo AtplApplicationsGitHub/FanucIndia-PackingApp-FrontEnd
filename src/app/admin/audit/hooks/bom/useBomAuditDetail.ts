@@ -2,19 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../utils/getBomAuditError";
-import type { CycleCountAuditDetail } from "../types/cycleCount";
+import { getBomAuditError } from "../../utils/getBomAuditError";
+import type { BomAuditDetail } from "../../types/audit";
 
-export function useCycleCountDetail(id: number | null) {
-  const [detail, setDetail] = useState<CycleCountAuditDetail | null>(null);
-  const [loading, setLoading] = useState(id !== null);
+export function useBomAuditDetail(id: number | null) {
+  const [detail, setDetail] = useState<BomAuditDetail | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (id === null) {
       setDetail(null);
       setError("");
-      setLoading(false);
       return;
     }
 
@@ -25,7 +24,7 @@ export function useCycleCountDetail(id: number | null) {
       setError("");
       setDetail(null);
       try {
-        const res = await fetchWithAuth(API.CYCLE_COUNT.BY_ID(id), {
+        const res = await fetchWithAuth(API.BOM_AUDIT.BY_ID(id), {
           signal: controller.signal,
         });
         const json = await res.json().catch(() => ({}));
@@ -34,9 +33,9 @@ export function useCycleCountDetail(id: number | null) {
             getBomAuditError(json, "Failed to load audit details."),
           );
         }
-        if (!controller.signal.aborted) setDetail(json.data as CycleCountAuditDetail);
+        setDetail(json.data as BomAuditDetail);
       } catch (e) {
-        if (controller.signal.aborted) return;
+        if (e instanceof DOMException && e.name === "AbortError") return;
         setError(
           e instanceof Error ? e.message : "Failed to load audit details.",
         );

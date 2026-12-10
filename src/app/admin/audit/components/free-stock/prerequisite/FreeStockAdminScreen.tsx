@@ -48,7 +48,9 @@ export default function FreeStockAdminScreen({
     id: number;
     reservationId?: number;
   } | null>(null);
-  const [reservationInfoId, setReservationInfoId] = useState<number | null>(null);
+  const [reservationInfoId, setReservationInfoId] = useState<number | null>(
+    null,
+  );
   const [upload, setUpload] = useState<"stock" | "reservation" | null>(null);
   const [reserveRows, setReserveRows] = useState<FreeStockRow[] | null>(null);
   const [releaseRows, setReleaseRows] = useState<FreeStockRow[] | null>(null);

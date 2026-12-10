@@ -19,7 +19,7 @@ import CommonButton from "@/common/components/CommonButton";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import BomAssignPreview from "../bom/BomAssignPreview";
 import OperatorListDialog from "../bom/OperatorListDialog";
-import { useAuditOperators } from "../../hooks/useAuditOperators";
+import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
 import { useCreateLocationAudit } from "../../hooks/location-audit/useCreateLocationAudit";
 import { usePreviewLocationAudit } from "../../hooks/location-audit/usePreviewLocationAudit";
 import { planningRoute } from "../../utils/auditRoutes";

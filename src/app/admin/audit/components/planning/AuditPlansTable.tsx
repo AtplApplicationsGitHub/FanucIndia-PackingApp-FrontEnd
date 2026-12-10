@@ -34,12 +34,12 @@ import ClearIcon from "@mui/icons-material/Clear";
 import DeleteIcon from "@mui/icons-material/Delete";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import type { AuditStatusCounts } from "../../hooks/useAuditCounts";
+import type { AuditStatusCounts } from "../../hooks/planning/useAuditCounts";
 import { formatDateIST } from "@/common/utils/dateTime";
-import { useAuditList } from "../../hooks/useAuditList";
-import { useAuditOperators } from "../../hooks/useAuditOperators";
-import { useDeleteAudit } from "../../hooks/useDeleteAudit";
-import { useReassignAudit } from "../../hooks/useReassignAudit";
+import { useAuditList } from "../../hooks/planning/useAuditList";
+import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
+import { useDeleteAudit } from "../../hooks/planning/useDeleteAudit";
+import { useReassignAudit } from "../../hooks/planning/useReassignAudit";
 import { AUDIT_LABELS } from "../../utils/auditLabels";
 import { auditStatusColor } from "../../utils/auditStatus";
 import {
