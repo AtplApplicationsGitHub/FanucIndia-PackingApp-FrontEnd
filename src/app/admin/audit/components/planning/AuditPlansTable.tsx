@@ -126,6 +126,7 @@ export default function AuditPlansTable({ auditType }: Props) {
 
   const { operators, loading: operatorsLoading } = useAuditOperators(
     audits.some((a) => a.actions.canReassign),
+    auditType,
   );
   const [searchInput, setSearchInput] = useState(params.search);
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);

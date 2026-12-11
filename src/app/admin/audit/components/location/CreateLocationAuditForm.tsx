@@ -98,7 +98,7 @@ export default function CreateLocationAuditForm() {
   );
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const { operators: operatorList, loading: operatorsLoading } =
-    useAuditOperators(true);
+    useAuditOperators(true, "location");
 
   const parseToken = useRef(0);
 

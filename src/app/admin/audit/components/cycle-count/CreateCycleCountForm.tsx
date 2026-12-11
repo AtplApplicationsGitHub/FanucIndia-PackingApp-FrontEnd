@@ -107,7 +107,7 @@ export default function CreateCycleCountForm() {
   );
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const { operators: operatorList, loading: operatorsLoading } =
-    useAuditOperators(true);
+    useAuditOperators(true, "cycle_count");
 
   const parseToken = useRef(0);
 

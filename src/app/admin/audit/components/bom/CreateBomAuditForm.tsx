@@ -89,7 +89,7 @@ export default function CreateBomAuditForm() {
   );
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const { operators: operatorList, loading: operatorsLoading } =
-    useAuditOperators(true);
+    useAuditOperators(true, "bom");
 
   const parseToken = useRef(0);
 

@@ -3,21 +3,23 @@
 import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import { showGlobalMessage } from "../../utils/auditEvents";
-import type { AuditOperator } from "../../types/audit";
+import type { AuditOperator, AuditType } from "../../types/audit";
+import { AUDIT_TYPE_API } from "../../utils/auditLabels";
 
-export function useAuditOperators(enabled: boolean) {
+export function useAuditOperators(enabled: boolean, auditType: AuditType) {
   const [operators, setOperators] = useState<AuditOperator[]>([]);
   const [loading, setLoading] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-
   useEffect(() => {
-    if (!enabled || loaded) return;
+    if (!enabled) return;
     let active = true;
+    const controller = new AbortController();
+    setOperators([]);
     setLoading(true);
 
     (async () => {
       try {
-        const res = await fetchWithAuth(API.AUDIT.OPERATORS);
+        const params = new URLSearchParams({ auditType: AUDIT_TYPE_API[auditType] });
+        const res = await fetchWithAuth(`${API.AUDIT.OPERATORS}?${params}`, { signal: controller.signal });
         if (!res.ok) throw new Error();
         const json = await res.json();
         if (active) setOperators(json.data ?? []);
@@ -25,7 +27,6 @@ export function useAuditOperators(enabled: boolean) {
         if (active) showGlobalMessage("Unable to load operators.", "error");
       } finally {
         if (active) {
-          setLoaded(true);
           setLoading(false);
         }
       }
@@ -33,8 +34,9 @@ export function useAuditOperators(enabled: boolean) {
 
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [enabled, loaded]);
+  }, [enabled, auditType]);
 
   return { operators, loading };
 }

@@ -21,6 +21,7 @@ import {
   Divider,
   Checkbox,
   ListItemText,
+  ListSubheader,
   OutlinedInput,
   SelectChangeEvent,
 } from "@mui/material";
@@ -48,6 +49,10 @@ export interface UserSubmitData {
   accessPutAway?: boolean;
   accessErpBarcode?: boolean;
   accessAttachment?: boolean;
+  accessBomCompletenessAudit?: boolean;
+  accessCycleCountAudit?: boolean;
+  accessLocationAudit?: boolean;
+  accessFreeStockAudit?: boolean;
 }
 
 interface Props {
@@ -57,26 +62,43 @@ interface Props {
   editingUser: User | null;
 }
 
-const MOBILE_MODULES = [
-  { label: "Pick & Pack", key: "accessPickPack" },
-  { label: "Customer Label Print", key: "accessLabelPrint" },
-  { label: "Material FG/Transfer", key: "accessMaterialFgTransfer" },
-  { label: "Manual FG Location", key: "accessManualFgLocation" },
-  { label: "Material Dispatch", key: "accessMaterialDispatch" },
-  { label: "Vehicle Entry", key: "accessVehicleEntry" },
-  { label: "Location Accuracy", key: "accessLocationAccuracy" },
-  { label: "Content Accuracy", key: "accessContentAccuracy" },
-  { label: "Put Away", key: "accessPutAway" },
-  { label: "ERP Barcode", key: "accessErpBarcode" },
-  { label: "Attachment", key: "accessAttachment" },
+const MODULE_GROUPS = [
+  {
+    label: "Audit",
+    modules: [
+      { label: "BOM Completeness", key: "accessBomCompletenessAudit" },
+      { label: "Cycle Count", key: "accessCycleCountAudit" },
+      { label: "Location Audit", key: "accessLocationAudit" },
+      { label: "Free Stock / 4th Axis", key: "accessFreeStockAudit" },
+    ],
+  },
+  {
+    label: "Pick & Pack",
+    modules: [
+      { label: "Pick & Pack", key: "accessPickPack" },
+      { label: "ERP Barcode", key: "accessErpBarcode" },
+    ],
+  },
+  {
+    label: "Dispatch",
+    modules: [
+      { label: "Customer Label Print", key: "accessLabelPrint" },
+      { label: "Material FG/Transfer", key: "accessMaterialFgTransfer" },
+      { label: "Manual FG Location", key: "accessManualFgLocation" },
+      { label: "Material Dispatch", key: "accessMaterialDispatch" },
+      { label: "Vehicle Entry", key: "accessVehicleEntry" },
+      { label: "Location Accuracy", key: "accessLocationAccuracy" },
+      { label: "Content Accuracy", key: "accessContentAccuracy" },
+      { label: "Put Away", key: "accessPutAway" },
+      { label: "Attachment", key: "accessAttachment" },
+    ],
+  },
 ];
 
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
 const MenuProps = {
   PaperProps: {
     style: {
-      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+      maxHeight: "min(460px, 65dvh)",
       width: 250,
     },
   },
@@ -245,6 +267,10 @@ const AdminUserFormModal: React.FC<Props> = ({
       if (editingUser.accessPutAway) currentAccess.push("accessPutAway");
       if (editingUser.accessErpBarcode) currentAccess.push("accessErpBarcode");
       if (editingUser.accessAttachment) currentAccess.push("accessAttachment");
+      if (editingUser.accessBomCompletenessAudit) currentAccess.push("accessBomCompletenessAudit");
+      if (editingUser.accessCycleCountAudit) currentAccess.push("accessCycleCountAudit");
+      if (editingUser.accessLocationAudit) currentAccess.push("accessLocationAudit");
+      if (editingUser.accessFreeStockAudit) currentAccess.push("accessFreeStockAudit");
       setSelectedModules(currentAccess);
     } else {
       reset();
@@ -282,6 +308,10 @@ const AdminUserFormModal: React.FC<Props> = ({
       accessPutAway: false,
       accessErpBarcode: false,
       accessAttachment: false,
+      accessBomCompletenessAudit: false,
+      accessCycleCountAudit: false,
+      accessLocationAudit: false,
+      accessFreeStockAudit: false,
     };
 
     if (role === "SALES" && data.zone) {
@@ -303,6 +333,10 @@ const AdminUserFormModal: React.FC<Props> = ({
       payload.accessPutAway = selectedModules.includes("accessPutAway");
       payload.accessErpBarcode = selectedModules.includes("accessErpBarcode");
       payload.accessAttachment = selectedModules.includes("accessAttachment");
+      payload.accessBomCompletenessAudit = selectedModules.includes("accessBomCompletenessAudit");
+      payload.accessCycleCountAudit = selectedModules.includes("accessCycleCountAudit");
+      payload.accessLocationAudit = selectedModules.includes("accessLocationAudit");
+      payload.accessFreeStockAudit = selectedModules.includes("accessFreeStockAudit");
     }
 
     if (editingUser) {
@@ -469,19 +503,29 @@ const AdminUserFormModal: React.FC<Props> = ({
                 onChange={handleModuleChange}
                 input={<OutlinedInput label="Module Access" />}
                 renderValue={(selected) =>
-                  MOBILE_MODULES
-                    .filter(m => selected.includes(m.key))
-                    .map(m => m.label)
-                    .join(', ')
+                  `${selected.length} ${selected.length === 1 ? "module" : "modules"} selected`
                 }
                 MenuProps={MenuProps}
               >
-                {MOBILE_MODULES.map((module) => (
-                  <MenuItem key={module.key} value={module.key}>
-                    <Checkbox checked={selectedModules.indexOf(module.key) > -1} />
-                    <ListItemText primary={module.label} />
-                  </MenuItem>
-                ))}
+                {MODULE_GROUPS.flatMap((group, index) => [
+                  <ListSubheader
+                    key={group.label}
+                    sx={{
+                      lineHeight: "32px",
+                      fontWeight: 700,
+                      borderTop: index === 0 ? 0 : 1,
+                      borderColor: "divider",
+                    }}
+                  >
+                    {group.label}
+                  </ListSubheader>,
+                  ...group.modules.map((module) => (
+                    <MenuItem key={module.key} value={module.key} dense>
+                      <Checkbox checked={selectedModules.includes(module.key)} size="small" />
+                      <ListItemText primary={module.label} />
+                    </MenuItem>
+                  )),
+                ])}
               </Select>
             </FormControl>
           )}

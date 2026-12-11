@@ -106,6 +106,10 @@ export interface User {
   accessPutAway?: boolean;
   accessErpBarcode?: boolean;
   accessAttachment?: boolean;
+  accessBomCompletenessAudit?: boolean;
+  accessCycleCountAudit?: boolean;
+  accessLocationAudit?: boolean;
+  accessFreeStockAudit?: boolean;
 }
 
 export interface AdminKpisResponse {
