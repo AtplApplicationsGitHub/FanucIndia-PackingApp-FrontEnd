@@ -20,7 +20,11 @@ const columns: FreeStockDataColumn<FreeStockActiveReservation>[] = [
     key: "owner",
     label: "Reserved By / Zone",
     render: (entry) =>
-      `${entry.reservedByName}${entry.reservedZoneName ? ` (${entry.reservedZoneName})` : ""}`,
+      `${entry.reservedByName}${
+        entry.reservedZoneName && entry.reservedZoneName !== "No Sales Zone"
+          ? ` (${entry.reservedZoneName})`
+          : ""
+      }`,
   },
   {
     key: "soNumber",

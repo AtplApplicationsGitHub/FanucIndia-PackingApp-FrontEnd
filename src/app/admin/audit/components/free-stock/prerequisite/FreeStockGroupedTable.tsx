@@ -389,7 +389,11 @@ export default function FreeStockGroupedTable({
                               component="span"
                               title={
                                 row.name
-                                  ? `${row.name}${row.zone ? ` (${row.zone})` : ""}`
+                                  ? `${row.name}${
+                                      row.zone && row.zone !== "No Sales Zone"
+                                        ? ` (${row.zone})`
+                                        : ""
+                                    }`
                                   : undefined
                               }
                               noWrap
@@ -401,7 +405,11 @@ export default function FreeStockGroupedTable({
                               }}
                             >
                               {row.name
-                                ? `${row.name}${row.zone ? ` (${row.zone})` : ""}`
+                                ? `${row.name}${
+                                    row.zone && row.zone !== "No Sales Zone"
+                                      ? ` (${row.zone})`
+                                      : ""
+                                  }`
                                 : "—"}
                             </Typography>
                           ) : column.key === "grDate" ? (

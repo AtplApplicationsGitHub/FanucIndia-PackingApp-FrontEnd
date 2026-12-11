@@ -29,6 +29,7 @@ export default function FreeStockBulkReservationDialog({
   onChanged: () => void;
 }) {
   const [ownerId, setOwnerId] = useState<number>();
+  const [ownerName, setOwnerName] = useState("Myself");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<BulkReservationPreview | null>(null);
   const [result, setResult] = useState<BulkReservationResult | null>(null);
@@ -122,6 +123,27 @@ export default function FreeStockBulkReservationDialog({
   return (
     <FreeStockDialog
       title="Import Reservations"
+      titleDetails={
+        admin && data ? (
+          <>
+            <span>-</span>
+            <Box
+              component="span"
+              sx={{
+                px: 1.25,
+                py: 0.25,
+                borderRadius: 4,
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+                fontSize: "0.8rem",
+                fontWeight: 700,
+              }}
+            >
+              {ownerName}
+            </Box>
+          </>
+        ) : undefined
+      }
       onClose={onClose}
       busy={busy}
       maxWidth={data ? "xl" : "md"}
@@ -131,12 +153,17 @@ export default function FreeStockBulkReservationDialog({
       <FreeStockError error={error} />
 
       {admin && (
-        <FreeStockRecipientField
-          mode="reserve"
-          value={ownerId}
-          onChange={setOwnerId}
-          disabled={busy || Boolean(data)}
-        />
+        <Box sx={{ display: data ? "none" : "block" }}>
+          <FreeStockRecipientField
+            mode="reserve"
+            value={ownerId}
+            onChange={(id, label) => {
+              setOwnerId(id);
+              setOwnerName(label?.split(" · ")[0] ?? "Myself");
+            }}
+            disabled={busy || Boolean(data)}
+          />
+        </Box>
       )}
 
       <Box
@@ -258,13 +285,6 @@ export default function FreeStockBulkReservationDialog({
       )}
       {data && (
         <>
-          {result && (
-            <Alert severity="success" sx={{ mb: 1.5 }}>
-              {result.reservedRows} stock rows reserved in your name. Pending
-              quantities were not reserved.
-            </Alert>
-          )}
-
           {!result && !data.canConfirm && (
             <Alert severity="warning" sx={{ mb: 1 }}>
               None of the requested material–batch rows can be reserved.
