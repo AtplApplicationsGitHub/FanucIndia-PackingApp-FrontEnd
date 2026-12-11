@@ -114,7 +114,6 @@ export default function FreeStockReleaseDialog({
             minWidth: "0 !important",
           },
           "& .MuiTableCell-root": {
-            width: role === "ADMIN" ? "16.6667%" : "20%",
             whiteSpace: "nowrap !important",
             overflowWrap: "normal !important",
             wordBreak: "normal !important",
@@ -141,17 +140,19 @@ export default function FreeStockReleaseDialog({
             {
               key: "material",
               label: "Material",
+              width: role === "ADMIN" ? "23%" : "27%",
               render: (row) => row.materialCode,
             },
             {
               key: "soNumber",
               label: "SO Number",
-              width: "18%",
+              width: role === "ADMIN" ? "15%" : "18%",
               render: (row) => row.soNumber || "—",
             },
             {
               key: "batch",
               label: "Batch",
+              width: role === "ADMIN" ? "15%" : "18%",
               render: (row) => row.batch,
             },
             ...(role === "ADMIN"
@@ -159,6 +160,7 @@ export default function FreeStockReleaseDialog({
                   {
                     key: "owner",
                     label: "Name",
+                    width: "14%",
                     render: (row: FreeStockRow) => row.name || "—",
                   },
                 ]
@@ -166,13 +168,13 @@ export default function FreeStockReleaseDialog({
             {
               key: "qty",
               label: "Reserved Qty",
-              width: "12%",
+              width: role === "ADMIN" ? "13%" : "15%",
               render: (row) => row.reservedQty ?? "—",
             },
             {
               key: "reservedDate",
               label: "Reserved Date / Days",
-              width: "35%",
+              width: role === "ADMIN" ? "20%" : "22%",
               render: (row) =>
                 row.reservedDate
                   ? `${formatDateIST(row.reservedDate)}${

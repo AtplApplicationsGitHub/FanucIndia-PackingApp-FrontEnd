@@ -108,7 +108,13 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
             key: "name",
             label: "Reserved By / Zone",
             render: (row) =>
-              row.name ? `${row.name}${row.zone ? ` (${row.zone})` : ""}` : "—",
+              row.name
+                ? `${row.name}${
+                    row.zone && row.zone !== "No Sales Zone"
+                      ? ` (${row.zone})`
+                      : ""
+                  }`
+                : "—",
           },
         ]}
         rows={rows}
