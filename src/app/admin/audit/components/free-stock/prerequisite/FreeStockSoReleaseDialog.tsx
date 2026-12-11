@@ -62,6 +62,7 @@ export default function FreeStockSoReleaseDialog({
 
   return (
     <FreeStockDialog
+      hideCloseIcon
       title="Release Reservation"
       maxWidth="xs"
       onClose={onClose}

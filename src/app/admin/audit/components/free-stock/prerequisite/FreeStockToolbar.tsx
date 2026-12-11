@@ -188,7 +188,9 @@ export default function FreeStockToolbar({
         <ListItemIcon>
           <Upload size={MENU_ICON_SIZE} />
         </ListItemIcon>
-        <ListItemText>{admin ? "UPLOAD STOCK" : "UPLOAD EXCEL"}</ListItemText>
+        <ListItemText>
+          {admin ? "UPLOAD STOCK" : "IMPORT RESERVATIONS"}
+        </ListItemText>
       </MenuItem>
     ),
     importReservations: (
@@ -408,7 +410,7 @@ export default function FreeStockToolbar({
               "& .MuiChip-label": { px: 1.25 },
               "& .MuiChip-deleteIcon, & .MuiChip-deleteIcon:hover": {
                 color: "#000",
-              }, 
+              },
             }}
           />
         )}
@@ -473,11 +475,18 @@ export default function FreeStockToolbar({
               menuItems.exportExcel,
             ]
           : [
+              <ListSubheader key="reservation-heading" disableSticky>
+                RESERVATIONS
+              </ListSubheader>,
+              menuItems.reserve,
+              menuItems.release,
+              <Divider key="reservation-divider" />,
+              <ListSubheader key="excel-heading" disableSticky>
+                IMPORT &amp; EXPORT
+              </ListSubheader>,
               menuItems.template,
               menuItems.upload,
               menuItems.exportExcel,
-              menuItems.reserve,
-              menuItems.release,
             ]}
       </MuiMenu>
     </>
