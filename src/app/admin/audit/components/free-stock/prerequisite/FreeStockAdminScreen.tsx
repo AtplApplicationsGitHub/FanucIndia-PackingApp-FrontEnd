@@ -24,6 +24,7 @@ import FreeStockUploadDialog from "./FreeStockUploadDialog";
 import FreeStockBulkReservationDialog from "./FreeStockBulkReservationDialog";
 import FreeStockReserveDialog from "./FreeStockReserveDialog";
 import FreeStockReleaseDialog from "./FreeStockReleaseDialog";
+import FreeStockTransferDialog from "./FreeStockTransferDialog";
 import FreeStockUploadHistory from "./FreeStockUploadHistory";
 import { FreeStockApiError } from "../../../utils/free-stock/freeStockErrors";
 
@@ -54,6 +55,7 @@ export default function FreeStockAdminScreen({
   const [upload, setUpload] = useState<"stock" | "reservation" | null>(null);
   const [reserveRows, setReserveRows] = useState<FreeStockRow[] | null>(null);
   const [releaseRows, setReleaseRows] = useState<FreeStockRow[] | null>(null);
+  const [transferIds, setTransferIds] = useState<number[] | null>(null);
   const [history, setHistory] = useState(false);
   const [soView, setSoView] = useState(false);
   const [distinctSoCount, setDistinctSoCount] = useState<number | null>(null);
@@ -143,6 +145,7 @@ export default function FreeStockAdminScreen({
     setUpload(null);
     setReserveRows(null);
     setReleaseRows(null);
+    setTransferIds(null);
     clearSelection();
     setActionError(null);
     showGlobalMessage(message, "success");
@@ -249,6 +252,7 @@ export default function FreeStockAdminScreen({
                 onUpload={setUpload}
                 onReserve={setReserveRows}
                 onRelease={setReleaseRows}
+                onTransfer={setTransferIds}
                 onHistory={setHistory}
               />
             </Box>
@@ -314,6 +318,7 @@ export default function FreeStockAdminScreen({
 
       {upload === "reservation" && (
         <FreeStockBulkReservationDialog
+          admin={admin}
           onClose={() => setUpload(null)}
           onChanged={refreshAndClear}
         />
@@ -329,6 +334,7 @@ export default function FreeStockAdminScreen({
 
       {reserveRows && (
         <FreeStockReserveDialog
+          admin={admin}
           rows={reserveRows}
           onClose={() => setReserveRows(null)}
           onSuccess={success}
@@ -343,6 +349,14 @@ export default function FreeStockAdminScreen({
           onClose={() => setReleaseRows(null)}
           onSuccess={success}
           onChanged={refreshAndClear}
+        />
+      )}
+
+      {transferIds && (
+        <FreeStockTransferDialog
+          ids={transferIds}
+          onClose={() => setTransferIds(null)}
+          onSuccess={success}
         />
       )}
 

@@ -297,7 +297,7 @@ export default function FreeStockTable({
                         row.canReserve &&
                         beingPreviewed.has(row.id) && (
                           <Tooltip
-                            title="Another sales user is viewing this stock"
+                            title="Another user is previewing this stock"
                             arrow
                           >
                             <Box

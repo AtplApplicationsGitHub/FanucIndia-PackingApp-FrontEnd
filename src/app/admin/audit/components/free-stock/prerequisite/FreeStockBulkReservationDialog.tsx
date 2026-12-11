@@ -12,6 +12,7 @@ import type {
   BulkReservationResult,
 } from "../../../types/freeStock";
 import FreeStockDialog from "./FreeStockDialog";
+import FreeStockRecipientField from "./FreeStockRecipientField";
 import FreeStockReservationTables, {
   ReservationFilterChips,
   type ReservationFilter,
@@ -19,12 +20,15 @@ import FreeStockReservationTables, {
 import FreeStockError from "./FreeStockError";
 
 export default function FreeStockBulkReservationDialog({
+  admin,
   onClose,
   onChanged,
 }: {
+  admin: boolean;
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const [ownerId, setOwnerId] = useState<number>();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<BulkReservationPreview | null>(null);
   const [result, setResult] = useState<BulkReservationResult | null>(null);
@@ -55,7 +59,7 @@ export default function FreeStockBulkReservationDialog({
     setError(null);
 
     try {
-      const response = await freeStockApi.previewBulk(file);
+      const response = await freeStockApi.previewBulk(file, ownerId);
 
       setPreview(response.data);
       setNeedsPreview(false);
@@ -77,7 +81,7 @@ export default function FreeStockBulkReservationDialog({
     setError(null);
 
     try {
-      const response = await freeStockApi.confirmBulk(file, preview);
+      const response = await freeStockApi.confirmBulk(file, preview, ownerId);
 
       setResult(response.data);
       setFilter("ALL");
@@ -125,6 +129,10 @@ export default function FreeStockBulkReservationDialog({
       disableBackdropClose
     >
       <FreeStockError error={error} />
+
+      {admin && (
+        <FreeStockRecipientField mode="reserve" value={ownerId} onChange={setOwnerId} disabled={busy || Boolean(data)} />
+      )}
 
       <Box
         sx={{

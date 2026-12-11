@@ -15,6 +15,7 @@ import type {
 import { useClearFreeStockPreview } from "../../../hooks/free-stock/useFreeStockPreviewActivity";
 import { freeStockApi } from "../../../services/freeStock.service";
 import FreeStockDialog from "./FreeStockDialog";
+import FreeStockRecipientField from "./FreeStockRecipientField";
 
 import FreeStockDataTable, {
   type FreeStockDataColumn,
@@ -27,6 +28,7 @@ import FreeStockReservationTables, {
 
 type Props = {
   rows: FreeStockRow[];
+  admin: boolean;
   onClose: () => void;
   onSuccess: (message: string) => void;
   onChanged: () => void;
@@ -43,10 +45,12 @@ type SnackbarState = {
 
 export default function FreeStockReserveDialog({
   rows,
+  admin,
   onClose,
   onSuccess,
   onChanged,
 }: Props) {
+  const [ownerId, setOwnerId] = useState<number>();
   // Store Requested Qty and SO Number for each selected row.
   const [values, setValues] = useState(() =>
     Object.fromEntries(rows.map((row) => [row.id, { qty: "", soNumber: "" }])),
@@ -138,7 +142,7 @@ export default function FreeStockReserveDialog({
     setBusy(true);
 
     try {
-      const response = await freeStockApi.previewSelected(requestLines());
+      const response = await freeStockApi.previewSelected(requestLines(), ownerId);
 
       // Store API preview to display batch-wise allocation.
       setPreview(response.data);
@@ -181,6 +185,7 @@ export default function FreeStockReserveDialog({
       const response = await freeStockApi.confirmSelected(
         requestLines(),
         preview.previewToken,
+        ownerId,
       );
 
       // Keep the confirmed result visible until Done.
@@ -356,6 +361,9 @@ export default function FreeStockReserveDialog({
           ) : null
         }
       >
+        {admin && (
+          <FreeStockRecipientField mode="reserve" value={ownerId} onChange={setOwnerId} disabled={busy || Boolean(data)} />
+        )}
         {!data ? (
           // Initial manual reservation table.
           <Box

@@ -54,17 +54,15 @@ export default function FreeStockStatusCards({
     Icon: ListOrdered,
   };
 
-  const cards = admin
-    ? [...CARDS, distinctSoCard]
-    : [
-        {
-          key: "MINE" as const,
-          title: "My Reservations",
-          Icon: UserRoundCheck,
-        },
-        ...CARDS,
-        distinctSoCard,
-      ];
+  const cards = [
+    {
+      key: "MINE" as const,
+      title: "My Reservations",
+      Icon: UserRoundCheck,
+    },
+    ...CARDS,
+    distinctSoCard,
+  ];
 
   return (
     <Box
@@ -73,7 +71,7 @@ export default function FreeStockStatusCards({
         gridTemplateColumns: {
           xs: "repeat(1, minmax(0, 1fr))",
           sm: "repeat(2, minmax(0, 1fr))",
-          lg: admin ? "repeat(5, minmax(0, 1fr))" : "repeat(6, minmax(0, 1fr))",
+          lg: "repeat(6, minmax(0, 1fr))",
         },
         gap: 1,
         mb: 1.2,

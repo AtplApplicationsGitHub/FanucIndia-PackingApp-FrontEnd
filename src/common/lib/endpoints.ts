@@ -100,6 +100,8 @@ export const API = {
     BULK_CONFIRM: `${API_BASE_URL}/free-stock/reservations/bulk/confirm`,
     RESERVE: `${API_BASE_URL}/free-stock/reservations`,
     RELEASE: `${API_BASE_URL}/free-stock/reservations/release`,
+    RECIPIENTS: `${API_BASE_URL}/free-stock/reservations/recipients`,
+    TRANSFER: `${API_BASE_URL}/free-stock/reservations/transfer`,
   },
   IBD_PRINT: {
     UPLOADS: `${API_BASE_URL}/ibd-print/uploads`,

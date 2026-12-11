@@ -1,5 +1,12 @@
 export type FreeStockStatus = "OPEN" | "RESERVED" | "CLOSED";
 export type FreeStockRole = "ADMIN" | "SALES";
+export type FreeStockRecipient = {
+  id: number;
+  name: string;
+  email: string;
+  role: FreeStockRole;
+  salesZone: { name: string } | null;
+};
 export type FreeStockRow = {
   id: number;
   status: FreeStockStatus;
@@ -33,6 +40,7 @@ export type FreeStockRow = {
   hasShortage: boolean;
   canReserve: boolean;
   canRelease: boolean;
+  canTransfer: boolean;
   createdAt: string;
   closedAt: string | null;
 };

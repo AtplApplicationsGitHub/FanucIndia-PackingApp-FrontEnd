@@ -8,6 +8,7 @@ import type {
   FreeStockList,
   FreeStockPagination,
   FreeStockRow,
+  FreeStockRecipient,
   FreeStockUpload,
   ReservationLine,
   ReservationPreview,
@@ -53,27 +54,34 @@ export const freeStockApi = {
       }),
     );
   },
-  // Preview manually selected stock - SALES
-  previewSelected: (lines: ReservationLine[]) =>
+  recipients: (signal: AbortSignal) =>
+    request<{ data: FreeStockRecipient[] }>(API.FREE_STOCK.RECIPIENTS, { signal }),
+  transfer: (reservationIds: number[], recipientId: number) =>
+    request<{ message: string; data: { transferredRows: number } }>(
+      API.FREE_STOCK.TRANSFER,
+      post({ reservationIds, recipientId }),
+    ),
+  previewSelected: (lines: ReservationLine[], ownerId?: number) =>
     request<{ data: BulkReservationPreview }>(
       API.FREE_STOCK.SELECTED_PREVIEW,
-      post({ lines }),
+      post({ lines, ownerId }),
     ),
-  // Confirm manually selected stock - SALES
-  confirmSelected: (lines: ReservationLine[], previewToken: string) =>
+  confirmSelected: (lines: ReservationLine[], previewToken: string, ownerId?: number) =>
     request<{ message: string; data: BulkReservationResult }>(
       API.FREE_STOCK.SELECTED_CONFIRM,
-      post({ lines, previewToken }),
+      post({ lines, previewToken, ownerId }),
     ),
-  // Preview uploaded Excel - SALES
-  previewBulk: (file: File) =>
-    request<{ data: BulkReservationPreview }>(API.FREE_STOCK.BULK_PREVIEW, {
-      method: "POST",
-      body: form(file),
-    }),
-  // Confirm uploaded Excel- SALES
-  confirmBulk: (file: File, preview: BulkReservationPreview) => {
+  previewBulk: (file: File, ownerId?: number) => {
     const body = form(file);
+    if (ownerId !== undefined) body.set("ownerId", String(ownerId));
+    return request<{ data: BulkReservationPreview }>(API.FREE_STOCK.BULK_PREVIEW, {
+      method: "POST",
+      body,
+    });
+  },
+  confirmBulk: (file: File, preview: BulkReservationPreview, ownerId?: number) => {
+    const body = form(file);
+    if (ownerId !== undefined) body.set("ownerId", String(ownerId));
     body.set("previewToken", preview.previewToken ?? "");
     return request<{ message: string; data: BulkReservationResult }>(
       API.FREE_STOCK.BULK_CONFIRM,

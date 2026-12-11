@@ -22,6 +22,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 
 import {
+  ArrowRightLeft,
   Download,
   FileSpreadsheet,
   History,
@@ -59,6 +60,7 @@ type Props = {
   onUpload: (mode: "stock" | "reservation") => void;
   onReserve: (rows: FreeStockRow[]) => void;
   onRelease: (rows: FreeStockRow[]) => void;
+  onTransfer: (ids: number[]) => void;
   onHistory: (open: boolean) => void;
   onClearSelection: () => void;
 };
@@ -146,6 +148,7 @@ export default function FreeStockToolbar({
   onUpload,
   onReserve,
   onRelease,
+  onTransfer,
   onHistory,
   onClearSelection,
 }: Props) {
@@ -308,17 +311,15 @@ export default function FreeStockToolbar({
           },
         }}
       >
-        {!admin && (
-          <MenuItem
-            disabled={downloading}
-            onClick={() => menuAction(() => void onDownload(true))}
-          >
-            <ListItemIcon>
-              <FileSpreadsheet size={17} />
-            </ListItemIcon>
-            <ListItemText>DOWNLOAD TEMPLATE</ListItemText>
-          </MenuItem>
-        )}
+        <MenuItem
+          disabled={downloading}
+          onClick={() => menuAction(() => void onDownload(true))}
+        >
+          <ListItemIcon>
+            <FileSpreadsheet size={17} />
+          </ListItemIcon>
+          <ListItemText>{admin ? "DOWNLOAD RESERVATION TEMPLATE" : "DOWNLOAD TEMPLATE"}</ListItemText>
+        </MenuItem>
 
         <MenuItem
           onClick={() =>
@@ -328,8 +329,15 @@ export default function FreeStockToolbar({
           <ListItemIcon>
             <Upload size={17} />
           </ListItemIcon>
-          <ListItemText>UPLOAD EXCEL</ListItemText>
+          <ListItemText>{admin ? "UPLOAD STOCK EXCEL" : "UPLOAD EXCEL"}</ListItemText>
         </MenuItem>
+
+        {admin && (
+          <MenuItem onClick={() => menuAction(() => onUpload("reservation"))}>
+            <ListItemIcon><Upload size={17} /></ListItemIcon>
+            <ListItemText>IMPORT RESERVATIONS</ListItemText>
+          </MenuItem>
+        )}
 
         <MenuItem
           disabled={pending || downloading || !hasData}
@@ -343,19 +351,32 @@ export default function FreeStockToolbar({
           </ListItemText>
         </MenuItem>
 
-        {!admin && (
+        <MenuItem
+          disabled={
+            pending ||
+            !selectedRows.length ||
+            !selectedRows.every((row) => row.canReserve)
+          }
+          onClick={() => menuAction(() => onReserve(selectedRows))}
+        >
+          <ListItemIcon>
+            <LockKeyhole size={17} />
+          </ListItemIcon>
+          <ListItemText>RESERVE SELECTED</ListItemText>
+        </MenuItem>
+
+        {admin && (
           <MenuItem
             disabled={
-              pending ||
-              !selectedRows.length ||
-              !selectedRows.every((row) => row.canReserve)
+              pending || !selectedRows.length ||
+              !selectedRows.every((row) => row.canTransfer && row.reservationId !== null)
             }
-            onClick={() => menuAction(() => onReserve(selectedRows))}
+            onClick={() => menuAction(() => onTransfer(
+              selectedRows.flatMap((row) => row.reservationId === null ? [] : [row.reservationId]),
+            ))}
           >
-            <ListItemIcon>
-              <LockKeyhole size={17} />
-            </ListItemIcon>
-            <ListItemText>RESERVE SELECTED</ListItemText>
+            <ListItemIcon><ArrowRightLeft size={17} /></ListItemIcon>
+            <ListItemText>TRANSFER RESERVATIONS</ListItemText>
           </MenuItem>
         )}
 
