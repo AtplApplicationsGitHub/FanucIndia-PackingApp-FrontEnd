@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import {
   alpha,
@@ -10,6 +10,8 @@ import {
   DialogTitle,
   Divider,
   IconButton,
+  Tab,
+  Tabs,
   Table,
   TableBody,
   TableCell,
@@ -24,13 +26,14 @@ import { X } from "lucide-react";
 import AuditStatusPill from "../shared/AuditStatusPill";
 
 import { formatDateTime } from "../../utils/reconLabels";
-import type { ReconLocationSummary } from "../../types/reconciliation";
+import type { ReconLocationSummary, ReconUnknownBinRackSummary } from "../../types/reconciliation";
 import type { AuditLocationUpload } from "../../types/auditDetail";
 
 type Props = {
   open: boolean;
   locationAudit?: boolean;
   locations: ReconLocationSummary[];
+  unknownBinReadsByRack?: ReconUnknownBinRackSummary[];
   locationUploads?: AuditLocationUpload[] | null;
   onClose: () => void;
 };
@@ -110,28 +113,32 @@ const LOCATION_COLUMNS: Column[] = [
   COLUMNS[1],
   { label: "Master Barcode", width: "14%", align: "left", render: (l) => l.masterBarcode ?? "—" },
   COLUMNS[2],
-  { ...COLUMNS[3], label: "Expected SOs", width: "9%" },
-  { ...COLUMNS[4], label: "Found" },
+  { ...COLUMNS[3], label: "Expected SOs", width: "11%" },
+  { ...COLUMNS[4], label: "Found", width: "8%" },
   COLUMNS[6],
-  { ...COLUMNS[7], label: "Extra", width: "7%" },
-  { label: "Duplicate", width: "8%", align: "left", color: "info", render: (l) => l.duplicate ?? 0 },
-  { label: "Ambiguous", width: "9%", align: "left", color: "warning", render: (l) => l.ambiguous ?? 0 },
-  { label: "Unknown Bin Reads", width: "10%", align: "left", render: (l) => l.rackOnlyReads ?? 0 },
   COLUMNS[8],
-  { ...COLUMNS[9], width: "16%" },
+  COLUMNS[9],
 ];
 
 export default function LocationVarianceDialog({
   open,
   locationAudit = false,
   locations,
+  unknownBinReadsByRack = [],
   locationUploads,
   onClose,
 }: Props) {
   const theme = useTheme();
+  const id = useId();
   const columns = locationAudit ? LOCATION_COLUMNS : COLUMNS;
+  const [activeTab, setActiveTab] = useState<"known" | "unknown">("known");
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
+  const showKnown = !locationAudit || activeTab === "known";
+  const close = () => {
+    setActiveTab("known");
+    onClose();
+  };
   const displayLocations: ReconLocationSummary[] = locations.length
     ? locations
     : (locationUploads ?? []).map((l) => ({
@@ -158,7 +165,7 @@ export default function LocationVarianceDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={close}
       fullWidth
       maxWidth={false}
       PaperProps={{
@@ -184,7 +191,7 @@ export default function LocationVarianceDialog({
       >
         LOCATION WISE VARIANCE
         <IconButton
-          onClick={onClose}
+          onClick={close}
           size="small"
           aria-label="close"
           sx={{ position: "absolute", right: 12 }}
@@ -194,7 +201,51 @@ export default function LocationVarianceDialog({
       </DialogTitle>
       <Divider />
       <DialogContent sx={{ pt: 2, pb: 2.5 }}>
+        {locationAudit && (
+          <Tabs
+            value={activeTab}
+            onChange={(_, value: "known" | "unknown") => setActiveTab(value)}
+            aria-label="Location variance tables"
+            variant="fullWidth"
+            textColor="inherit"
+            sx={{
+              mb: 2,
+              borderBottom: 1,
+              borderColor: "divider",
+              "& .MuiTab-root": {
+                minWidth: 0,
+                minHeight: 44,
+                px: 1,
+                textTransform: "none",
+                color: "text.secondary",
+                opacity: 1,
+              },
+              "& .MuiTab-root.Mui-selected": {
+                color: "text.primary",
+                fontWeight: 700,
+                bgcolor: alpha(theme.palette.primary.main, 0.12),
+              },
+            }}
+          >
+            <Tab
+              value="known"
+              label="Known Bins"
+              id={`${id}-known-tab`}
+              aria-controls={`${id}-known-panel`}
+            />
+            <Tab
+              value="unknown"
+              label="Unknown Bin Reads"
+              id={`${id}-unknown-tab`}
+              aria-controls={`${id}-unknown-panel`}
+            />
+          </Tabs>
+        )}
         <Box
+          role={locationAudit ? "tabpanel" : undefined}
+          id={locationAudit ? `${id}-known-panel` : undefined}
+          aria-labelledby={locationAudit ? `${id}-known-tab` : undefined}
+          hidden={!showKnown}
           sx={{
             border: 1,
             borderColor: "divider",
@@ -205,7 +256,7 @@ export default function LocationVarianceDialog({
           <TableContainer
             sx={{
               maxHeight: 460,
-              overflowX: "hidden",
+              overflowX: locationAudit ? "auto" : "hidden",
             }}
           >
             <Table
@@ -213,6 +264,7 @@ export default function LocationVarianceDialog({
               stickyHeader
               sx={{
                 width: "100%",
+                minWidth: locationAudit ? 750 : undefined,
                 tableLayout: "fixed",
                 "& .MuiTableBody-root .MuiTableRow-root:nth-of-type(odd)": {
                   backgroundColor: alpha(theme.palette.primary.main, 0.18),
@@ -338,7 +390,77 @@ export default function LocationVarianceDialog({
             sx={{ borderTop: 1, borderColor: "divider" }}
           />
         </Box>
+        {locationAudit && (
+          <Box
+            role="tabpanel"
+            id={`${id}-unknown-panel`}
+            aria-labelledby={`${id}-unknown-tab`}
+            hidden={showKnown}
+          >
+            <UnknownBinReads racks={unknownBinReadsByRack} />
+          </Box>
+        )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function UnknownBinReads({ racks }: { racks: ReconUnknownBinRackSummary[] }) {
+  const [page, setPage] = useState(0);
+  const perPage = 10;
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(racks.length / perPage) - 1));
+  const pageRows = racks.slice(currentPage * perPage, (currentPage + 1) * perPage);
+
+  return (
+    <Box>
+      <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1.5 }}>
+        <Table size="small" aria-label="Unknown Bin Reads by Master Barcode" sx={{ minWidth: 410 }}>
+          <TableHead
+            sx={{
+              bgcolor: "primary.main",
+              "& .MuiTableCell-head": { color: "primary.contrastText", fontWeight: 700 },
+            }}
+          >
+            <TableRow>
+              <TableCell>Master Barcode</TableCell>
+              {["Extra", "Open", "Resolved"].map((label) => (
+                <TableCell key={label} align="right">{label}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {pageRows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={4} align="center" sx={{ py: 3 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    No unknown bin reads.
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            )}
+            {pageRows.map((rack) => (
+              <TableRow key={rack.masterBarcode} hover>
+                <TableCell component="th" scope="row">{rack.masterBarcode}</TableCell>
+                <TableCell align="right">{rack.extra}</TableCell>
+                <TableCell align="right" sx={rack.openVariances > 0 ? { color: "error.main", fontWeight: 700 } : undefined}>
+                  {rack.openVariances}
+                </TableCell>
+                <TableCell align="right">{rack.resolvedVariances}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+      {racks.length > perPage && (
+        <TablePagination
+          component="div"
+          count={racks.length}
+          page={currentPage}
+          rowsPerPage={perPage}
+          rowsPerPageOptions={[]}
+          onPageChange={(_, next) => setPage(next)}
+        />
+      )}
+    </Box>
   );
 }

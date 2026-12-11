@@ -92,7 +92,6 @@ export type ReconLocationSummary = {
   masterBarcode?: string;
   duplicate?: number;
   ambiguous?: number;
-  rackOnlyReads?: number;
   expectedMaterials: number;
   uploaded?: boolean;
   uploadedAt?: string | null;
@@ -102,6 +101,15 @@ export type ReconLocationSummary = {
   unexpected: number;
   completedAt: string | null;
   totalVariances: number;
+  openVariances: number;
+  resolvedVariances: number;
+};
+
+export type ReconUnknownBinRackSummary = {
+  masterBarcode: string;
+  extra: number;
+  ambiguous: number;
+  totalReads: number;
   openVariances: number;
   resolvedVariances: number;
 };
@@ -137,6 +145,7 @@ export type ReconAuditDetail = {
   openVariances: number;
   resolvedVariances: number;
   locations: ReconLocationSummary[];
+  unknownBinReadsByRack?: ReconUnknownBinRackSummary[];
   closedAt: string | null;
   closedByName: string | null;
   canClose: boolean;

@@ -787,7 +787,7 @@ export default function ReconciliationPanel({
             >
               <InputBase
                 sx={{ ml: 1, flex: 1, minWidth: 0, fontSize: "14px" }}
-                placeholder={location ? "Search bin, rack, SO, YD or scan" : "Search bin / material"}
+                placeholder={location ? "Search" : "Search bin / material"}
                 inputProps={{ "aria-label": "search discrepancies" }}
                 value={search}
                 onChange={(e) => {
@@ -1391,6 +1391,7 @@ export default function ReconciliationPanel({
         locationAudit={location}
         open={locationsOpen}
         locations={detail.locations}
+        unknownBinReadsByRack={detail.unknownBinReadsByRack}
         locationUploads={locationUploads}
         onClose={() => setLocationsOpen(false)}
       />
