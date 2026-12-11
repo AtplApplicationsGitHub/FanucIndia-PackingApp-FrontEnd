@@ -9,6 +9,9 @@ export type ReconIssueType =
   | "MISSING"
   | "EXCESS"
   | "QUANTITY_MISMATCH"
+  | "EXTRA"
+  | "DUPLICATE"
+  | "AMBIGUOUS"
   | "VALID"; // matched line - nothing to review
 
 /** Category dropdown: a real issue type, or one of the two "group" options. */
@@ -36,6 +39,10 @@ export type ReconOptions = {
 export type ReconVariance = {
   id: number; // BomAuditMaterial.id
   storageBin: string;
+  masterBarcode?: string;
+  scannedCode?: string | null;
+  rackOnly?: boolean;
+  operatorName?: string;
   materialCode: string;
   ydNumber?: string | null;
   soNumber?: string | null;
@@ -82,6 +89,10 @@ export type ReconLocationSummary = {
   skippedAt?: string | null;
   sequenceNo: number;
   storageBin: string;
+  masterBarcode?: string;
+  duplicate?: number;
+  ambiguous?: number;
+  rackOnlyReads?: number;
   expectedMaterials: number;
   uploaded?: boolean;
   uploadedAt?: string | null;
@@ -106,7 +117,7 @@ export type ReconAuditDetail = {
   partial: boolean;
   /** Review / Bulk Review allowed (Reconciliation Pending only) */
   canReview: boolean;
-  operatorId: number;
+  operatorId: number | null;
   operatorName: string;
   fileName: string;
   createdAt: string;

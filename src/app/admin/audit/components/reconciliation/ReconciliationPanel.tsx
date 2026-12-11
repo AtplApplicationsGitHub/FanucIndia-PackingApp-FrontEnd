@@ -83,7 +83,6 @@ import type {
   ReconLine,
   ReconSapAction,
   ReconVariance,
-  ReconIssueType,
   ReconVarianceStatus,
 } from "../../types/reconciliation";
 
@@ -152,6 +151,17 @@ const COLUMNS: {
   { key: "completed", label: "Location Completed", width: 170 },
   { key: "actions", label: "Actions", width: 80 },
 ];
+const LOCATION_COLUMNS: typeof COLUMNS = [
+  ...COLUMNS.slice(0, 2),
+  { key: "rack", label: "Master Barcode", width: 175 },
+  { key: "so", label: "Expected SO", width: 155 },
+  { key: "yd", label: "Expected YD", width: 155 },
+  { key: "scan", label: "Scanned Code", width: 220 },
+  { key: "operator", label: "Operator", width: 145 },
+  ...COLUMNS.filter((column) => ["category", "status"].includes(column.key)),
+  { key: "uploaded", label: "Uploaded On", width: 170 },
+  COLUMNS[COLUMNS.length - 1],
+];
 
 type Props = {
   auditType: AuditType;
@@ -183,7 +193,9 @@ export default function ReconciliationPanel({
   onClosedByNameChange,
 }: Props) {
   const theme = useTheme();
-  const themed = auditType === "bom" || auditType === "cycle_count";
+  const location = auditType === "location";
+  const themed = auditType === "bom" || auditType === "cycle_count" || location;
+  const columns = location ? LOCATION_COLUMNS : COLUMNS;
   const compact = auditType === "cycle_count";
   const localPending = pending && !compact;
   const {
@@ -204,6 +216,9 @@ export default function ReconciliationPanel({
         id: r.excelRow,
         storageBin: r.storage,
         materialCode: r.materialCode,
+        soNumber: location ? r.materialCode : null,
+        masterBarcode: r.masterBarcode,
+        operatorName: r.operator,
         ydNumber: r.ydNumber,
         expectedQty: r.quantity,
         scannedQty: null,
@@ -218,7 +233,7 @@ export default function ReconciliationPanel({
         resolvedAt: null,
         resolvedByName: null,
       })),
-    [pendingRows],
+    [pendingRows, location],
   );
 
   const detail = localPending ? EMPTY_RECON_DETAIL : loadedDetail;
@@ -232,7 +247,7 @@ export default function ReconciliationPanel({
     type: AuditType,
     status: string,
   ): ReconCategoryFilter => {
-    if (type !== "bom" && type !== "cycle_count") {
+    if (type !== "bom" && type !== "cycle_count" && type !== "location") {
       return CATEGORY_DEFAULT;
     }
 
@@ -273,7 +288,7 @@ export default function ReconciliationPanel({
     null,
   );
   const { downloadReport, loading: downloading } = useDownloadBomReport(
-    compact ? "cycle_count" : "bom",
+    location ? "location" : compact ? "cycle_count" : "bom",
   );
 
   useEffect(() => {
@@ -326,9 +341,8 @@ export default function ReconciliationPanel({
     return pendingLines.filter(
       (v) =>
         (binFilter === "ALL" || v.storageBin === binFilter) &&
-        (!q ||
-          v.storageBin.toLowerCase().includes(q) ||
-          v.materialCode.toLowerCase().includes(q)),
+        (!q || [v.storageBin, v.materialCode, v.masterBarcode, v.ydNumber, v.operatorName]
+          .some((value) => value?.toLowerCase().includes(q))),
     );
   }, [
     localPending,
@@ -384,9 +398,8 @@ export default function ReconciliationPanel({
         : pendingLines.filter(
             (line) =>
               (binFilter === "ALL" || line.storageBin === binFilter) &&
-              (!q ||
-                line.storageBin.toLowerCase().includes(q) ||
-                line.materialCode.toLowerCase().includes(q)),
+              (!q || [line.storageBin, line.materialCode, line.masterBarcode, line.ydNumber, line.operatorName]
+                .some((value) => value?.toLowerCase().includes(q))),
           ).length;
     return {
       ALL: all,
@@ -394,6 +407,9 @@ export default function ReconciliationPanel({
       QUANTITY_MISMATCH: 0,
       MISSING: 0,
       EXCESS: 0,
+      EXTRA: 0,
+      DUPLICATE: 0,
+      AMBIGUOUS: 0,
       VALID: 0,
     };
   }, [
@@ -410,7 +426,7 @@ export default function ReconciliationPanel({
     label: string;
     count: number;
     color: "primary" | "info" | "error" | "warning" | "success" | "secondary";
-  }[] = [
+  }[] = ([
     {
       value: CATEGORY_ALL,
       label: "All",
@@ -441,13 +457,19 @@ export default function ReconciliationPanel({
       count: filteredCategoryCounts.EXCESS,
       color: "warning",
     },
+    { value: "EXTRA", label: "Extra", count: filteredCategoryCounts.EXTRA, color: "warning" },
+    { value: "DUPLICATE", label: "Duplicate", count: filteredCategoryCounts.DUPLICATE, color: "info" },
+    { value: "AMBIGUOUS", label: "Ambiguous", count: filteredCategoryCounts.AMBIGUOUS, color: "warning" },
     {
       value: "VALID",
       label: "Valid",
       count: filteredCategoryCounts.VALID,
       color: "success",
     },
-  ];
+  ] as const).filter(({ value }) =>
+    location ? value !== "QUANTITY_MISMATCH" && value !== "EXCESS"
+      : value !== "EXTRA" && value !== "DUPLICATE" && value !== "AMBIGUOUS",
+  );
 
   const selectedVariances = useMemo(
     () =>
@@ -605,7 +627,7 @@ export default function ReconciliationPanel({
           <ReconMetricCard
             compact={false}
             title="Accuracy"
-            info={<AccuracyInfoCard />}
+            info={<AccuracyInfoCard location={location} />}
             value={
               detail.accuracy === null || pending
                 ? "—"
@@ -660,13 +682,13 @@ export default function ReconciliationPanel({
           />
           <ReconMetricCard
             compact={false}
-            title="Expected"
+            title={location ? "Expected Orders" : "Expected"}
             value={categoryCounts.expected}
             icon={<Package size={18} />}
           />
           <ReconMetricCard
             compact={false}
-            title="Scanned"
+            title={location ? "Scanned Codes" : "Scanned"}
             value={categoryCounts.scanned}
             icon={<ScanLine size={18} />}
           />
@@ -704,6 +726,11 @@ export default function ReconciliationPanel({
         />
       )}
 
+      {location && detail.partial && (
+        <Alert severity="info">
+          Showing uploaded scan results. Review opens when all {detail.totalLocations} bins have uploaded.
+        </Alert>
+      )}
       {/* Discrepancies */}
       <Paper
         elevation={0}
@@ -760,7 +787,7 @@ export default function ReconciliationPanel({
             >
               <InputBase
                 sx={{ ml: 1, flex: 1, minWidth: 0, fontSize: "14px" }}
-                placeholder="Search bin / material"
+                placeholder={location ? "Search bin, rack, SO, YD or scan" : "Search bin / material"}
                 inputProps={{ "aria-label": "search discrepancies" }}
                 value={search}
                 onChange={(e) => {
@@ -851,7 +878,7 @@ export default function ReconciliationPanel({
                         "MISSING",
                         "EXCESS",
                         "VALID",
-                      ] as ReconIssueType[]
+                      ] as const
                     ).map((t) => (
                       <MenuItem key={t} value={t}>
                         {
@@ -884,7 +911,7 @@ export default function ReconciliationPanel({
                 </FormControl>
               </>
             )}
-            {themed && (
+            {themed && !location && (
               <Chip
                 size="small"
                 label={`Skipped (${skippedLocations.length})`}
@@ -1109,7 +1136,7 @@ export default function ReconciliationPanel({
             sx={{
               tableLayout: "fixed",
               minWidth:
-                COLUMNS.reduce((sum, c) => sum + c.width, 0) +
+                columns.reduce((sum, c) => sum + c.width, 0) +
                 (isClosed ? 0 : SELECT_COL_WIDTH),
               "& .MuiTableCell-root": {
                 px: 1,
@@ -1122,7 +1149,7 @@ export default function ReconciliationPanel({
           >
             <colgroup>
               {!isClosed && <col style={{ width: SELECT_COL_WIDTH }} />}
-              {COLUMNS.map((c) => (
+              {columns.map((c) => (
                 <col key={c.key} style={{ width: c.width }} />
               ))}
             </colgroup>
@@ -1152,7 +1179,7 @@ export default function ReconciliationPanel({
                     />
                   </TableCell>
                 )}
-                {COLUMNS.map((c) => (
+                {columns.map((c) => (
                   <TableCell key={c.key} align={c.align} sx={headCellSx}>
                     {c.label}
                   </TableCell>
@@ -1164,7 +1191,7 @@ export default function ReconciliationPanel({
               {pageRows.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={COLUMNS.length + (isClosed ? 0 : 1)}
+                    colSpan={columns.length + (isClosed ? 0 : 1)}
                     align="center"
                     sx={{ py: 4 }}
                   >
@@ -1212,53 +1239,65 @@ export default function ReconciliationPanel({
 
                       <TableCell>{page * perPage + index + 1}</TableCell>
 
-                      <TableCell>{v.storageBin}</TableCell>
+                      <TableCell>{location && v.rackOnly ? "Unknown" : v.storageBin}</TableCell>
 
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {v.issueType === "EXCESS" ? (
-                          <Link
-                            component="button"
-                            type="button"
-                            underline="always"
-                            onClick={() => setUnexpectedRemarks(v)}
-                            sx={{ font: "inherit", textAlign: "left" }}
-                            aria-label={`View operator remarks for ${v.materialCode}`}
-                          >
-                            {v.materialCode}
-                          </Link>
-                        ) : (
-                          v.materialCode
-                        )}
-                      </TableCell>
+                      {location ? (
+                        <>
+                          <TableCell>{v.masterBarcode ?? "—"}</TableCell>
+                          <TableCell>{v.soNumber ?? "—"}</TableCell>
+                          <TableCell>{v.ydNumber ?? "—"}</TableCell>
+                          <TableCell sx={{ overflowWrap: "anywhere" }}>{v.scannedCode ?? "—"}</TableCell>
+                          <TableCell>{v.operatorName ?? "—"}</TableCell>
+                        </>
+                      ) : (
+                        <>
+                            <TableCell sx={{ whiteSpace: "nowrap" }}>
+                              {v.issueType === "EXCESS" ? (
+                                <Link
+                                  component="button"
+                                  type="button"
+                                  underline="always"
+                                  onClick={() => setUnexpectedRemarks(v)}
+                                  sx={{ font: "inherit", textAlign: "left" }}
+                                  aria-label={`View operator remarks for ${v.materialCode}`}
+                                >
+                                  {v.materialCode}
+                                </Link>
+                              ) : (
+                                v.materialCode
+                              )}
+                            </TableCell>
 
-                      {/* Batch */}
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {v.batch || "-"}
-                      </TableCell>
+                            {/* Batch */}
+                            <TableCell sx={{ whiteSpace: "nowrap" }}>
+                              {v.batch || "-"}
+                            </TableCell>
 
-                      {/* Certificate Number */}
-                      <TableCell sx={{ whiteSpace: "nowrap" }}>
-                        {v.ydNumber || v.certNo || "-"}
-                      </TableCell>
+                            {/* Certificate Number */}
+                            <TableCell sx={{ whiteSpace: "nowrap" }}>
+                              {v.ydNumber || v.certNo || "-"}
+                            </TableCell>
 
-                      <TableCell>{v.expectedQty}</TableCell>
+                            <TableCell>{v.expectedQty}</TableCell>
 
-                      <TableCell>{rowPending ? "-" : v.scannedQty}</TableCell>
+                            <TableCell>{rowPending ? "-" : v.scannedQty}</TableCell>
 
-                      <TableCell
-                        sx={{
-                          fontWeight: 700,
-                          color: rowPending
-                            ? "text.secondary"
-                            : diff < 0
-                              ? "error.main"
-                              : diff > 0
-                                ? "warning.main"
-                                : "text.secondary",
-                        }}
-                      >
-                        {rowPending ? "-" : diff > 0 ? `+${diff}` : diff}
-                      </TableCell>
+                            <TableCell
+                              sx={{
+                                fontWeight: 700,
+                                color: rowPending
+                                  ? "text.secondary"
+                                  : diff < 0
+                                    ? "error.main"
+                                    : diff > 0
+                                      ? "warning.main"
+                                      : "text.secondary",
+                              }}
+                            >
+                              {rowPending ? "-" : diff > 0 ? `+${diff}` : diff}
+                            </TableCell>
+                        </>
+                      )}
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
                         {rowPending || !v.issueType ? (
                           "-"
@@ -1273,9 +1312,11 @@ export default function ReconciliationPanel({
                           <VarianceStatusChip status={v.status} />
                         )}
                       </TableCell>
-                      <TableCell>
-                        {v.scannedAt ? formatDateTime(v.scannedAt) : "-"}
-                      </TableCell>
+                      {!location && (
+                        <TableCell>
+                          {v.scannedAt ? formatDateTime(v.scannedAt) : "-"}
+                        </TableCell>
+                      )}
                       <TableCell>
                         {v.locationCompletedAt
                           ? formatDateTime(v.locationCompletedAt)
@@ -1347,6 +1388,7 @@ export default function ReconciliationPanel({
       />
 
       <LocationVarianceDialog
+        locationAudit={location}
         open={locationsOpen}
         locations={detail.locations}
         locationUploads={locationUploads}
@@ -1354,6 +1396,7 @@ export default function ReconciliationPanel({
       />
 
       <DiscrepancyReviewDialog
+        locationAudit={location}
         variance={reviewing}
         readOnly={isClosed}
         saving={saving}

@@ -66,6 +66,9 @@ export default function AuditProgressDetail({
       label: "Started",
       icon: <Flag size={18} />,
       at: view.startedAt,
+      hint: auditType === "location"
+        ? "Location Audit moves to In Progress on the first handheld download."
+        : undefined,
     },
     {
       key: "submitted",
@@ -188,7 +191,7 @@ export default function AuditProgressDetail({
         auditType={auditType}
         auditId={auditId}
         auditStatus={status}
-        pending={!themed || status === "ASSIGNED" || auditType === "location"}
+        pending={!themed || status === "ASSIGNED"}
         expectedLines={view.totalItems}
         onAuditStatusChange={setStatus}
         onClosedAtChange={setClosedAt}

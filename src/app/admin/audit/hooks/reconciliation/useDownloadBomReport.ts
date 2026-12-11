@@ -4,7 +4,7 @@ import { useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import { getBomAuditError } from "../../utils/getBomAuditError";
 
-export function useDownloadBomReport(auditType: "bom" | "cycle_count" = "bom") {
+export function useDownloadBomReport(auditType: "bom" | "cycle_count" | "location" = "bom") {
   const [loading, setLoading] = useState(false);
 
   const downloadReport = async (auditId: number, auditNo: string) => {
@@ -13,7 +13,9 @@ export function useDownloadBomReport(auditType: "bom" | "cycle_count" = "bom") {
       const res = await fetchWithAuth(
         auditType === "cycle_count"
           ? API.CYCLE_COUNT.REPORT(auditId)
-          : API.BOM_AUDIT.REPORT(auditId),
+          : auditType === "location"
+            ? API.AUDIT.RECONCILIATION.LOCATION_REPORT(auditId)
+            : API.BOM_AUDIT.REPORT(auditId),
       );
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));

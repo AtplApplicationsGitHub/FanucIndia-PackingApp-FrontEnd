@@ -18,6 +18,7 @@ export function locationDetailToView(
 ): AuditDetailView {
   const allUploaded =
     detail.bins.length > 0 && detail.bins.every((bin) => bin.uploadedAt);
+  const downloadedAt = earliest(detail.bins.map((bin) => bin.downloadedAt));
 
   return {
     auditNo: detail.auditNo,
@@ -37,14 +38,16 @@ export function locationDetailToView(
     ),
     itemsLabel: "Total SOs",
     extraFields: [{ label: "Plant Code", value: detail.plantCode }],
-    downloadedAt: earliest(detail.bins.map((bin) => bin.downloadedAt)),
-    startedAt: null,
+    // The first download moves Location Audit to In Progress.
+    downloadedAt,
+    startedAt: downloadedAt,
     submittedAt: allUploaded
       ? latest(detail.bins.map((bin) => bin.uploadedAt))
       : null,
     rows: detail.bins.flatMap((bin) =>
       bin.expectedOrders.map((order) => ({
         storage: bin.storageBin,
+        masterBarcode: bin.masterBarcode,
         materialCode: order.soNo,
         quantity: 1,
         excelRow: order.id,
@@ -55,6 +58,7 @@ export function locationDetailToView(
     locationUploads: detail.bins.map((bin, index) => ({
       sequenceNo: index + 1,
       storageBin: bin.storageBin,
+      masterBarcode: bin.masterBarcode,
       expectedMaterials: bin.expectedOrders.length,
       completedAt: bin.uploadedAt,
       uploadedAt: bin.uploadedAt,

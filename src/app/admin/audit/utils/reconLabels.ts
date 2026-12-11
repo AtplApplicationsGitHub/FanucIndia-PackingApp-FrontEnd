@@ -29,6 +29,9 @@ export const ISSUE_ORDER: ReconIssueType[] = [
   "QUANTITY_MISMATCH",
   "MISSING",
   "EXCESS",
+  "EXTRA",
+  "DUPLICATE",
+  "AMBIGUOUS",
 ];
 
 export const ISSUE_LABELS: Record<ReconIssueType, string> = {
@@ -36,6 +39,9 @@ export const ISSUE_LABELS: Record<ReconIssueType, string> = {
   MISSING: "Missing",
   EXCESS: "Unexpected",
   QUANTITY_MISMATCH: "Mismatch",
+  EXTRA: "Extra",
+  DUPLICATE: "Duplicate",
+  AMBIGUOUS: "Ambiguous",
 };
 
 export const ISSUE_HINTS: Record<ReconIssueType, string> = {
@@ -43,6 +49,9 @@ export const ISSUE_HINTS: Record<ReconIssueType, string> = {
   MISSING: "Expected in the audit file but not scanned",
   EXCESS: "Scanned at the bin but not in the audit file",
   QUANTITY_MISMATCH: "Scanned quantity differs from the expected quantity",
+  EXTRA: "The scan did not match an expected SO or YD",
+  DUPLICATE: "Another scan already matched this expected SO or YD",
+  AMBIGUOUS: "The scan could match more than one expected order",
 };
 
 export const ISSUE_COLORS: Record<ReconIssueType, ChipColor> = {
@@ -50,6 +59,9 @@ export const ISSUE_COLORS: Record<ReconIssueType, ChipColor> = {
   MISSING: "error",
   EXCESS: "warning",
   QUANTITY_MISMATCH: "info",
+  EXTRA: "warning",
+  DUPLICATE: "info",
+  AMBIGUOUS: "warning",
 };
 
 // Category dropdown: group options + the default

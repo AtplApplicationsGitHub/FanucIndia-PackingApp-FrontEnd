@@ -38,6 +38,7 @@ import type {
 
 type Props = {
   variance: ReconVariance | null;
+  locationAudit?: boolean;
   readOnly: boolean;
   saving: boolean;
   onClose: () => void;
@@ -50,6 +51,7 @@ type Props = {
 
 export default function DiscrepancyReviewDialog({
   variance,
+  locationAudit = false,
   readOnly,
   saving,
   onClose,
@@ -171,50 +173,73 @@ export default function DiscrepancyReviewDialog({
                   <TableCell sx={{ width: "24%", fontWeight: 700 }}>
                     Field
                   </TableCell>
-                  <TableCell sx={{ width: "38%", fontWeight: 700 }}>
-                    Expected (audit file)
-                  </TableCell>
-                  <TableCell sx={{ width: "38%", fontWeight: 700 }}>
-                    Actual scanned
-                  </TableCell>
+                  {locationAudit ? (
+                    <TableCell sx={{ fontWeight: 700 }}>Evidence</TableCell>
+                  ) : (
+                    <>
+                      <TableCell sx={{ width: "38%", fontWeight: 700 }}>
+                        Expected (audit file)
+                      </TableCell>
+                      <TableCell sx={{ width: "38%", fontWeight: 700 }}>Actual scanned</TableCell>
+                    </>
+                  )}
                 </TableRow>
               </TableHead>
-              <TableBody>
-                <TableRow>
-                  <TableCell sx={{ fontWeight: 600 }}>Storage Bin</TableCell>
-                  <TableCell>{variance.storageBin}</TableCell>
-                  <TableCell>{variance.storageBin}</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell sx={{ fontWeight: 600 }}>Material</TableCell>
-                  <TableCell>{variance.materialCode}</TableCell>
-                  <TableCell>{variance.materialCode}</TableCell>
-                </TableRow>
-                <TableRow sx={{ "&:last-child td": { borderBottom: 0 } }}>
-                  <TableCell sx={{ fontWeight: 600 }}>Quantity</TableCell>
-                  <TableCell>{variance.expectedQty}</TableCell>
-                  <TableCell
-                    sx={{
-                      fontWeight: 700,
-                      color: diff !== 0 ? "error.main" : "text.primary",
-                    }}
-                  >
-                    {variance.scannedQty} ({diff > 0 ? "+" : ""}
-                    {diff})
-                  </TableCell>
-                </TableRow>
-              </TableBody>
+              {locationAudit ? (
+                <TableBody>
+                  {[
+                    ["Master Barcode", variance.masterBarcode],
+                    ["Storage Bin", variance.rackOnly ? "Unknown" : variance.storageBin],
+                    ["Expected SO", variance.soNumber],
+                    ["Expected YD", variance.ydNumber],
+                    ["Scanned Code", variance.scannedCode],
+                    ["Operator", variance.operatorName],
+                    ["Uploaded On", variance.locationCompletedAt ? formatDateTime(variance.locationCompletedAt) : null],
+                  ].map(([label, value]) => (
+                    <TableRow key={label}>
+                      <TableCell sx={{ fontWeight: 600 }}>{label}</TableCell>
+                      <TableCell>{value ?? "—"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              ) : (
+                <TableBody>
+                  <TableRow>
+                    <TableCell sx={{ fontWeight: 600 }}>Storage Bin</TableCell>
+                    <TableCell>{variance.storageBin}</TableCell>
+                    <TableCell>{variance.storageBin}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell sx={{ fontWeight: 600 }}>Material</TableCell>
+                    <TableCell>{variance.materialCode}</TableCell>
+                    <TableCell>{variance.materialCode}</TableCell>
+                  </TableRow>
+                  <TableRow sx={{ "&:last-child td": { borderBottom: 0 } }}>
+                    <TableCell sx={{ fontWeight: 600 }}>Quantity</TableCell>
+                    <TableCell>{variance.expectedQty}</TableCell>
+                    <TableCell
+                      sx={{
+                        fontWeight: 700,
+                        color: diff !== 0 ? "error.main" : "text.primary",
+                      }}
+                    >
+                      {variance.scannedQty} ({diff > 0 ? "+" : ""}
+                      {diff})
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+              )}
             </Table>
           </TableContainer>
 
-          <Box sx={{ mt: 2 }}>
+          {!locationAudit && <Box sx={{ mt: 2 }}>
             <OperatorAuditEvidence
               ydNumber={variance.ydNumber}
               soNumber={variance.soNumber}
               operatorRemarks={variance.operatorRemarks}
               skipReason={variance.skipReason}
             />
-          </Box>
+          </Box>}
           <Box sx={{ mt: 2 }}>
             {viewOnly ? (
               <Box

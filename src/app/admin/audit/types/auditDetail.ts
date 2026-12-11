@@ -30,6 +30,7 @@ export type AuditDetailView = {
 export type AuditLocationUpload = {
   sequenceNo: number;
   storageBin: string;
+  masterBarcode?: string;
   expectedMaterials: number;
   completedAt: string | null;
   uploadedAt: string | null;

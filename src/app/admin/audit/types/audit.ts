@@ -2,6 +2,7 @@ export type AuditType = "cycle_count" | "bom" | "location" | "free_stock";
 
 export type AuditRow = {
   storage: string;
+  masterBarcode?: string;
   materialCode: string;
   quantity: number;
   excelRow: number;

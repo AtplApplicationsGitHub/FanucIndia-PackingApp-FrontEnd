@@ -29,6 +29,7 @@ import type { AuditLocationUpload } from "../../types/auditDetail";
 
 type Props = {
   open: boolean;
+  locationAudit?: boolean;
   locations: ReconLocationSummary[];
   locationUploads?: AuditLocationUpload[] | null;
   onClose: () => void;
@@ -104,14 +105,31 @@ const COLUMNS: Column[] = [
     render: (l) => (l.uploadedAt ? formatDateTime(l.uploadedAt) : "-"),
   },
 ];
+const LOCATION_COLUMNS: Column[] = [
+  COLUMNS[0],
+  COLUMNS[1],
+  { label: "Master Barcode", width: "14%", align: "left", render: (l) => l.masterBarcode ?? "—" },
+  COLUMNS[2],
+  { ...COLUMNS[3], label: "Expected SOs", width: "9%" },
+  { ...COLUMNS[4], label: "Found" },
+  COLUMNS[6],
+  { ...COLUMNS[7], label: "Extra", width: "7%" },
+  { label: "Duplicate", width: "8%", align: "left", color: "info", render: (l) => l.duplicate ?? 0 },
+  { label: "Ambiguous", width: "9%", align: "left", color: "warning", render: (l) => l.ambiguous ?? 0 },
+  { label: "Unknown Bin Reads", width: "10%", align: "left", render: (l) => l.rackOnlyReads ?? 0 },
+  COLUMNS[8],
+  { ...COLUMNS[9], width: "16%" },
+];
 
 export default function LocationVarianceDialog({
   open,
+  locationAudit = false,
   locations,
   locationUploads,
   onClose,
 }: Props) {
   const theme = useTheme();
+  const columns = locationAudit ? LOCATION_COLUMNS : COLUMNS;
   const [page, setPage] = useState(0);
   const [perPage, setPerPage] = useState(10);
   const displayLocations: ReconLocationSummary[] = locations.length
@@ -119,6 +137,7 @@ export default function LocationVarianceDialog({
     : (locationUploads ?? []).map((l) => ({
         sequenceNo: l.sequenceNo,
         storageBin: l.storageBin,
+        masterBarcode: l.masterBarcode,
         expectedMaterials: l.expectedMaterials,
         uploaded: Boolean(l.uploadedAt),
         uploadedAt: l.uploadedAt,
@@ -214,13 +233,13 @@ export default function LocationVarianceDialog({
               }}
             >
               <colgroup>
-                {COLUMNS.map((column) => (
+                {columns.map((column) => (
                   <col key={column.label} style={{ width: column.width }} />
                 ))}
               </colgroup>
               <TableHead>
                 <TableRow>
-                  {COLUMNS.map((column) => (
+                  {columns.map((column) => (
                     <TableCell
                       key={column.label}
                       align={column.align}
@@ -240,7 +259,7 @@ export default function LocationVarianceDialog({
                 {pageRows.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={COLUMNS.length}
+                      colSpan={columns.length}
                       align="center"
                       sx={{ py: 3 }}
                     >
@@ -252,7 +271,7 @@ export default function LocationVarianceDialog({
                 ) : (
                   pageRows.map((location) => (
                     <TableRow key={location.storageBin} hover>
-                      {COLUMNS.map((column) => {
+                      {columns.map((column) => {
                         const value = column.render(location);
                         const highlight = column.color && Number(value) > 0;
                         return (

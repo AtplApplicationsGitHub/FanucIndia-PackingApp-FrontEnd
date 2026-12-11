@@ -18,6 +18,9 @@ const EMPTY_CATEGORY_COUNTS: Record<ReconCategoryFilter, number> = {
   QUANTITY_MISMATCH: 0,
   MISSING: 0,
   EXCESS: 0,
+  EXTRA: 0,
+  DUPLICATE: 0,
+  AMBIGUOUS: 0,
   VALID: 0,
 };
 

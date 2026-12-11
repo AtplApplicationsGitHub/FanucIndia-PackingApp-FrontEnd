@@ -21,6 +21,7 @@ export type AuditTimelineStep = {
   label: string;
   icon: ReactNode;
   at: string | null;
+  hint?: string;
   by?: string | null;
   reached: boolean;
 };
@@ -93,6 +94,7 @@ export default function AuditTimeline({
               )}
             >
               <Typography
+                title={s.hint}
                 sx={{
                   fontSize: 14,
                   fontWeight: 500,

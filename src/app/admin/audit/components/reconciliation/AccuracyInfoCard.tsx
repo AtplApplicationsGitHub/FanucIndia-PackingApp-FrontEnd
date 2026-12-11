@@ -4,7 +4,7 @@ import { useState, type MouseEvent } from "react";
 import { Box, IconButton, Popover, Typography } from "@mui/material";
 import { Info } from "lucide-react";
 
-export default function AccuracyInfoCard() {
+export default function AccuracyInfoCard({ location = false }: { location?: boolean }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const open = Boolean(anchor);
   const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
@@ -39,22 +39,31 @@ export default function AccuracyInfoCard() {
           <Typography variant="subtitle2" fontWeight={700}>
             How accuracy is calculated
           </Typography>
-          <Typography variant="body2" sx={{ mt: 1 }} fontWeight={600}>
-            Line accuracy
-          </Typography>
-          <Typography variant="body2">
-            Valid lines ÷ (Expected lines + Unexpected lines) × 100
-          </Typography>
-          <Typography variant="body2" sx={{ mt: 1 }} fontWeight={600}>
-            Quantity accuracy
-          </Typography>
-          <Typography variant="body2">
-            max(0, 1 − Wrong pieces ÷ Expected pieces) × 100
-          </Typography>
-          <Typography variant="body2" sx={{ mt: 0.5 }}>
-            Wrong pieces = sum of the absolute difference between scanned and
-            expected quantities, including unexpected pieces.
-          </Typography>
+          {location ? (
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              Matched orders ÷ (matched orders + missing orders + extra,
+              duplicate and ambiguous scans) × 100
+            </Typography>
+          ) : (
+            <>
+              <Typography variant="body2" sx={{ mt: 1 }} fontWeight={600}>
+                Line accuracy
+              </Typography>
+              <Typography variant="body2">
+                Valid lines ÷ (Expected lines + Unexpected lines) × 100
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 1 }} fontWeight={600}>
+                Quantity accuracy
+              </Typography>
+              <Typography variant="body2">
+                max(0, 1 − Wrong pieces ÷ Expected pieces) × 100
+              </Typography>
+              <Typography variant="body2" sx={{ mt: 0.5 }}>
+                Wrong pieces = sum of the absolute difference between scanned and
+                expected quantities, including unexpected pieces.
+              </Typography>
+            </>
+          )}
           <Typography variant="body2" sx={{ mt: 1 }}>
             While In Progress, accuracy covers uploaded locations only.
             Reviewing discrepancies does not change accuracy. Search and filters
