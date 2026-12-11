@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import ClearIcon from "@mui/icons-material/Clear";
 
-import { Eye, FileSpreadsheet, LockOpen } from "lucide-react";
+import { Download, Eye, FileSpreadsheet, LockOpen } from "lucide-react";
 
 import { secureDownload } from "@/common/lib/secure-download";
 import { formatDateIST } from "@/common/utils/dateTime";
@@ -258,7 +258,7 @@ export default function FreeStockSoTable({ zones, onChanged }: Props) {
                       aria-label={`Export SO ${row.soNumber}`}
                       onClick={() => void handleDownload(row.soNumber)}
                     >
-                      <FileSpreadsheet size={16} />
+                      <Download size={16} />
                     </IconButton>
                   </span>
                 </Tooltip>
@@ -330,7 +330,7 @@ export default function FreeStockSoTable({ zones, onChanged }: Props) {
             ? ""
             : error
               ? "Unable to load SO Numbers."
-              : "No SO Numbers found."
+              : "No stock found."
         }
         pagination={
           pagination

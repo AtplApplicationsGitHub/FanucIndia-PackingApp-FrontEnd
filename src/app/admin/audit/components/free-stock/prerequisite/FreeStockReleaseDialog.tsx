@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Box } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 
 import CommonButton from "@/common/components/CommonButton";
 import { freeStockApi } from "../../../services/freeStock.service";
@@ -55,6 +55,7 @@ export default function FreeStockReleaseDialog({
 
   return (
     <FreeStockDialog
+      hideCloseIcon
       title="Release Reservation"
       titleDetails={
         <Box
@@ -82,31 +83,56 @@ export default function FreeStockReleaseDialog({
       onClose={onClose}
       busy={busy}
       actions={
-        <CommonButton
-          disabled={busy || rows.length === 0}
-          onClick={() => void submit()}
-        >
-          {busy ? "Releasing…" : "Release"}
-        </CommonButton>
+        <Box sx={{ display: "flex", gap: 1.5, alignItems: "center" }}>
+          <CommonButton disabled={busy} onClick={onClose}>
+            Cancel
+          </CommonButton>
+
+          <CommonButton
+            disabled={busy || rows.length === 0}
+            onClick={() => void submit()}
+          >
+            {busy ? "Releasing…" : "Release"}
+          </CommonButton>
+        </Box>
       }
     >
+      <Typography variant="body2" textAlign="center" sx={{ mb: 2 }}>
+        {rows.length === 1
+          ? "Are you sure you want to release this reservation?"
+          : "Are you sure you want to release these reservations?"}
+      </Typography>
+
       <Box
         sx={{
+          "& .MuiTableContainer-root": {
+            overflowX: "auto",
+          },
+          "& .MuiTable-root": {
+            tableLayout: "fixed",
+            width: "100%",
+            minWidth: "0 !important",
+          },
+          "& .MuiTableCell-root": {
+            width: role === "ADMIN" ? "16.6667%" : "20%",
+            whiteSpace: "nowrap !important",
+            overflowWrap: "normal !important",
+            wordBreak: "normal !important",
+            px: "12px !important",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          },
           "& .MuiTableCell-head": {
             fontSize: "0.72rem !important",
             fontWeight: 600,
-            textTransform: "none !important",
-            whiteSpace: "nowrap",
-            py: "3px !important",
-            px: "8px !important",
+            textTransform: "uppercase !important",
+            py: "2px !important",
             height: "26px !important",
             lineHeight: 1.2,
           },
           "& .MuiTableCell-body": {
             fontSize: "0.8rem !important",
-            fontWeight: 400,
-            py: "8px !important",
-            px: "8px !important",
+            py: "10px !important",
           },
         }}
       >

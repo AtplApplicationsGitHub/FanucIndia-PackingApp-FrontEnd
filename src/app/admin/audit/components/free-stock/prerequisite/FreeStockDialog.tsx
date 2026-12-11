@@ -24,6 +24,7 @@ type Props = {
   disableBackdropClose?: boolean;
   dialogHeight?: string;
   hideClose?: boolean;
+  hideCloseIcon?: boolean;
 };
 export default function FreeStockDialog({
   title,
@@ -38,6 +39,7 @@ export default function FreeStockDialog({
   disableBackdropClose = false,
   dialogHeight,
   hideClose = false,
+  hideCloseIcon = false,
 }: Props) {
   return (
     <Dialog
@@ -138,7 +140,7 @@ export default function FreeStockDialog({
             <ArrowLeft size={20} />
           </IconButton>
         )}
-        {!hideClose && (
+        {!hideCloseIcon && (
           <IconButton
             onClick={onClose}
             disabled={busy}

@@ -6,10 +6,12 @@ import {
   alpha,
   Box,
   Chip,
+  Divider,
   IconButton,
   InputBase,
   ListItemIcon,
   ListItemText,
+  ListSubheader,
   Menu as MuiMenu,
   MenuItem,
   Stack,
@@ -72,6 +74,8 @@ type SearchProps = {
   onClearSearch: () => void;
   placeholder?: string;
 };
+
+const MENU_ICON_SIZE = 17;
 
 export function FreeStockSearch({
   search,
@@ -157,6 +161,127 @@ export default function FreeStockToolbar({
   const menuAction = (action: () => void) => {
     setMenuAnchor(null);
     action();
+  };
+
+  const menuItems = {
+    template: (
+      <MenuItem
+        key="template"
+        disabled={downloading}
+        onClick={() => menuAction(() => void onDownload(true))}
+      >
+        <ListItemIcon>
+          <FileSpreadsheet size={MENU_ICON_SIZE} />
+        </ListItemIcon>
+        <ListItemText>
+          {admin ? "DOWNLOAD RESERVATION TEMPLATE" : "DOWNLOAD TEMPLATE"}
+        </ListItemText>
+      </MenuItem>
+    ),
+    upload: (
+      <MenuItem
+        key="upload"
+        onClick={() =>
+          menuAction(() => onUpload(admin ? "stock" : "reservation"))
+        }
+      >
+        <ListItemIcon>
+          <Upload size={MENU_ICON_SIZE} />
+        </ListItemIcon>
+        <ListItemText>{admin ? "UPLOAD STOCK" : "UPLOAD EXCEL"}</ListItemText>
+      </MenuItem>
+    ),
+    importReservations: (
+      <MenuItem
+        key="importReservations"
+        onClick={() => menuAction(() => onUpload("reservation"))}
+      >
+        <ListItemIcon>
+          <Upload size={MENU_ICON_SIZE} />
+        </ListItemIcon>
+        <ListItemText>IMPORT RESERVATIONS</ListItemText>
+      </MenuItem>
+    ),
+    exportExcel: (
+      <MenuItem
+        key="exportExcel"
+        disabled={pending || downloading || !hasData}
+        onClick={() => menuAction(() => void onDownload(false))}
+      >
+        <ListItemIcon>
+          <Download size={MENU_ICON_SIZE} />
+        </ListItemIcon>
+        <ListItemText>
+          {downloading ? "DOWNLOADING..." : "EXPORT EXCEL"}
+        </ListItemText>
+      </MenuItem>
+    ),
+    reserve: (
+      <MenuItem
+        key="reserve"
+        disabled={
+          pending ||
+          !selectedRows.length ||
+          !selectedRows.every((row) => row.canReserve)
+        }
+        onClick={() => menuAction(() => onReserve(selectedRows))}
+      >
+        <ListItemIcon>
+          <LockKeyhole size={MENU_ICON_SIZE} />
+        </ListItemIcon>
+        <ListItemText>RESERVE SELECTED</ListItemText>
+      </MenuItem>
+    ),
+    transfer: (
+      <MenuItem
+        key="transfer"
+        disabled={
+          pending ||
+          !selectedRows.length ||
+          !selectedRows.every(
+            (row) => row.canTransfer && row.reservationId !== null,
+          )
+        }
+        onClick={() =>
+          menuAction(() =>
+            onTransfer(
+              selectedRows.flatMap((row) =>
+                row.reservationId === null ? [] : [row.reservationId],
+              ),
+            ),
+          )
+        }
+      >
+        <ListItemIcon>
+          <ArrowRightLeft size={MENU_ICON_SIZE} />
+        </ListItemIcon>
+        <ListItemText>TRANSFER RESERVATIONS</ListItemText>
+      </MenuItem>
+    ),
+    release: (
+      <MenuItem
+        key="release"
+        disabled={
+          pending ||
+          !selectedRows.length ||
+          !selectedRows.every((row) => row.canRelease)
+        }
+        onClick={() => menuAction(() => onRelease(selectedRows))}
+      >
+        <ListItemIcon>
+          <Unlock size={MENU_ICON_SIZE} />
+        </ListItemIcon>
+        <ListItemText>RELEASE RESERVED</ListItemText>
+      </MenuItem>
+    ),
+    history: (
+      <MenuItem key="history" onClick={() => menuAction(() => onHistory(true))}>
+        <ListItemIcon>
+          <History size={MENU_ICON_SIZE} />
+        </ListItemIcon>
+        <ListItemText>UPLOAD HISTORY</ListItemText>
+      </MenuItem>
+    ),
   };
 
   return (
@@ -281,6 +406,9 @@ export default function FreeStockToolbar({
               color: "primary.contrastText",
               fontWeight: 600,
               "& .MuiChip-label": { px: 1.25 },
+              "& .MuiChip-deleteIcon, & .MuiChip-deleteIcon:hover": {
+                color: "#000",
+              }, 
             }}
           />
         )}
@@ -304,104 +432,53 @@ export default function FreeStockToolbar({
         anchorEl={menuAnchor}
         open={Boolean(menuAnchor)}
         onClose={() => setMenuAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
         sx={{
-          "& .MuiListItemIcon-root": {
-            minWidth: "auto",
-            mr: 0.85,
+          "& .MuiMenu-list": { py: 0.5 },
+          "& .MuiListSubheader-root": {
+            px: 1.25,
+            fontSize: "0.75rem",
+            fontWeight: 700,
+            lineHeight: "24px",
+            color: "text.secondary",
           },
+          "& .MuiMenuItem-root": { minHeight: 28, px: 1.25, py: 0.25 },
+          "& .MuiMenu-list .MuiDivider-root": { my: 0.25 },
+          "& .MuiListItemIcon-root": { minWidth: "auto", mr: 0.75 },
+          "& .MuiListItemText-root": { my: 0 },
+          "& .MuiListItemText-primary": { fontSize: "0.875rem" },
         }}
       >
-        <MenuItem
-          disabled={downloading}
-          onClick={() => menuAction(() => void onDownload(true))}
-        >
-          <ListItemIcon>
-            <FileSpreadsheet size={17} />
-          </ListItemIcon>
-          <ListItemText>{admin ? "DOWNLOAD RESERVATION TEMPLATE" : "DOWNLOAD TEMPLATE"}</ListItemText>
-        </MenuItem>
-
-        <MenuItem
-          onClick={() =>
-            menuAction(() => onUpload(admin ? "stock" : "reservation"))
-          }
-        >
-          <ListItemIcon>
-            <Upload size={17} />
-          </ListItemIcon>
-          <ListItemText>{admin ? "UPLOAD STOCK EXCEL" : "UPLOAD EXCEL"}</ListItemText>
-        </MenuItem>
-
-        {admin && (
-          <MenuItem onClick={() => menuAction(() => onUpload("reservation"))}>
-            <ListItemIcon><Upload size={17} /></ListItemIcon>
-            <ListItemText>IMPORT RESERVATIONS</ListItemText>
-          </MenuItem>
-        )}
-
-        <MenuItem
-          disabled={pending || downloading || !hasData}
-          onClick={() => menuAction(() => void onDownload(false))}
-        >
-          <ListItemIcon>
-            <Download size={17} />
-          </ListItemIcon>
-          <ListItemText>
-            {downloading ? "DOWNLOADING..." : "EXPORT EXCEL"}
-          </ListItemText>
-        </MenuItem>
-
-        <MenuItem
-          disabled={
-            pending ||
-            !selectedRows.length ||
-            !selectedRows.every((row) => row.canReserve)
-          }
-          onClick={() => menuAction(() => onReserve(selectedRows))}
-        >
-          <ListItemIcon>
-            <LockKeyhole size={17} />
-          </ListItemIcon>
-          <ListItemText>RESERVE SELECTED</ListItemText>
-        </MenuItem>
-
-        {admin && (
-          <MenuItem
-            disabled={
-              pending || !selectedRows.length ||
-              !selectedRows.every((row) => row.canTransfer && row.reservationId !== null)
-            }
-            onClick={() => menuAction(() => onTransfer(
-              selectedRows.flatMap((row) => row.reservationId === null ? [] : [row.reservationId]),
-            ))}
-          >
-            <ListItemIcon><ArrowRightLeft size={17} /></ListItemIcon>
-            <ListItemText>TRANSFER RESERVATIONS</ListItemText>
-          </MenuItem>
-        )}
-
-        <MenuItem
-          disabled={
-            pending ||
-            !selectedRows.length ||
-            !selectedRows.every((row) => row.canRelease)
-          }
-          onClick={() => menuAction(() => onRelease(selectedRows))}
-        >
-          <ListItemIcon>
-            <Unlock size={17} />
-          </ListItemIcon>
-          <ListItemText>RELEASE RESERVED</ListItemText>
-        </MenuItem>
-
-        {admin && (
-          <MenuItem onClick={() => menuAction(() => onHistory(true))}>
-            <ListItemIcon>
-              <History size={17} />
-            </ListItemIcon>
-            <ListItemText>UPLOAD HISTORY</ListItemText>
-          </MenuItem>
-        )}
+        {admin
+          ? [
+              <ListSubheader key="stock-heading" disableSticky>
+                STOCK
+              </ListSubheader>,
+              menuItems.upload,
+              menuItems.history,
+              <Divider key="stock-divider" />,
+              <ListSubheader key="reservation-heading" disableSticky>
+                RESERVATIONS
+              </ListSubheader>,
+              menuItems.reserve,
+              menuItems.transfer,
+              menuItems.release,
+              <Divider key="reservation-divider" />,
+              <ListSubheader key="excel-heading" disableSticky>
+                IMPORT &amp; EXPORT
+              </ListSubheader>,
+              menuItems.template,
+              menuItems.importReservations,
+              menuItems.exportExcel,
+            ]
+          : [
+              menuItems.template,
+              menuItems.upload,
+              menuItems.exportExcel,
+              menuItems.reserve,
+              menuItems.release,
+            ]}
       </MuiMenu>
     </>
   );

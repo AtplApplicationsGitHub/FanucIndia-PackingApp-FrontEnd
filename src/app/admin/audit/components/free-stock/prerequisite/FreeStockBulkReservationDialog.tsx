@@ -131,7 +131,12 @@ export default function FreeStockBulkReservationDialog({
       <FreeStockError error={error} />
 
       {admin && (
-        <FreeStockRecipientField mode="reserve" value={ownerId} onChange={setOwnerId} disabled={busy || Boolean(data)} />
+        <FreeStockRecipientField
+          mode="reserve"
+          value={ownerId}
+          onChange={setOwnerId}
+          disabled={busy || Boolean(data)}
+        />
       )}
 
       <Box

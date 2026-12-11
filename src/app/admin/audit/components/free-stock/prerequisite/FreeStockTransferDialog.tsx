@@ -14,7 +14,11 @@ type Props = {
   onSuccess: (message: string) => void;
 };
 
-export default function FreeStockTransferDialog({ ids, onClose, onSuccess }: Props) {
+export default function FreeStockTransferDialog({
+  ids,
+  onClose,
+  onSuccess,
+}: Props) {
   const [recipientId, setRecipientId] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -27,7 +31,9 @@ export default function FreeStockTransferDialog({ ids, onClose, onSuccess }: Pro
       const result = await freeStockApi.transfer(ids, recipientId);
       onSuccess(result.message);
     } catch (reason) {
-      setError(reason instanceof Error ? reason : new Error("Transfer failed."));
+      setError(
+        reason instanceof Error ? reason : new Error("Transfer failed."),
+      );
     } finally {
       setBusy(false);
     }
@@ -40,16 +46,25 @@ export default function FreeStockTransferDialog({ ids, onClose, onSuccess }: Pro
       busy={busy}
       maxWidth="sm"
       actions={
-        <CommonButton disabled={busy || recipientId === undefined} onClick={() => void transfer()}>
+        <CommonButton
+          disabled={busy || recipientId === undefined}
+          onClick={() => void transfer()}
+        >
           {busy ? "Transferring..." : "Transfer"}
         </CommonButton>
       }
     >
       <FreeStockError error={error} />
       <Typography sx={{ mb: 2 }}>
-        {ids.length} {ids.length === 1 ? "reservation" : "reservations"} selected. The reserved quantities and SO numbers stay the same.
+        {ids.length} {ids.length === 1 ? "reservation" : "reservations"}{" "}
+        selected. The reserved quantities and SO numbers stay the same.
       </Typography>
-      <FreeStockRecipientField mode="transfer" value={recipientId} onChange={setRecipientId} disabled={busy} />
+      <FreeStockRecipientField
+        mode="transfer"
+        value={recipientId}
+        onChange={setRecipientId}
+        disabled={busy}
+      />
     </FreeStockDialog>
   );
 }

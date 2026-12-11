@@ -51,6 +51,8 @@ export default function FreeStockReserveDialog({
   onChanged,
 }: Props) {
   const [ownerId, setOwnerId] = useState<number>();
+  // Name shown in the badge next to the title during preview.
+  const [ownerName, setOwnerName] = useState("Myself");
   // Store Requested Qty and SO Number for each selected row.
   const [values, setValues] = useState(() =>
     Object.fromEntries(rows.map((row) => [row.id, { qty: "", soNumber: "" }])),
@@ -142,7 +144,10 @@ export default function FreeStockReserveDialog({
     setBusy(true);
 
     try {
-      const response = await freeStockApi.previewSelected(requestLines(), ownerId);
+      const response = await freeStockApi.previewSelected(
+        requestLines(),
+        ownerId,
+      );
 
       // Store API preview to display batch-wise allocation.
       setPreview(response.data);
@@ -219,19 +224,19 @@ export default function FreeStockReserveDialog({
     {
       key: "material",
       label: "Material",
-      width: "19%",
+      width: "30%",
       render: (row) => row.materialCode,
     },
     {
       key: "stock",
       label: "Unreserved Qty",
-      width: "12%",
+      width: "24%",
       render: (row) => row.unreservedQty,
     },
     {
       key: "qty",
       label: "Requested Qty",
-      width: "12%",
+      width: "24%",
       render: (row) => (
         <TextField
           variant="standard"
@@ -273,7 +278,7 @@ export default function FreeStockReserveDialog({
     {
       key: "so",
       label: "SO Number",
-      width: "20%",
+      width: "22%",
       render: (row) => (
         <TextField
           variant="standard"
@@ -320,7 +325,7 @@ export default function FreeStockReserveDialog({
             ? "Selected Stock Reservation Result"
             : "Reserve Selected Stock"
         }
-        // Show selected-row count only before preview.
+        // Row count before preview, "- recipient" badge after it.
         titleDetails={
           !data ? (
             <Box
@@ -341,15 +346,30 @@ export default function FreeStockReserveDialog({
             >
               {rows.length}
             </Box>
+          ) : admin ? (
+            <>
+              <span>-</span>
+              <Box
+                component="span"
+                sx={{
+                  px: 1.25,
+                  py: 0.25,
+                  borderRadius: 4,
+                  bgcolor: "primary.main",
+                  color: "primary.contrastText",
+                  fontSize: "0.8rem",
+                  fontWeight: 700,
+                }}
+              >
+                {ownerName}
+              </Box>
+            </>
           ) : undefined
         }
-        // Small input popup and XL allocation preview.
         maxWidth={data ? "xl" : "sm"}
-        // Back arrow in header only during preview.
         onBack={preview && !result ? back : undefined}
         onClose={close}
         busy={busy}
-        // Preview button stays in footer of initial screen.
         actions={
           result ? null : !preview || needsPreview ? (
             <CommonButton
@@ -362,7 +382,18 @@ export default function FreeStockReserveDialog({
         }
       >
         {admin && (
-          <FreeStockRecipientField mode="reserve" value={ownerId} onChange={setOwnerId} disabled={busy || Boolean(data)} />
+          <Box sx={{ display: data ? "none" : "block" }}>
+            <FreeStockRecipientField
+              mode="reserve"
+              value={ownerId}
+              onChange={(id, label) => {
+                setOwnerId(id);
+                // Drop the email part: "Name (Zone) · email".
+                setOwnerName(label?.split(" · ")[0] ?? "Myself");
+              }}
+              disabled={busy}
+            />
+          </Box>
         )}
         {!data ? (
           // Initial manual reservation table.
@@ -374,6 +405,7 @@ export default function FreeStockReserveDialog({
                 height: "30px !important",
                 fontSize: "0.75rem",
                 textTransform: "none !important",
+                whiteSpace: "nowrap !important",
               },
               "& .MuiTableCell-body": {
                 py: "4px !important",
@@ -420,7 +452,6 @@ export default function FreeStockReserveDialog({
                 />
               </Box>
 
-              {/* Right: Confirm Reservation or Done */}
               {result ? (
                 <CommonButton onClick={close}>Done</CommonButton>
               ) : (
@@ -438,7 +469,6 @@ export default function FreeStockReserveDialog({
               )}
             </Box>
 
-            {/* Same split batch-wise allocation table as Excel */}
             <FreeStockReservationTables
               rows={data.lines}
               filter={filter}

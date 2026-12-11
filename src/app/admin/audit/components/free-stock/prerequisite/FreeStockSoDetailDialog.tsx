@@ -9,7 +9,6 @@ import type {
   FreeStockPagination,
 } from "../../../types/freeStock";
 
-import AuditStatusPill from "../../shared/AuditStatusPill";
 import FreeStockDialog from "./FreeStockDialog";
 import FreeStockDataTable from "./FreeStockDataTable";
 import FreeStockError from "./FreeStockError";
@@ -73,6 +72,7 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
       onClose={onClose}
     >
       <FreeStockDataTable<FreeStockRow>
+        compactHeader
         columns={[
           {
             key: "storageBin",
@@ -96,7 +96,7 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
           },
           {
             key: "unreservedQty",
-            label: "Unreserved Qty",
+            label: "Available Qty",
             render: (row) => row.unreservedQty,
           },
           {
@@ -106,14 +106,9 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
           },
           {
             key: "name",
-            label: "Reserved By (Zone)",
+            label: "Reserved By / Zone",
             render: (row) =>
               row.name ? `${row.name}${row.zone ? ` (${row.zone})` : ""}` : "—",
-          },
-          {
-            key: "status",
-            label: "Status",
-            render: () => <AuditStatusPill label="Reserved" color="warning" />,
           },
         ]}
         rows={rows}

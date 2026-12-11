@@ -54,8 +54,13 @@ export const freeStockApi = {
       }),
     );
   },
-  recipients: (signal: AbortSignal) =>
-    request<{ data: FreeStockRecipient[] }>(API.FREE_STOCK.RECIPIENTS, { signal }),
+  recipients: (signal: AbortSignal, search?: string) =>
+    request<{ data: FreeStockRecipient[] }>(
+      search === undefined
+        ? API.FREE_STOCK.RECIPIENTS
+        : `${API.FREE_STOCK.RECIPIENTS}?${new URLSearchParams({ search })}`,
+      { signal },
+    ),
   transfer: (reservationIds: number[], recipientId: number) =>
     request<{ message: string; data: { transferredRows: number } }>(
       API.FREE_STOCK.TRANSFER,
@@ -66,7 +71,11 @@ export const freeStockApi = {
       API.FREE_STOCK.SELECTED_PREVIEW,
       post({ lines, ownerId }),
     ),
-  confirmSelected: (lines: ReservationLine[], previewToken: string, ownerId?: number) =>
+  confirmSelected: (
+    lines: ReservationLine[],
+    previewToken: string,
+    ownerId?: number,
+  ) =>
     request<{ message: string; data: BulkReservationResult }>(
       API.FREE_STOCK.SELECTED_CONFIRM,
       post({ lines, previewToken, ownerId }),
@@ -74,12 +83,19 @@ export const freeStockApi = {
   previewBulk: (file: File, ownerId?: number) => {
     const body = form(file);
     if (ownerId !== undefined) body.set("ownerId", String(ownerId));
-    return request<{ data: BulkReservationPreview }>(API.FREE_STOCK.BULK_PREVIEW, {
-      method: "POST",
-      body,
-    });
+    return request<{ data: BulkReservationPreview }>(
+      API.FREE_STOCK.BULK_PREVIEW,
+      {
+        method: "POST",
+        body,
+      },
+    );
   },
-  confirmBulk: (file: File, preview: BulkReservationPreview, ownerId?: number) => {
+  confirmBulk: (
+    file: File,
+    preview: BulkReservationPreview,
+    ownerId?: number,
+  ) => {
     const body = form(file);
     if (ownerId !== undefined) body.set("ownerId", String(ownerId));
     body.set("previewToken", preview.previewToken ?? "");

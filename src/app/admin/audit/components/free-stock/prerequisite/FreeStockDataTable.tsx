@@ -33,6 +33,7 @@ type Props<T> = {
   columns: FreeStockDataColumn<T>[];
   rows: T[];
   compactIssueHeader?: boolean;
+  compactHeader?: boolean;
   rowKey: (row: T) => string | number;
   emptyText?: string;
   stackBelow?: Breakpoint | false;
@@ -43,6 +44,7 @@ export default function FreeStockDataTable<T>({
   columns,
   rows,
   compactIssueHeader = false,
+  compactHeader = false,
   rowKey,
   emptyText = "No records found.",
   stackBelow = "sm",
@@ -91,6 +93,18 @@ export default function FreeStockDataTable<T>({
               overflowWrap: "anywhere",
               wordBreak: "normal",
             },
+            ...(compactHeader
+              ? {
+                  "& thead th": {
+                    height: 30,
+                    py: "4px",
+                    whiteSpace: "nowrap",
+                    overflowWrap: "normal",
+                    fontSize: "0.75rem",
+                    lineHeight: 1.2,
+                  },
+                }
+              : {}),
             "& tbody tr:nth-of-type(odd)": {
               bgcolor: alpha(theme.palette.primary.main, 0.25),
             },
