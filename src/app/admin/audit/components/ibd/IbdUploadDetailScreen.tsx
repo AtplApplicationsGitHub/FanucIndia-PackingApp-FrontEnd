@@ -44,7 +44,23 @@ const COLUMNS: {
   { label: "FIL purchase", value: (r) => r.filPurchase },
   { label: "FJ OA number", value: (r) => r.fjOaNumber },
   { label: "FJ invoice", value: (r) => r.fjInvoice },
-  { label: "Invoice date", value: (r) => r.invoiceDate },
+  {
+    label: "Invoice date",
+    value: (r) => {
+      const value = r.invoiceDate;
+      if (!value || !/^\d{4}-\d{2}-\d{2}T/.test(value)) return value;
+
+      return new Date(value)
+        .toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+        .replace(/ /g, ".")
+        .toUpperCase();
+    },
+  },
   { label: "Case number", value: (r) => r.caseNumber },
   { label: "FIL SO number", value: (r) => r.filSoNumber },
   { label: "FIL PO Date", value: (r) => r.filPoDate },
