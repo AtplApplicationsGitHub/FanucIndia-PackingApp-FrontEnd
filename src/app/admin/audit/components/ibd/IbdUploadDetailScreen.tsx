@@ -47,6 +47,8 @@ const COLUMNS: {
   { label: "Invoice date", value: (r) => r.invoiceDate },
   { label: "Case number", value: (r) => r.caseNumber },
   { label: "FIL SO number", value: (r) => r.filSoNumber },
+  { label: "FIL PO Date", value: (r) => r.filPoDate },
+  { label: "Refill", value: (r) => r.refill },
 ];
 
 export default function IbdUploadDetailScreen() {

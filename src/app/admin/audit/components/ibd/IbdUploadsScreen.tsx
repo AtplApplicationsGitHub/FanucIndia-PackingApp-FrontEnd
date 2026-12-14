@@ -126,7 +126,7 @@ export default function IbdUploadsScreen() {
             >
               <InputBase
                 sx={{ ml: 1, flex: 1, fontSize: "14px" }}
-                placeholder="Search "
+                placeholder="Search uploads or invoice no."
                 inputProps={{ "aria-label": "search uploads" }}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -235,6 +235,7 @@ export default function IbdUploadsScreen() {
                     ACTIONS
                   </TableCell>
                   <TableCell sx={headCellSx}>FILE NAME</TableCell>
+                  <TableCell sx={headCellSx}>INVOICE NO.</TableCell>
                   <TableCell sx={headCellSx}>TOTAL ROWS</TableCell>
                   <TableCell sx={headCellSx}>UPLOADED BY</TableCell>
                   <TableCell sx={headCellSx}>UPLOADED AT</TableCell>
@@ -245,13 +246,13 @@ export default function IbdUploadsScreen() {
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
                       <CircularProgress size={24} />
                     </TableCell>
                   </TableRow>
                 ) : uploads.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 4 }}>
+                    <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
                         {params.search || params.uploadedDate
                           ? "No uploads match your filters."
@@ -277,7 +278,8 @@ export default function IbdUploadsScreen() {
                         </Tooltip>
                       </TableCell>
                       <TableCell>{row.fileName}</TableCell>
-                      <TableCell>{row.rowCount}</TableCell>
+                      <TableCell>{row.invoiceNumbers?.join(", ") || "-"}</TableCell>
+                    <TableCell>{row.rowCount}</TableCell>
                       <TableCell>{row.uploadedByName}</TableCell>
                       <TableCell>{formatDateTimeIST(row.uploadedAt)}</TableCell>
                       <TableCell>{row.printedBy ?? "-"}</TableCell>

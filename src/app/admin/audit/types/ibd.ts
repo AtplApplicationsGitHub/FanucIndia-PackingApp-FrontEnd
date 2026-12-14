@@ -5,6 +5,7 @@ export type IbdUpload = {
   uploadedByName: string;
   uploadedAt: string;
   rowCount: number;
+  invoiceNumbers?: string[];
   printedBy: string | null;
   printedAt: string | null;
   printStatus: IbdFilePrintStatus;
@@ -35,6 +36,8 @@ export type IbdRow = {
   caseNumber: string | null;
   filSoNumber: string | null;
   weightKg: string | null;
+  filPoDate: string | null;
+  refill: string | null;
   printedBy: string | null;
   printedAt: string | null;
   printHistory: IbdPrintHistory[];
