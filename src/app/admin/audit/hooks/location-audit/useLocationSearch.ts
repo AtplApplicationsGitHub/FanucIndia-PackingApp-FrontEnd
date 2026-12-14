@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 
 export function useLocationSearch<T>(resource: "plants" | "operators") {
+  const isPlantList = resource === "plants";
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState<T[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(isPlantList);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (query.length < 3) return;
+    if (!isPlantList && query.length < 3) return;
     const controller = new AbortController();
     const { signal } = controller;
     const timer = window.setTimeout(async () => {
@@ -28,12 +29,20 @@ export function useLocationSearch<T>(resource: "plants" | "operators") {
       } finally {
         if (!signal.aborted) setLoading(false);
       }
-    }, 300);
+    }, isPlantList ? 0 : 300);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [resource, query]);
+  }, [isPlantList, resource, query]);
+
+  if (isPlantList) {
+    return {
+      options,
+      loading,
+      noOptionsText: failed ? "Unable to load plant codes." : "No plant codes found",
+    };
+  }
 
   return {
     options,
