@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   alpha,
   Alert,
+  Autocomplete,
   Box,
   Chip,
   CircularProgress,
@@ -19,6 +20,7 @@ import CommonButton from "@/common/components/CommonButton";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import BomAssignPreview from "../bom/BomAssignPreview";
 import OperatorListDialog from "../bom/OperatorListDialog";
+import { useLocationSearch } from "../../hooks/location-audit/useLocationSearch";
 import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
 import { useCreateLocationAudit } from "../../hooks/location-audit/useCreateLocationAudit";
 import { usePreviewLocationAudit } from "../../hooks/location-audit/usePreviewLocationAudit";
@@ -26,6 +28,8 @@ import { planningRoute } from "../../utils/auditRoutes";
 import { getLocationPreviewError } from "../../utils/location-audit/getLocationPreviewError";
 import type { AuditOperator, AuditRow } from "../../types/audit";
 import type { LocationAuditPreview } from "../../types/locationAudit";
+
+type OperatorOption = AuditOperator & { accessLocationAudit: boolean };
 
 const MAX_LEN = 255;
 
@@ -88,6 +92,9 @@ export default function CreateLocationAuditForm() {
 
   const [auditName, setAuditName] = useState("");
   const [plantCode, setPlantCode] = useState("");
+  const [operator, setOperator] = useState<OperatorOption | null>(null);
+  const plants = useLocationSearch<string>("plants");
+  const users = useLocationSearch<OperatorOption>("operators");
   const [touched, setTouched] = useState(false);
   const [error, setError] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -98,7 +105,7 @@ export default function CreateLocationAuditForm() {
   );
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const { operators: operatorList, loading: operatorsLoading } =
-    useAuditOperators(true, "location");
+    useAuditOperators(!!parsed || operatorsOpen, "location");
 
   const parseToken = useRef(0);
 
@@ -122,7 +129,7 @@ export default function CreateLocationAuditForm() {
     : cleanName.length > MAX_LEN
       ? `Audit name must be at most ${MAX_LEN} characters`
       : "";
-  const plantError = !cleanPlant ? "Plant is required" : "";
+  const plantError = !cleanPlant ? "Select a Plant Code" : "";
 
   const busy = creating || loading;
   const locked = !!parsed;
@@ -152,11 +159,6 @@ export default function CreateLocationAuditForm() {
     if (nameError) return reportError(nameError);
     if (plantError) return reportError(plantError);
     if (!file) return reportError("Please upload the Excel file.");
-    if (operatorsLoading)
-      return reportError(
-        "Operators are still loading. Please try again in a moment.",
-      );
-
     const token = ++parseToken.current;
     try {
       const preview = await previewLocationAudit(file, cleanPlant);
@@ -167,7 +169,13 @@ export default function CreateLocationAuditForm() {
         return reportError(getLocationPreviewError(preview));
 
       const result = toPreviewData(preview, operatorList);
-      setAssignments({ ...result.fileOperators });
+      setAssignments(
+        operator
+          ? Object.fromEntries(
+              preview.bins.map((bin) => [bin.storageBin, operator]),
+            )
+          : result.fileOperators,
+      );
       setParsed(result);
     } catch (err) {
       if (token !== parseToken.current) return;
@@ -286,26 +294,63 @@ export default function CreateLocationAuditForm() {
                 }}
               />
 
-              {/* PLANT */}
-              <TextField
+              <Autocomplete
+                {...plants}
                 size="small"
-                label="Plant"
-                name="plantCode"
-                required
-                autoComplete="off"
-                value={plantCode}
+                value={plantCode || null}
+                onChange={(_, code) => setPlantCode(code ?? "")}
                 disabled={busy}
-                error={touched && !!plantError}
-                onChange={(e) => {
-                  if (locked || busy) return;
-                  setPlantCode(e.target.value.slice(0, MAX_LEN));
-                }}
-                slotProps={{ input: { readOnly: locked } }}
+                readOnly={locked}
                 sx={{
-                  width: { xs: "100%", sm: 140 },
+                  width: { xs: "100%", sm: 180 },
                   "& .MuiFormLabel-asterisk": { color: "error.main" },
                 }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Plant Code"
+                    required
+                    error={touched && !!plantError}
+                  />
+                )}
               />
+
+              {!locked && (
+                <Autocomplete
+                  {...users}
+                  size="small"
+                  value={operator}
+                  onChange={(_, user) => setOperator(user)}
+                  getOptionLabel={(user) => user.name}
+                  getOptionKey={(user) => user.id}
+                  getOptionDisabled={(user) => !user.accessLocationAudit}
+                  isOptionEqualToValue={(a, b) => a.id === b.id}
+                  disabled={busy}
+                  sx={{ width: { xs: "100%", sm: 240 } }}
+                  renderOption={({ key, ...props }, user) => (
+                    <li key={key} {...props}>
+                      <Box sx={{ overflowWrap: "anywhere" }}>
+                        {user.name}
+                        <Typography variant="body2" color="text.secondary">
+                          {user.email}
+                        </Typography>
+                        {!user.accessLocationAudit && (
+                          <Typography variant="caption">
+                            No Location Audit access
+                          </Typography>
+                        )}
+                      </Box>
+                    </li>
+                  )}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="Operator"
+                      placeholder="Assign all bins"
+                    />
+                  )}
+                />
+              )}
 
               {/* EXCEL UPLOAD */}
               <Box sx={{ minWidth: 0, display: "flex", alignItems: "center" }}>
