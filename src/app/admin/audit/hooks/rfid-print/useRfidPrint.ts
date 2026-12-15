@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
+import { getISTDateKey } from "@/common/utils/dateTime";
 
 import { readRfidResponse } from "../../utils/rfid-print/rfidApi";
 import { showGlobalMessage } from "../../utils/auditEvents";
@@ -17,8 +18,8 @@ export function useRfidPrint() {
   const [selected, setSelected] = useState<number[]>([]);
 
   const [search, setSearch] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const [fromDate, setFromDate] = useState(() => getISTDateKey(new Date()));
+  const [toDate, setToDate] = useState(() => getISTDateKey(new Date()));
 
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);

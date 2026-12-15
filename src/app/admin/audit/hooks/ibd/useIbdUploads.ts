@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
+import { getISTDateKey } from "@/common/utils/dateTime";
 import { showGlobalMessage } from "../../../audit/utils/auditEvents";
 import type { AuditPagination } from "../../types/audit";
 import type { IbdListParams, IbdUpload } from "../../types/ibd";
@@ -32,12 +33,12 @@ export function ibdError(json: any, fallback: string): string {
 }
 
 export function useIbdUploads() {
-  const [params, setParams] = useState<IbdListParams>({
+  const [params, setParams] = useState<IbdListParams>(() => ({
     page: 1,
     limit: 10,
     search: "",
-    uploadedDate: "",
-  });
+    uploadedDate: getISTDateKey(new Date()),
+  }));
   const [uploads, setUploads] = useState<IbdUpload[]>([]);
   const [pagination, setPagination] =
     useState<AuditPagination>(EMPTY_PAGINATION);
