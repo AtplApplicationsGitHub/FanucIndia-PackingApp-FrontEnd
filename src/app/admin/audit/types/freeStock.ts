@@ -135,6 +135,8 @@ export type FreeStockDetailResponse = {
   activeReservations: FreeStockActiveReservation[];
 };
 
+export type SelectedReservationLine = ReservationLine & { stockItemId: number };
+
 export type ReservationLine = {
   materialCode: string;
   qty: string;

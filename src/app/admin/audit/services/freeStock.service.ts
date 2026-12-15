@@ -11,6 +11,7 @@ import type {
   FreeStockRecipient,
   FreeStockUpload,
   ReservationLine,
+  SelectedReservationLine,
   ReservationPreview,
   StockPreview,
   FreeStockDistinctSoResponse,
@@ -66,13 +67,13 @@ export const freeStockApi = {
       API.FREE_STOCK.TRANSFER,
       post({ reservationIds, recipientId }),
     ),
-  previewSelected: (lines: ReservationLine[], ownerId?: number) =>
+  previewSelected: (lines: SelectedReservationLine[], ownerId?: number) =>
     request<{ data: BulkReservationPreview }>(
       API.FREE_STOCK.SELECTED_PREVIEW,
       post({ lines, ownerId }),
     ),
   confirmSelected: (
-    lines: ReservationLine[],
+    lines: SelectedReservationLine[],
     previewToken: string,
     ownerId?: number,
   ) =>

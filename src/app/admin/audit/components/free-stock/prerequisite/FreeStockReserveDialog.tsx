@@ -9,7 +9,7 @@ import type {
   BulkReservationPreview,
   BulkReservationResult,
   FreeStockRow,
-  ReservationLine,
+  SelectedReservationLine,
 } from "../../../types/freeStock";
 
 import { useClearFreeStockPreview } from "../../../hooks/free-stock/useFreeStockPreviewActivity";
@@ -112,8 +112,9 @@ export default function FreeStockReserveDialog({
     );
 
   // Prepare the manual reservation API payload.
-  const requestLines = (): ReservationLine[] =>
+  const requestLines = (): SelectedReservationLine[] =>
     rows.map((row) => ({
+      stockItemId: row.id,
       materialCode: row.materialCode,
       qty: values[row.id].qty,
       soNumber: values[row.id].soNumber.trim(),
@@ -224,13 +225,19 @@ export default function FreeStockReserveDialog({
     {
       key: "material",
       label: "Material",
-      width: "30%",
+      width: "24%",
       render: (row) => row.materialCode,
+    },
+    {
+      key: "batch",
+      label: "Batch",
+      width: "16%",
+      render: (row) => row.batch,
     },
     {
       key: "stock",
       label: "Unreserved Qty",
-      width: "24%",
+      width: "14%",
       render: (row) => row.unreservedQty,
     },
     {
