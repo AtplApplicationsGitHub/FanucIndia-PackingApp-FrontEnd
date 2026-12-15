@@ -214,7 +214,11 @@ export default function RfidPrintToolbar({
           />
 
           {/* Manual add */}
-          <CommonButton startIcon={<Plus size={16} />} disabled={uploading} onClick={onAdd}>
+          <CommonButton
+            startIcon={<Plus size={16} />}
+            disabled={uploading}
+            onClick={onAdd}
+          >
             ADD
           </CommonButton>
 

@@ -9,7 +9,10 @@ import {
   DialogActions,
   TextField,
   IconButton,
+  Box,
+  Typography,
 } from "@mui/material";
+
 import { X } from "lucide-react";
 
 import CommonButton from "@/common/components/CommonButton";
@@ -71,6 +74,7 @@ export default function RfidAddDialog({
           <X size={20} />
         </IconButton>
       </DialogTitle>
+
       <DialogContent
         dividers
         sx={{
@@ -101,7 +105,63 @@ export default function RfidAddDialog({
             },
           }}
         />
+
+        {/* Live label preview */}
+        <Box
+          sx={{
+            p: 2,
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: 2,
+            bgcolor: "background.default",
+          }}
+        >
+          <Typography
+            variant="subtitle2"
+            fontWeight={700}
+            textAlign="center"
+            sx={{ mb: 0.5 }}
+          >
+            LABEL PREVIEW
+          </Typography>
+
+          <Box
+            sx={{
+              width: "100%",
+              maxWidth: 400,
+              mx: "auto",
+              boxSizing: "border-box",
+              border: "1.5px solid #000",
+              bgcolor: "#fff",
+              color: "#000",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              gap: 1,
+              p: 2,
+            }}
+          >
+            <Typography
+              sx={{
+                fontSize: 15,
+                overflowWrap: "anywhere",
+              }}
+            >
+              Display Text: <strong>{tagName || "-"}</strong>
+            </Typography>
+
+            <Typography
+              sx={{
+                fontSize: 15,
+                overflowWrap: "anywhere",
+              }}
+            >
+              RFID: <strong>{tagNumber || "-"}</strong>
+            </Typography>
+          </Box>
+        </Box>
       </DialogContent>
+
       <DialogActions>
         <CommonButton
           disabled={uploading || !tagNumber.trim()}
