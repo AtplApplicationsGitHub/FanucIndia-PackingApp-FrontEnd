@@ -34,6 +34,7 @@ type Props<T> = {
   rows: T[];
   compactIssueHeader?: boolean;
   compactHeader?: boolean;
+  dense?: boolean;
   rowKey: (row: T) => string | number;
   emptyText?: string;
   stackBelow?: Breakpoint | false;
@@ -45,6 +46,7 @@ export default function FreeStockDataTable<T>({
   rows,
   compactIssueHeader = false,
   compactHeader = false,
+  dense = false,
   rowKey,
   emptyText = "No records found.",
   stackBelow = "sm",
@@ -132,6 +134,30 @@ export default function FreeStockDataTable<T>({
                       py: 0.6,
                     },
                     "& td[data-empty]": { display: "block" },
+                  },
+                }
+              : {}),
+            ...(dense
+              ? {
+                  "&& .MuiTableCell-root": {
+                    px: 0.5,
+                    py: 0.6,
+                    fontSize: "0.825rem",
+                    lineHeight: 1.3,
+                    borderBottom: `1px solid ${theme.palette.divider}`,
+                  },
+                  "&& thead th": {
+                    height: "auto",
+                    py: 0.8,
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                    overflowWrap: "normal",
+                  },
+                  "&& tbody tr:nth-of-type(odd)": {
+                    bgcolor: alpha(theme.palette.primary.main, 0.12),
+                  },
+                  "&& tbody tr:nth-of-type(even)": {
+                    bgcolor: "transparent",
                   },
                 }
               : {}),

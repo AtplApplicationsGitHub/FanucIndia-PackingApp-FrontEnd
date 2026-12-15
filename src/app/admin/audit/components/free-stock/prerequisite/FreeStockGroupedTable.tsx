@@ -83,7 +83,6 @@ export default function FreeStockGroupedTable({
   const all =
     selectable.length > 0 && selectable.every((id) => selected.includes(id));
 
-  // Same header cell style as the normal Free Stock table.
   const headCellSx = {
     fontWeight: 600,
     color: theme.palette.primary.contrastText,
@@ -126,9 +125,8 @@ export default function FreeStockGroupedTable({
         <Table
           sx={{
             width: "100%",
-            minWidth: { xs: 1700, xl: 1500 },
+            minWidth: 1200,
             tableLayout: "fixed",
-            // Data rows stay white; only the SO group rows are tinted.
             "& .MuiTableBody-root .MuiTableRow-root.so-data-row:hover": {
               backgroundColor: alpha(theme.palette.primary.main, 0.12),
             },
@@ -140,7 +138,7 @@ export default function FreeStockGroupedTable({
             "& .MuiTableCell-root": {
               borderBottom: "none",
               py: 0.5,
-              px: 0.75,
+              px: 0.5,
               boxSizing: "border-box",
               wordBreak: "normal",
               fontSize: "0.8rem",

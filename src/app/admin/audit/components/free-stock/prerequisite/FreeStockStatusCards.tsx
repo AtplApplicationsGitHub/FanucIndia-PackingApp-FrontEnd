@@ -55,13 +55,13 @@ export default function FreeStockStatusCards({
   };
 
   const cards = [
+    distinctSoCard,
     {
       key: "MINE" as const,
       title: "My Reservations",
       Icon: UserRoundCheck,
     },
     ...CARDS,
-    distinctSoCard,
   ];
 
   return (

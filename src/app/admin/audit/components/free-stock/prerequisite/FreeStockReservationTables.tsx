@@ -144,7 +144,7 @@ function ReservationTable({
           "& .MuiTableCell-root": {
             px: 0.5,
             py: 0.35,
-            fontSize: "0.7rem",
+            fontSize: "0.73rem",
             lineHeight: 1.3,
             borderBottom: `1px solid ${theme.palette.divider}`,
           },
@@ -223,7 +223,7 @@ function ReservationTable({
                   >
                     <Typography
                       sx={{
-                        fontSize: "0.7rem",
+                        fontSize: "0.75rem",
                         fontWeight: 700,
                         overflowWrap: "anywhere",
                       }}
@@ -231,7 +231,7 @@ function ReservationTable({
                       {request.materialCode}
                     </Typography>
                     <Typography
-                      sx={{ fontSize: "0.62rem", color: "text.secondary" }}
+                      sx={{ fontSize: "0.63rem", color: "text.secondary" }}
                     >
                       {request.soNumber || "—"}
                     </Typography>
@@ -307,7 +307,7 @@ function ReservationTable({
                             bgcolor: "transparent",
                             color: statusColor,
                             fontWeight: 400,
-                            fontSize: "0.62rem",
+                            fontSize: "0.65rem",
                             "& .MuiChip-label": {
                               px: 0.65,
                               whiteSpace: "nowrap",
@@ -376,7 +376,7 @@ export function ReservationFilterChips({
                 bgcolor: selected ? chipColor : "transparent",
                 color: selected ? "#FFFFFF" : chipColor,
                 fontWeight: selected ? 500 : 400,
-                fontSize: "0.72rem",
+                fontSize: "0.75rem",
                 "& .MuiChip-label": {
                   px: 1.3,
                 },

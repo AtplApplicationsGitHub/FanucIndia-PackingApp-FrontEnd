@@ -373,7 +373,7 @@ export default function FreeStockReserveDialog({
             </>
           ) : undefined
         }
-        maxWidth={data ? "xl" : "sm"}
+        maxWidth={data ? "xl" : "md"}
         onBack={preview && !result ? back : undefined}
         onClose={close}
         busy={busy}
@@ -395,7 +395,6 @@ export default function FreeStockReserveDialog({
               value={ownerId}
               onChange={(id, label) => {
                 setOwnerId(id);
-                // Drop the email part: "Name (Zone) · email".
                 setOwnerName(label?.split(" · ")[0] ?? "Myself");
               }}
               disabled={busy}
@@ -403,7 +402,6 @@ export default function FreeStockReserveDialog({
           </Box>
         )}
         {!data ? (
-          // Initial manual reservation table.
           <Box
             sx={{
               "& .MuiTableCell-head": {
@@ -486,7 +484,6 @@ export default function FreeStockReserveDialog({
         )}
       </FreeStockDialog>
 
-      {/* DispatchView-style toast notification */}
       <Snackbar
         key={snackbar.id}
         open={snackbar.open}

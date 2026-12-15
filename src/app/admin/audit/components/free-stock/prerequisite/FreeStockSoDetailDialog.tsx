@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  Box,
+  Stack,
+  Typography,
+  IconButton,
+  CircularProgress,
+} from "@mui/material";
 
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { freeStockApi } from "../../../services/freeStock.service";
 
 import type {
@@ -10,9 +18,13 @@ import type {
 } from "../../../types/freeStock";
 
 import FreeStockDialog from "./FreeStockDialog";
-import FreeStockDataTable from "./FreeStockDataTable";
+import FreeStockDataTable, {
+  type FreeStockDataColumn,
+} from "./FreeStockDataTable";
 import FreeStockError from "./FreeStockError";
 
+const PAGE_SIZE = 50;
+const TABLE_ROWS = 25;
 type Props = {
   soNumber: string;
   onClose: () => void;
@@ -26,7 +38,6 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
   );
 
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -37,7 +48,7 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
     setError(null);
 
     void freeStockApi
-      .viewSo(soNumber, page + 1, pageSize, controller.signal)
+      .viewSo(soNumber, page + 1, PAGE_SIZE, controller.signal)
       .then((result) => {
         if (controller.signal.aborted) return;
 
@@ -63,79 +74,144 @@ export default function FreeStockSoDetailDialog({ soNumber, onClose }: Props) {
       });
 
     return () => controller.abort();
-  }, [soNumber, page, pageSize]);
+  }, [soNumber, page]);
+  const columns: FreeStockDataColumn<FreeStockRow>[] = [
+    {
+      key: "storageBin",
+      label: "Bin",
+      width: "13%",
+      render: (row) => row.storageBin ?? "—",
+    },
+    {
+      key: "materialCode",
+      label: "Material",
+      width: "22%",
+      render: (row) => row.materialCode,
+    },
+    {
+      key: "batch",
+      label: "Batch",
+      width: "18%",
+      render: (row) => row.batch,
+    },
+    {
+      key: "stockQty",
+      label: "Stock",
+      width: "9%",
+      render: (row) => row.stockQty,
+    },
+    {
+      key: "unreservedQty",
+      label: "Available",
+      width: "9%",
+      render: (row) => row.unreservedQty,
+    },
+    {
+      key: "reservedQty",
+      label: "Reserved",
+      width: "9%",
+      render: (row) => row.reservedQty ?? "—",
+    },
+    {
+      key: "name",
+      label: "Reserved By / Zone",
+      width: "19%",
+      render: (row) =>
+        row.name
+          ? `${row.name}${
+              row.zone && row.zone !== "No Sales Zone" ? ` (${row.zone})` : ""
+            }`
+          : "—",
+    },
+  ];
 
+  const splitAt = Math.ceil(rows.length / 2);
+
+  const leftRows = rows.slice(0, splitAt);
+  const rightRows = rows.slice(splitAt);
+
+  const totalPages = pagination?.totalPages ?? 0;
   return (
     <FreeStockDialog
       title={`SO Details - ${soNumber}`}
-      maxWidth="lg"
+      maxWidth="xl"
       onClose={onClose}
+      disableBackdropClose
     >
-      <FreeStockDataTable<FreeStockRow>
-        compactHeader
-        columns={[
-          {
-            key: "storageBin",
-            label: "Bin",
-            render: (row) => row.storageBin ?? "—",
-          },
-          {
-            key: "materialCode",
-            label: "Material",
-            render: (row) => row.materialCode,
-          },
-          {
-            key: "batch",
-            label: "Batch",
-            render: (row) => row.batch,
-          },
-          {
-            key: "stockQty",
-            label: "Stock",
-            render: (row) => row.stockQty,
-          },
-          {
-            key: "unreservedQty",
-            label: "Available Qty",
-            render: (row) => row.unreservedQty,
-          },
-          {
-            key: "reservedQty",
-            label: "Reserved Qty",
-            render: (row) => row.reservedQty ?? "—",
-          },
-          {
-            key: "name",
-            label: "Reserved By / Zone",
-            render: (row) =>
-              row.name
-                ? `${row.name}${
-                    row.zone && row.zone !== "No Sales Zone"
-                      ? ` (${row.zone})`
-                      : ""
-                  }`
-                : "—",
-          },
-        ]}
-        rows={rows}
-        rowKey={(row) => row.reservationId!}
-        emptyText={loading ? "" : "No reserved items found."}
-        pagination={
-          pagination
-            ? {
-                count: pagination.total,
-                page: pagination.page - 1,
-                size: pageSize,
-                onPage: setPage,
-                onSize: (size) => {
-                  setPageSize(size);
-                  setPage(0);
-                },
-                disabled: loading,
-              }
-            : undefined
-        }
-      />
+      {loading && rows.length === 0 ? (
+        <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+          <CircularProgress size={24} />
+        </Box>
+      ) : rows.length > 0 ? (
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              lg: "minmax(0, 1fr) minmax(0, 1fr)",
+            },
+            gap: 1.5,
+            alignItems: "start",
+            opacity: loading ? 0.55 : 1,
+            pointerEvents: loading ? "none" : "auto",
+            transition: "opacity 0.15s",
+          }}
+        >
+          <FreeStockDataTable<FreeStockRow>
+            dense
+            columns={columns}
+            rows={leftRows}
+            rowKey={(row) => row.reservationId!}
+            stackBelow={false}
+          />
+
+          {rightRows.length > 0 && (
+            <FreeStockDataTable<FreeStockRow>
+              dense
+              columns={columns}
+              rows={rightRows}
+              rowKey={(row) => row.reservationId!}
+              stackBelow={false}
+            />
+          )}
+        </Box>
+      ) : !error ? (
+        <Typography color="text.secondary" align="center" sx={{ py: 4 }}>
+          No reserved items found.
+        </Typography>
+      ) : null}
+
+      {pagination && (
+        <Stack
+          direction="row"
+          justifyContent="flex-end"
+          alignItems="center"
+          spacing={1.5}
+          sx={{ mt: 1.25 }}
+        >
+          <IconButton
+            size="small"
+            aria-label="Previous page"
+            disabled={loading || page === 0}
+            onClick={() => setPage(page - 1)}
+          >
+            <ChevronLeft size={18} />
+          </IconButton>
+
+          <Typography variant="caption" color="text.secondary">
+            Page {totalPages ? page + 1 : 0} of {totalPages}
+          </Typography>
+
+          <IconButton
+            size="small"
+            aria-label="Next page"
+            disabled={loading || page + 1 >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            <ChevronRight size={18} />
+          </IconButton>
+        </Stack>
+      )}
 
       <FreeStockError error={error} />
     </FreeStockDialog>
