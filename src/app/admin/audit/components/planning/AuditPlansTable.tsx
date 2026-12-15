@@ -139,11 +139,12 @@ export default function AuditPlansTable({ auditType }: Props) {
     setMenuAudit(null);
   };
 
-  // Same rule as the "View" menu item: only these types have a view page
   const viewAvailable =
     auditType === "bom" ||
     auditType === "cycle_count" ||
-    auditType === "location";
+    auditType === "location" ||
+    auditType === "free_stock";
+
   const headCellSx = {
     fontWeight: 700,
     color: theme.palette.primary.contrastText,
@@ -464,7 +465,9 @@ export default function AuditPlansTable({ auditType }: Props) {
                   <TableCell sx={headCellSx}>ISSUE UPDATED DATE</TableCell>
                 )}
                 <TableCell sx={headCellSx}>ASSIGNED TO</TableCell>
-                <TableCell sx={headCellSx}>{auditType === "free_stock" ? "TAGS" : "LOCATION"}</TableCell>
+                <TableCell sx={headCellSx}>
+                  {auditType === "free_stock" ? "TAGS" : "LOCATION"}
+                </TableCell>
                 <TableCell sx={headCellSx}>CREATED ON</TableCell>
                 <TableCell sx={headCellSx}>SOURCE FILE</TableCell>
                 <TableCell sx={headCellSx}>STATUS</TableCell>
@@ -542,28 +545,30 @@ export default function AuditPlansTable({ auditType }: Props) {
                       />
                     </TableCell>
                     <TableCell>
-                      {auditType === "free_stock" ? Number(audit.details.expectedTagCount ?? 0) : (
-                      <MuiLink
-                        component="button"
-                        variant="body2"
-                        onClick={() => {
-                          setLocAudit(audit);
-                          setLocOpen(true);
-                        }}
-                        disabled={!audit.storageBinCount}
-                        aria-label={`View locations of ${audit.auditName}`}
-                        sx={{
-                          fontWeight: 600,
-                          cursor: "pointer",
-                          "&:disabled": {
-                            color: "text.disabled",
-                            cursor: "default",
-                            textDecoration: "none",
-                          },
-                        }}
-                      >
-                        {audit.storageBinCount}
-                      </MuiLink>
+                      {auditType === "free_stock" ? (
+                        Number(audit.details.expectedTagCount ?? 0)
+                      ) : (
+                        <MuiLink
+                          component="button"
+                          variant="body2"
+                          onClick={() => {
+                            setLocAudit(audit);
+                            setLocOpen(true);
+                          }}
+                          disabled={!audit.storageBinCount}
+                          aria-label={`View locations of ${audit.auditName}`}
+                          sx={{
+                            fontWeight: 600,
+                            cursor: "pointer",
+                            "&:disabled": {
+                              color: "text.disabled",
+                              cursor: "default",
+                              textDecoration: "none",
+                            },
+                          }}
+                        >
+                          {audit.storageBinCount}
+                        </MuiLink>
                       )}
                     </TableCell>
 
