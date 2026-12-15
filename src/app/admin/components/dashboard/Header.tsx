@@ -39,6 +39,7 @@ import {
   Layers3,
   Database,
   PackageOpen,
+  Printer,
 } from "lucide-react";
 import UserMenu from "@/common/components/UserMenu";
 import { useRouter, usePathname } from "next/navigation";
@@ -59,7 +60,8 @@ export type ViewType =
   | "fg_report"
   | "archived"
   | "efficiency_report"
-  | "free_stock";
+  | "free_stock"
+  | "audit_rfid_print";
 
 type Props = {
   userName: string;
@@ -100,6 +102,12 @@ const AUDIT_MENU = [
     value: "audit_ibd",
     route: "/admin/audit/ibd",
     icon: <ClipboardList size={16} />,
+  },
+  {
+    label: "RFID TAG PRINT",
+    value: "audit_rfid_print",
+    route: "/admin/audit/rfid-print",
+    icon: <Printer size={16} />,
   },
 ];
 

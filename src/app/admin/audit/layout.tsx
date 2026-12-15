@@ -13,6 +13,7 @@ import AdminDashboardHeader, {
 const AUDIT_ROUTES: Record<string, string> = {
   audit_planning: "/admin/audit/planning",
   audit_ibd: "/admin/audit/ibd",
+  audit_rfid_print: "/admin/audit/rfid-print",
 };
 
 export default function AuditLayout({ children }: { children: ReactNode }) {
@@ -30,7 +31,11 @@ export default function AuditLayout({ children }: { children: ReactNode }) {
     }
   }, []);
   const selected = (
-    pathname.includes("/ibd") ? "audit_ibd" : "audit_planning"
+    pathname.includes("/rfid-print")
+      ? "audit_rfid_print"
+      : pathname.includes("/ibd")
+        ? "audit_ibd"
+        : "audit_planning"
   ) as ViewType;
 
   const setView: Dispatch<SetStateAction<ViewType>> = (next) => {

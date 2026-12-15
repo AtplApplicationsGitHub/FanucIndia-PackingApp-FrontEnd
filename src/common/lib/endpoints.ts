@@ -139,6 +139,13 @@ export const API = {
     BULK_TEMPLATE: `${API_BASE_URL}/lookup/bulk-template`,
     BULK_IMPORT: `${API_BASE_URL}/lookup/bulk-import`,
   },
+  RFID_TAG_PRINT: {
+    LIST: `${API_BASE_URL}/rfid-tag-print`,
+    IMPORT: `${API_BASE_URL}/rfid-tag-print/import`,
+    CREATE: `${API_BASE_URL}/rfid-tag-print`,
+    PRINT: `${API_BASE_URL}/rfid-tag-print/print`,
+    LOGS: (id: number) => `${API_BASE_URL}/rfid-tag-print/${id}/logs`,
+  },
   LOCATIONS: {
     LIST: `${API_BASE_URL}/locations`,
     DELETE: `${API_BASE_URL}/locations`,

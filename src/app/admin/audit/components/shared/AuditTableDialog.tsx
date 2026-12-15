@@ -36,6 +36,11 @@ type Props = {
   showTotalCount?: boolean;
   showSerialNumber?: boolean;
   width?: number;
+  serverPagination?: boolean;
+  currentPage?: number;
+  totalRecords?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
 };
 
 const ROWS_PER_PAGE = 10;
@@ -51,12 +56,23 @@ export default function AuditTableDialog({
   showTotalCount = false,
   showSerialNumber = true,
   width = 540,
+  serverPagination = false,
+  currentPage = 0,
+  totalRecords = 0,
+  pageSize = ROWS_PER_PAGE,
+  onPageChange,
 }: Props) {
   const theme = useTheme();
   const lightYellow = alpha(theme.palette.primary.main, 0.25);
   const [page, setPage] = useState(0);
 
-  const pageRows = rows.slice(page * ROWS_PER_PAGE, (page + 1) * ROWS_PER_PAGE);
+  const activePage = serverPagination ? currentPage : page;
+
+  const total = serverPagination ? totalRecords : rows.length;
+
+  const pageRows = serverPagination
+    ? rows
+    : rows.slice(activePage * pageSize, (activePage + 1) * pageSize);
 
   const handleClose = () => {
     setPage(0);
@@ -152,10 +168,10 @@ export default function AuditTableDialog({
               <TableBody>
                 {pageRows.length > 0 ? (
                   pageRows.map((cells, index) => (
-                    <TableRow key={page * ROWS_PER_PAGE + index} hover>
+                    <TableRow key={activePage * pageSize + index} hover>
                       {showSerialNumber && (
                         <TableCell sx={{ width: serialColumnWidth }}>
-                          {page * ROWS_PER_PAGE + index + 1}
+                          {activePage * pageSize + index + 1}
                         </TableCell>
                       )}
                       {cells.map((cell, i) => (
@@ -185,43 +201,46 @@ export default function AuditTableDialog({
 
                 {/* Keep table height consistent across all pages */}
                 {pageRows.length > 0 &&
-                  rows.length > ROWS_PER_PAGE &&
-                  Array.from(
-                    { length: ROWS_PER_PAGE - pageRows.length },
-                    (_, i) => (
-                      <TableRow
-                        key={`filler-${i}`}
-                        sx={{
+                  total > pageSize &&
+                  Array.from({ length: pageSize - pageRows.length }, (_, i) => (
+                    <TableRow
+                      key={`filler-${i}`}
+                      sx={{
+                        backgroundColor: "transparent !important",
+                        height: 37,
+                        "&:hover": {
                           backgroundColor: "transparent !important",
-                          height: 37,
-                          "&:hover": {
-                            backgroundColor: "transparent !important",
-                          },
+                        },
+                      }}
+                    >
+                      <TableCell
+                        colSpan={columns.length + 1}
+                        sx={{
+                          borderBottom: "none",
                         }}
                       >
-                        <TableCell
-                          colSpan={columns.length + 1}
-                          sx={{
-                            borderBottom: "none",
-                          }}
-                        >
-                          &nbsp;
-                        </TableCell>
-                      </TableRow>
-                    ),
-                  )}
+                        &nbsp;
+                      </TableCell>
+                    </TableRow>
+                  ))}
               </TableBody>
             </Table>
           </Box>
 
-          {(rows.length > ROWS_PER_PAGE || showTotalCount) && (
+          {(total > pageSize || showTotalCount) && (
             <TablePagination
               component="div"
-              count={rows.length}
-              page={page}
-              rowsPerPage={ROWS_PER_PAGE}
-              rowsPerPageOptions={[ROWS_PER_PAGE]}
-              onPageChange={(_, newPage) => setPage(newPage)}
+              count={total}
+              page={activePage}
+              rowsPerPage={pageSize}
+              rowsPerPageOptions={[pageSize]}
+              onPageChange={(_, newPage) => {
+                if (serverPagination) {
+                  onPageChange?.(newPage);
+                } else {
+                  setPage(newPage);
+                }
+              }}
               showFirstButton={false}
               showLastButton={false}
               sx={{
@@ -230,7 +249,7 @@ export default function AuditTableDialog({
                 bgcolor: "background.paper",
                 "& .MuiTablePagination-toolbar": { minHeight: 48, px: 1 },
                 "& .MuiTablePagination-actions": {
-                  display: rows.length <= ROWS_PER_PAGE ? "none" : undefined,
+                  display: total <= pageSize ? "none" : undefined,
                 },
               }}
             />
