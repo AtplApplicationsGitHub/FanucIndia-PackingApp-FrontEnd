@@ -464,7 +464,7 @@ export default function AuditPlansTable({ auditType }: Props) {
                   <TableCell sx={headCellSx}>ISSUE UPDATED DATE</TableCell>
                 )}
                 <TableCell sx={headCellSx}>ASSIGNED TO</TableCell>
-                <TableCell sx={headCellSx}>LOCATION</TableCell>
+                <TableCell sx={headCellSx}>{auditType === "free_stock" ? "TAGS" : "LOCATION"}</TableCell>
                 <TableCell sx={headCellSx}>CREATED ON</TableCell>
                 <TableCell sx={headCellSx}>SOURCE FILE</TableCell>
                 <TableCell sx={headCellSx}>STATUS</TableCell>
@@ -542,6 +542,7 @@ export default function AuditPlansTable({ auditType }: Props) {
                       />
                     </TableCell>
                     <TableCell>
+                      {auditType === "free_stock" ? Number(audit.details.expectedTagCount ?? 0) : (
                       <MuiLink
                         component="button"
                         variant="body2"
@@ -563,6 +564,7 @@ export default function AuditPlansTable({ auditType }: Props) {
                       >
                         {audit.storageBinCount}
                       </MuiLink>
+                      )}
                     </TableCell>
 
                     <TableCell>{formatDateIST(audit.createdAt)}</TableCell>

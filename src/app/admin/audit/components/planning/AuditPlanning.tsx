@@ -71,11 +71,6 @@ export default function AuditPlanning() {
             type={card.type}
             count={counts[card.type]}
             selected={card.type === selected}
-            createDisabled={
-              card.type !== "bom" &&
-              card.type !== "cycle_count" &&
-              card.type !== "location"
-            }
             onSelect={() =>
               router.replace(planningRoute(card.type), { scroll: false })
             }

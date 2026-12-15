@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 
-export function useLocationSearch<T>(resource: "plants" | "operators") {
+export function useLocationSearch<T>(
+  resource: "plants" | "operators",
+  operatorAuditType?: "FREE_STOCK",
+) {
   const isPlantList = resource === "plants";
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState<T[]>([]);
@@ -17,8 +20,13 @@ export function useLocationSearch<T>(resource: "plants" | "operators") {
     const timer = window.setTimeout(async () => {
       try {
         const params = new URLSearchParams({ search: query });
+        if (operatorAuditType) {
+          params.set("auditType", operatorAuditType);
+          params.set("includeIneligible", "true");
+        }
+        const endpoint = operatorAuditType ? API.AUDIT.OPERATORS : `${API.LOCATION_AUDIT.BASE}/${resource}`;
         const response = await fetchWithAuth(
-          `${API.LOCATION_AUDIT.BASE}/${resource}?${params}`,
+          `${endpoint}?${params}`,
           { signal },
         );
         if (!response.ok) throw new Error();
@@ -34,7 +42,7 @@ export function useLocationSearch<T>(resource: "plants" | "operators") {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [isPlantList, resource, query]);
+  }, [isPlantList, resource, query, operatorAuditType]);
 
   if (isPlantList) {
     return {
