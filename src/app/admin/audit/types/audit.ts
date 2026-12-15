@@ -93,6 +93,7 @@ export type AuditListRow = {
   details: Record<string, unknown>;
 };
 export type AuditOperator = {
+  hasModuleAccess?: boolean;
   id: number;
   name: string;
   email: string;

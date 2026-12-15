@@ -45,6 +45,7 @@ export default function BinOperatorCell({
         autoHighlight
         blurOnSelect
         options={operators}
+        getOptionDisabled={(operator) => operator.hasModuleAccess === false}
         loading={operatorsLoading}
         value={value}
         open={showList}
@@ -57,7 +58,9 @@ export default function BinOperatorCell({
           setTyped(reason === "input" ? text : "")
         }
         onChange={(_, operator) => {
-          if (operator && operator.id !== value?.id) onChange(operator);
+          if (operator && operator.hasModuleAccess !== false && operator.id !== value?.id) {
+            onChange(operator);
+          }
         }}
         getOptionLabel={(o) => o.name}
         isOptionEqualToValue={(o, v) => o.id === v.id}
@@ -93,9 +96,16 @@ export default function BinOperatorCell({
           const { key, ...optionProps } = props;
           return (
             <li {...optionProps} key={key ?? option.id}>
-              <Typography variant="body2">
-                {option.name} ({option.id})
-              </Typography>
+              <div>
+                <Typography variant="body2">
+                  {option.name} ({option.id})
+                </Typography>
+                {option.hasModuleAccess === false && (
+                  <Typography variant="caption" display="block">
+                    Module access not provided.
+                  </Typography>
+                )}
+              </div>
             </li>
           );
         }}

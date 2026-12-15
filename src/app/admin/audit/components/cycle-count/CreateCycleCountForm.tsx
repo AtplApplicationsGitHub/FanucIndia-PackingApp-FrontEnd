@@ -107,7 +107,7 @@ export default function CreateCycleCountForm() {
   );
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const { operators: operatorList, loading: operatorsLoading } =
-    useAuditOperators(true, "cycle_count");
+    useAuditOperators(true, "cycle_count", true);
 
   const parseToken = useRef(0);
 
@@ -530,7 +530,7 @@ export default function CreateCycleCountForm() {
 
           <OperatorListDialog
             open={operatorsOpen}
-            operators={operatorList}
+            operators={operatorList.filter((operator) => operator.hasModuleAccess !== false)}
             loading={operatorsLoading}
             onClose={() => setOperatorsOpen(false)}
           />

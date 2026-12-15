@@ -6,7 +6,11 @@ import { showGlobalMessage } from "../../utils/auditEvents";
 import type { AuditOperator, AuditType } from "../../types/audit";
 import { AUDIT_TYPE_API } from "../../utils/auditLabels";
 
-export function useAuditOperators(enabled: boolean, auditType: AuditType) {
+export function useAuditOperators(
+  enabled: boolean,
+  auditType: AuditType,
+  includeIneligible = false,
+) {
   const [operators, setOperators] = useState<AuditOperator[]>([]);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
@@ -19,6 +23,7 @@ export function useAuditOperators(enabled: boolean, auditType: AuditType) {
     (async () => {
       try {
         const params = new URLSearchParams({ auditType: AUDIT_TYPE_API[auditType] });
+        if (includeIneligible) params.set("includeIneligible", "true");
         const res = await fetchWithAuth(`${API.AUDIT.OPERATORS}?${params}`, { signal: controller.signal });
         if (!res.ok) throw new Error();
         const json = await res.json();
@@ -36,7 +41,7 @@ export function useAuditOperators(enabled: boolean, auditType: AuditType) {
       active = false;
       controller.abort();
     };
-  }, [enabled, auditType]);
+  }, [enabled, auditType, includeIneligible]);
 
   return { operators, loading };
 }

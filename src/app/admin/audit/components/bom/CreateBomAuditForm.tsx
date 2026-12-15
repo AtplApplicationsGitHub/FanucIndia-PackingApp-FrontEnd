@@ -89,7 +89,7 @@ export default function CreateBomAuditForm() {
   );
   const [operatorsOpen, setOperatorsOpen] = useState(false);
   const { operators: operatorList, loading: operatorsLoading } =
-    useAuditOperators(true, "bom");
+    useAuditOperators(true, "bom", true);
 
   const parseToken = useRef(0);
 
@@ -357,7 +357,7 @@ export default function CreateBomAuditForm() {
 
         <OperatorListDialog
           open={operatorsOpen}
-          operators={operatorList}
+          operators={operatorList.filter((operator) => operator.hasModuleAccess !== false)}
           loading={operatorsLoading}
           onClose={() => setOperatorsOpen(false)}
         />
