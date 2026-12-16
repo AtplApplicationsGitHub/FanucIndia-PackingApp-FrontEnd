@@ -44,6 +44,8 @@ export type ReconVariance = {
   rackOnly?: boolean;
   operatorName?: string;
   materialCode: string;
+  tagNumber?: string;
+  classification?: string | null;
   ydNumber?: string | null;
   soNumber?: string | null;
   operatorRemarks?: string | null;
@@ -78,6 +80,7 @@ export type ReconLine = Omit<
 export type ReconLineFilters = {
   search: string;
   storageBin: string;
+  classification?: string;
   category: ReconCategoryFilter;
   status: ReconVarianceStatus | "ALL";
   page: number;
@@ -113,6 +116,15 @@ export type ReconUnknownBinRackSummary = {
   openVariances: number;
   resolvedVariances: number;
 };
+export type ReconClassificationSummary = {
+  classification: string | null;
+  expected: number;
+  found: number;
+  missing: number | null;
+  pending: number;
+  openVariances: number;
+  resolvedVariances: number;
+};
 
 export type ReconAuditDetail = {
   id: number;
@@ -121,9 +133,7 @@ export type ReconAuditDetail = {
   auditType: string;
   status: string;
   reviewStatus: ReconAuditStatus;
-  /** true while In Progress: uploaded locations only, nothing can be reviewed yet */
   partial: boolean;
-  /** Review / Bulk Review allowed (Reconciliation Pending only) */
   canReview: boolean;
   operatorId: number | null;
   operatorName: string;
@@ -132,21 +142,45 @@ export type ReconAuditDetail = {
   submittedAt: string | null;
   totalLocations: number;
   uploadedLocations: number;
-  /** Expected lines of the whole audit file (expectedComponents counts uploaded locations only) */
   auditExpectedComponents: number;
   expectedComponents: number;
   scannedComponents: number;
   matchedComponents: number;
-  /** Line accuracy: valid / (expected + unexpected lines). null = nothing to judge yet */
   accuracy: number | null;
-  /** Quantity accuracy: 1 - wrong pieces / expected pieces. null = nothing expected */
   qtyAccuracy: number | null;
   totalVariances: number;
   openVariances: number;
   resolvedVariances: number;
   locations: ReconLocationSummary[];
+  classifications?: string[];
+  hasEmptyClassification?: boolean;
+  classificationSummary?: ReconClassificationSummary[];
   unknownBinReadsByRack?: ReconUnknownBinRackSummary[];
   closedAt: string | null;
   closedByName: string | null;
   canClose: boolean;
+};
+
+export type FourthAxisReconDetail = {
+  id: number;
+  auditNo: string;
+  auditName: string;
+  status: string;
+  operatorName: string;
+  fileName: string;
+  createdAt: string;
+  createdByName: string;
+  downloadedAt: string | null;
+  submittedAt: string | null;
+  closedAt: string | null;
+  closedByName: string | null;
+  expectedTagCount: number;
+  foundTagCount: number;
+  missingTagCount: number | null;
+  unknownTagCount: number;
+  pendingTagCount: number;
+  scannedTagCount: number;
+  classifications: string[];
+  hasEmptyClassification: boolean;
+  classificationSummary: ReconClassificationSummary[];
 };

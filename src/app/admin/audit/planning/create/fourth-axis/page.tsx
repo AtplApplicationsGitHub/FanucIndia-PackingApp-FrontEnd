@@ -3,9 +3,27 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  alpha, Autocomplete, Box, CircularProgress, Dialog, DialogActions, DialogContent,
-  DialogTitle, IconButton, MenuItem, Paper, Table, TableBody, TableCell,
-  TableContainer, TableHead, TablePagination, TableRow, TextField, Tooltip, Typography,
+  alpha,
+  Autocomplete,
+  Box,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  MenuItem,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TablePagination,
+  TableRow,
+  TextField,
+  Tooltip,
+  Typography,
 } from "@mui/material";
 import { FileSpreadsheet, Users, X } from "lucide-react";
 import CommonButton from "@/common/components/CommonButton";
@@ -46,7 +64,10 @@ export default function CreateFreeStockAuditPage() {
   const [usersOpen, setUsersOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  const operatorSearch = useLocationSearch<AuditOperator>("operators", "FREE_STOCK");
+  const operatorSearch = useLocationSearch<AuditOperator>(
+    "operators",
+    "FREE_STOCK",
+  );
   const { operators, loading } = useAuditOperators(usersOpen, "free_stock");
 
   const upload = async (selected?: number) => {
@@ -56,7 +77,11 @@ export default function CreateFreeStockAuditPage() {
     body.append("file", file);
     if (selected !== undefined) body.append("tagColumn", String(selected));
     try {
-      const result = await sendWorkbook(API.FOURTH_AXIS_AUDIT.PREVIEW, body, "Unable to preview tags.");
+      const result = await sendWorkbook(
+        API.FOURTH_AXIS_AUDIT.PREVIEW,
+        body,
+        "Unable to preview tags.",
+      );
       const data = result.data as Preview;
       if (data.selectedColumn === null) {
         setColumns(data.columns);
@@ -67,14 +92,18 @@ export default function CreateFreeStockAuditPage() {
         setPage(0);
       }
     } catch (cause) {
-      showGlobalMessage(cause instanceof Error ? cause.message : "Unable to preview tags.", "error");
+      showGlobalMessage(
+        cause instanceof Error ? cause.message : "Unable to preview tags.",
+        "error",
+      );
     } finally {
       setBusy(false);
     }
   };
 
   const release = async () => {
-    if (busy || !operator || !name.trim() || !file || !preview?.selectedColumn) return;
+    if (busy || !operator || !name.trim() || !file || !preview?.selectedColumn)
+      return;
     setBusy(true);
     try {
       const body = new FormData();
@@ -82,11 +111,18 @@ export default function CreateFreeStockAuditPage() {
       body.append("auditName", name.trim());
       body.append("operatorId", String(operator.id));
       body.append("tagColumn", String(preview.selectedColumn));
-      const result = await sendWorkbook(API.FOURTH_AXIS_AUDIT.BASE, body, "Unable to release the audit.");
+      const result = await sendWorkbook(
+        API.FOURTH_AXIS_AUDIT.BASE,
+        body,
+        "Unable to release the audit.",
+      );
       showGlobalMessage(result.message, "success");
       router.push(planningRoute("free_stock"));
     } catch (cause) {
-      showGlobalMessage(cause instanceof Error ? cause.message : "Unable to release the audit.", "error");
+      showGlobalMessage(
+        cause instanceof Error ? cause.message : "Unable to release the audit.",
+        "error",
+      );
       setBusy(false);
     }
   };
@@ -121,7 +157,15 @@ export default function CreateFreeStockAuditPage() {
               bgcolor: "background.paper",
             })}
           >
-            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 1.5 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexWrap: "wrap",
+                gap: 1.5,
+              }}
+            >
               <TextField
                 size="small"
                 label="Audit name"
@@ -130,7 +174,10 @@ export default function CreateFreeStockAuditPage() {
                 disabled={busy}
                 required
                 inputProps={{ maxLength: 255, readOnly: !!preview }}
-                sx={{ width: { xs: "100%", sm: 300 }, "& .MuiFormLabel-asterisk": { color: "error.main" } }}
+                sx={{
+                  width: { xs: "100%", sm: 300 },
+                  "& .MuiFormLabel-asterisk": { color: "error.main" },
+                }}
               />
               <Autocomplete
                 {...operatorSearch}
@@ -142,19 +189,28 @@ export default function CreateFreeStockAuditPage() {
                 isOptionEqualToValue={(a, b) => a.id === b.id}
                 getOptionDisabled={(value) => value.hasModuleAccess === false}
                 disabled={busy}
-                sx={{ width: { xs: "100%", sm: 240 }, "& .MuiFormLabel-asterisk": { color: "error.main" } }}
+                sx={{
+                  width: { xs: "100%", sm: 240 },
+                  "& .MuiFormLabel-asterisk": { color: "error.main" },
+                }}
                 renderOption={({ key, ...props }, value) => (
                   <li {...props} key={key}>
                     <Box sx={{ overflowWrap: "anywhere" }}>
                       {value.name}
-                      <Typography variant="body2" color="text.secondary">{value.email}</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {value.email}
+                      </Typography>
                       {value.hasModuleAccess === false && (
-                        <Typography variant="caption" display="block">Module access not provided.</Typography>
+                        <Typography variant="caption" display="block">
+                          Module access not provided.
+                        </Typography>
                       )}
                     </Box>
                   </li>
                 )}
-                renderInput={(params) => <TextField {...params} label="Operator" required />}
+                renderInput={(params) => (
+                  <TextField {...params} label="Operator" required />
+                )}
               />
               <ExcelUploadButton
                 file={file}
@@ -162,16 +218,32 @@ export default function CreateFreeStockAuditPage() {
                 readOnly={!!preview}
                 onChange={setFile}
                 onError={(message) => showGlobalMessage(message, "error")}
-                uploadTooltip="Upload a .xlsx workbook with a Tag Number column."
+                uploadTooltip="Upload a .xlsx file."
               />
               {!preview && (
-                <CommonButton disabled={busy || !file} onClick={() => void upload()}>
-                  {busy ? <CircularProgress size={18} color="inherit" /> : "UPLOAD"}
+                <CommonButton
+                  disabled={busy || !file}
+                  onClick={() => void upload()}
+                >
+                  {busy ? (
+                    <CircularProgress size={18} color="inherit" />
+                  ) : (
+                    "UPLOAD"
+                  )}
                 </CommonButton>
               )}
-              <CommonButton disabled={!preview || busy} onClick={back}>BACK</CommonButton>
-              <CommonButton disabled={busy || !preview || !name.trim() || !operator} onClick={() => void release()}>
-                {busy && preview ? <CircularProgress size={18} color="inherit" /> : "RELEASE AUDIT"}
+              <CommonButton disabled={!preview || busy} onClick={back}>
+                BACK
+              </CommonButton>
+              <CommonButton
+                disabled={busy || !preview || !name.trim() || !operator}
+                onClick={() => void release()}
+              >
+                {busy && preview ? (
+                  <CircularProgress size={18} color="inherit" />
+                ) : (
+                  "RELEASE AUDIT"
+                )}
               </CommonButton>
               <Tooltip arrow title="Operator list (User IDs)">
                 <span>
@@ -236,16 +308,22 @@ export default function CreateFreeStockAuditPage() {
                 {rows.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={2} align="center" sx={{ py: 3 }}>
-                      <Typography variant="body2" color="text.secondary">No data</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        No data
+                      </Typography>
                     </TableCell>
                   </TableRow>
                 ) : (
-                  rows.slice(page * rowsPerPage, (page + 1) * rowsPerPage).map((row, index) => (
-                    <TableRow key={row.rowNumber} hover>
-                      <TableCell>{page * rowsPerPage + index + 1}</TableCell>
-                      <TableCell title={row.tagNumber}>{row.tagNumber}</TableCell>
-                    </TableRow>
-                  ))
+                  rows
+                    .slice(page * rowsPerPage, (page + 1) * rowsPerPage)
+                    .map((row, index) => (
+                      <TableRow key={row.rowNumber} hover>
+                        <TableCell>{page * rowsPerPage + index + 1}</TableCell>
+                        <TableCell title={row.tagNumber}>
+                          {row.tagNumber}
+                        </TableCell>
+                      </TableRow>
+                    ))
                 )}
               </TableBody>
             </Table>
@@ -261,7 +339,11 @@ export default function CreateFreeStockAuditPage() {
               setRowsPerPage(Number(event.target.value));
               setPage(0);
             }}
-            sx={{ borderTop: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}
+            sx={{
+              borderTop: "1px solid",
+              borderColor: "divider",
+              bgcolor: "background.paper",
+            }}
           />
         </Paper>
       </AuditCreationPreviewLayout>
@@ -305,11 +387,38 @@ export default function CreateFreeStockAuditPage() {
         </DialogTitle>
         <DialogContent dividers>
           {file && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 1, py: 0.5, border: "1px solid", borderColor: "divider", borderRadius: 1.5 }}>
-              <Box sx={{ width: 28, height: 28, borderRadius: 1, bgcolor: "primary.main", color: "primary.contrastText", display: "grid", placeItems: "center", flexShrink: 0 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                px: 1,
+                py: 0.5,
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 1.5,
+              }}
+            >
+              <Box
+                sx={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 1,
+                  bgcolor: "primary.main",
+                  color: "primary.contrastText",
+                  display: "grid",
+                  placeItems: "center",
+                  flexShrink: 0,
+                }}
+              >
                 <FileSpreadsheet size={14} />
               </Box>
-              <Typography variant="body2" fontWeight={600} noWrap title={file.name}>
+              <Typography
+                variant="body2"
+                fontWeight={600}
+                noWrap
+                title={file.name}
+              >
                 {file.name}
               </Typography>
             </Box>
@@ -333,11 +442,16 @@ export default function CreateFreeStockAuditPage() {
           </TextField>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 1.5 }}>
-          <CommonButton disabled={column === "" || busy} onClick={() => {
-            if (column === "") return;
-            setColumns([]);
-            void upload(column);
-          }}>UPLOAD</CommonButton>
+          <CommonButton
+            disabled={column === "" || busy}
+            onClick={() => {
+              if (column === "") return;
+              setColumns([]);
+              void upload(column);
+            }}
+          >
+            UPLOAD
+          </CommonButton>
         </DialogActions>
       </Dialog>
 

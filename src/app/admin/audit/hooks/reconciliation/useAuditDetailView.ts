@@ -10,6 +10,9 @@ import { locationDetailToView } from "../../utils/locationAuditView";
 import { useLocationAuditDetail } from "../location-audit/useLocationAuditDetail";
 import type { AuditType } from "../../types/audit";
 import type { AuditDetailView } from "../../types/auditDetail";
+import { useReconciliationDetail } from "./useReconciliationDetail";
+import { fourthAxisDetailToView } from "../../utils/fourth-axis/fourthAxisAuditView";
+import type { FourthAxisReconDetail } from "../../types/reconciliation";
 
 export function useAuditDetailView(auditType: AuditType, auditId: number) {
   const bom = useBomAuditDetail(auditType === "bom" ? auditId : null);
@@ -20,6 +23,10 @@ export function useAuditDetailView(auditType: AuditType, auditId: number) {
   const location = useLocationAuditDetail(
     auditType === "location" ? auditId : null,
   );
+  const fourthAxis = useReconciliationDetail(
+    "free_stock",
+    auditType === "free_stock" ? auditId : null,
+  );
   const source =
     auditType === "bom"
       ? bom
@@ -27,7 +34,9 @@ export function useAuditDetailView(auditType: AuditType, auditId: number) {
         ? cycleCount
         : auditType === "location"
           ? location
-          : null;
+          : auditType === "free_stock"
+            ? fourthAxis
+            : null;
 
   const view = useMemo<AuditDetailView | null>(() => {
     if (auditType === "bom" && bom.detail) return bomDetailToView(bom.detail);
@@ -35,8 +44,18 @@ export function useAuditDetailView(auditType: AuditType, auditId: number) {
       return cycleCountDetailToView(cycleCount.detail);
     if (auditType === "location" && location.detail)
       return locationDetailToView(location.detail);
+    if (auditType === "free_stock" && fourthAxis.detail)
+      return fourthAxisDetailToView(
+        fourthAxis.detail as unknown as FourthAxisReconDetail,
+      );
     return null;
-  }, [auditType, bom.detail, cycleCount.detail, location.detail]);
+  }, [
+    auditType,
+    bom.detail,
+    cycleCount.detail,
+    location.detail,
+    fourthAxis.detail,
+  ]);
 
   return {
     view,

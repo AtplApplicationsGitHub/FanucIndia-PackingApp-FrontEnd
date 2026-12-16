@@ -85,6 +85,7 @@ import type {
   ReconVariance,
   ReconVarianceStatus,
 } from "../../types/reconciliation";
+import ClassificationVarianceDialog from "./ClassificationVarianceDialog";
 
 const toast = (message: string, severity: "success" | "error" | "info") =>
   window.dispatchEvent(
@@ -162,6 +163,15 @@ const LOCATION_COLUMNS: typeof COLUMNS = [
   { key: "uploaded", label: "Uploaded On", width: 170 },
   COLUMNS[COLUMNS.length - 1],
 ];
+const FOURTH_AXIS_COLUMNS: typeof COLUMNS = [
+  { key: "sno", label: "S.No", width: 64 },
+  { key: "tag", label: "Tag Number", width: 220 },
+  { key: "classification", label: "Classification", width: 170 },
+  { key: "scan", label: "Scanned Code", width: 240 },
+  { key: "category", label: "Category", width: 130 },
+  { key: "status", label: "Status", width: 130 },
+  { key: "actions", label: "Actions", width: 80 },
+];
 
 type Props = {
   auditType: AuditType;
@@ -194,10 +204,21 @@ export default function ReconciliationPanel({
 }: Props) {
   const theme = useTheme();
   const location = auditType === "location";
-  const themed = auditType === "bom" || auditType === "cycle_count" || location;
-  const columns = location ? LOCATION_COLUMNS : COLUMNS;
+  const fourthAxis = auditType === "free_stock";
+  const themed =
+    auditType === "bom" ||
+    auditType === "cycle_count" ||
+    location ||
+    fourthAxis;
+  const columns = fourthAxis
+    ? FOURTH_AXIS_COLUMNS
+    : location
+      ? LOCATION_COLUMNS
+      : COLUMNS;
   const compact = auditType === "cycle_count";
-  const localPending = pending && !compact;
+
+  const localPending = pending && !compact && !fourthAxis;
+
   const {
     detail: loadedDetail,
     loading: loadingRaw,
@@ -247,7 +268,12 @@ export default function ReconciliationPanel({
     type: AuditType,
     status: string,
   ): ReconCategoryFilter => {
-    if (type !== "bom" && type !== "cycle_count" && type !== "location") {
+    if (
+      type !== "bom" &&
+      type !== "cycle_count" &&
+      type !== "location" &&
+      type !== "free_stock"
+    ) {
       return CATEGORY_DEFAULT;
     }
 
@@ -317,7 +343,8 @@ export default function ReconciliationPanel({
     !localPending && Number.isFinite(auditId) ? auditId : null,
     {
       search,
-      storageBin: binFilter,
+      storageBin: fourthAxis ? "ALL" : binFilter,
+      classification: fourthAxis ? binFilter : undefined,
       category: issueFilter,
       status: statusFilter,
       page,
@@ -341,8 +368,14 @@ export default function ReconciliationPanel({
     return pendingLines.filter(
       (v) =>
         (binFilter === "ALL" || v.storageBin === binFilter) &&
-        (!q || [v.storageBin, v.materialCode, v.masterBarcode, v.ydNumber, v.operatorName]
-          .some((value) => value?.toLowerCase().includes(q))),
+        (!q ||
+          [
+            v.storageBin,
+            v.materialCode,
+            v.masterBarcode,
+            v.ydNumber,
+            v.operatorName,
+          ].some((value) => value?.toLowerCase().includes(q))),
     );
   }, [
     localPending,
@@ -398,8 +431,14 @@ export default function ReconciliationPanel({
         : pendingLines.filter(
             (line) =>
               (binFilter === "ALL" || line.storageBin === binFilter) &&
-              (!q || [line.storageBin, line.materialCode, line.masterBarcode, line.ydNumber, line.operatorName]
-                .some((value) => value?.toLowerCase().includes(q))),
+              (!q ||
+                [
+                  line.storageBin,
+                  line.materialCode,
+                  line.masterBarcode,
+                  line.ydNumber,
+                  line.operatorName,
+                ].some((value) => value?.toLowerCase().includes(q))),
           ).length;
     return {
       ALL: all,
@@ -426,49 +465,59 @@ export default function ReconciliationPanel({
     label: string;
     count: number;
     color: "primary" | "info" | "error" | "warning" | "success" | "secondary";
-  }[] = ([
-    {
-      value: CATEGORY_ALL,
-      label: "All",
-      count: filteredCategoryCounts.ALL,
-      color: "primary",
-    },
-    {
-      value: CATEGORY_ALL_EXCEPT_VALID,
-      label: "Except Valid",
-      count: filteredCategoryCounts.ALL_EXCEPT_VALID,
-      color: "secondary",
-    },
-    {
-      value: "QUANTITY_MISMATCH",
-      label: "Mismatch",
-      count: filteredCategoryCounts.QUANTITY_MISMATCH,
-      color: "info",
-    },
-    {
-      value: "MISSING",
-      label: "Missing",
-      count: filteredCategoryCounts.MISSING,
-      color: "error",
-    },
-    {
-      value: "EXCESS",
-      label: "Unexpected",
-      count: filteredCategoryCounts.EXCESS,
-      color: "warning",
-    },
-    { value: "EXTRA", label: "Extra", count: filteredCategoryCounts.EXTRA, color: "warning" },
-    // { value: "DUPLICATE", label: "Duplicate", count: filteredCategoryCounts.DUPLICATE, color: "info" },
-    // { value: "AMBIGUOUS", label: "Ambiguous", count: filteredCategoryCounts.AMBIGUOUS, color: "warning" },
-    {
-      value: "VALID",
-      label: "Valid",
-      count: filteredCategoryCounts.VALID,
-      color: "success",
-    },
-  ] as const).filter(({ value }) =>
-    location ? value !== "QUANTITY_MISMATCH" && value !== "EXCESS"
-      : value !== "EXTRA",
+  }[] = (
+    [
+      {
+        value: CATEGORY_ALL,
+        label: "All",
+        count: filteredCategoryCounts.ALL,
+        color: "primary",
+      },
+      {
+        value: CATEGORY_ALL_EXCEPT_VALID,
+        label: "Except Valid",
+        count: filteredCategoryCounts.ALL_EXCEPT_VALID,
+        color: "secondary",
+      },
+      {
+        value: "QUANTITY_MISMATCH",
+        label: "Mismatch",
+        count: filteredCategoryCounts.QUANTITY_MISMATCH,
+        color: "info",
+      },
+      {
+        value: "MISSING",
+        label: "Missing",
+        count: filteredCategoryCounts.MISSING,
+        color: "error",
+      },
+      {
+        value: "EXCESS",
+        label: fourthAxis ? "Unknown" : "Unexpected",
+        count: filteredCategoryCounts.EXCESS,
+        color: "warning",
+      },
+      {
+        value: "EXTRA",
+        label: "Extra",
+        count: filteredCategoryCounts.EXTRA,
+        color: "warning",
+      },
+      // { value: "DUPLICATE", label: "Duplicate", count: filteredCategoryCounts.DUPLICATE, color: "info" },
+      // { value: "AMBIGUOUS", label: "Ambiguous", count: filteredCategoryCounts.AMBIGUOUS, color: "warning" },
+      {
+        value: "VALID",
+        label: fourthAxis ? "Found" : "Valid",
+        count: filteredCategoryCounts.VALID,
+        color: "success",
+      },
+    ] as const
+  ).filter(({ value }) =>
+    fourthAxis
+      ? value !== "QUANTITY_MISMATCH" && value !== "EXTRA"
+      : location
+        ? value !== "QUANTITY_MISMATCH" && value !== "EXCESS"
+        : value !== "EXTRA",
   );
 
   const selectedVariances = useMemo(
@@ -671,15 +720,24 @@ export default function ReconciliationPanel({
           />
           <ReconMetricCard
             compact={false}
-            title="Location Wise Variance"
+            title={
+              fourthAxis
+                ? "Classification Wise Variance"
+                : "Location Wise Variance"
+            }
             value={
-              pending
-                ? `${locationUploads?.length ?? 0} Locations`
-                : `${detail.locations.length} ${detail.locations.length === 1 ? "Location" : "Locations"}`
+              fourthAxis
+                ? `${detail.classificationSummary?.length ?? 0} Groups`
+                : pending
+                  ? `${locationUploads?.length ?? 0} Locations`
+                  : `${detail.locations.length} ${
+                      detail.locations.length === 1 ? "Location" : "Locations"
+                    }`
             }
             icon={<MapPinned size={18} />}
             onClick={() => setLocationsOpen(true)}
           />
+
           <ReconMetricCard
             compact={false}
             title={location ? "Expected Orders" : "Expected"}
@@ -695,9 +753,16 @@ export default function ReconciliationPanel({
         </Box>
       ) : (
         <ReconDetailStatCards
-          expected={pending ? expectedLines : detail.expectedComponents}
+          fourthAxis={fourthAxis}
+          expected={
+            fourthAxis
+              ? detail.auditExpectedComponents
+              : pending
+                ? expectedLines
+                : detail.expectedComponents
+          }
           metrics={
-            pending
+            pending || (fourthAxis && detail.reviewStatus === "AWAITING_UPLOAD")
               ? null
               : {
                   scanned: detail?.scannedComponents ?? 0,
@@ -728,7 +793,8 @@ export default function ReconciliationPanel({
 
       {location && detail.partial && (
         <Alert severity="info">
-          Showing uploaded scan results. Review opens when all {detail.totalLocations} bins have uploaded.
+          Showing uploaded scan results. Review opens when all{" "}
+          {detail.totalLocations} bins have uploaded.
         </Alert>
       )}
       {/* Discrepancies */}
@@ -787,7 +853,13 @@ export default function ReconciliationPanel({
             >
               <InputBase
                 sx={{ ml: 1, flex: 1, minWidth: 0, fontSize: "14px" }}
-                placeholder={location ? "Search" : "Search bin / material"}
+                placeholder={
+                  fourthAxis
+                    ? "Search tag number"
+                    : location
+                      ? "Search"
+                      : "Search bin / material"
+                }
                 inputProps={{ "aria-label": "search discrepancies" }}
                 value={search}
                 onChange={(e) => {
@@ -824,14 +896,34 @@ export default function ReconciliationPanel({
                   setBinFilter(e.target.value);
                   setPage(0);
                 }}
-                inputProps={{ "aria-label": "Storage bin filter" }}
+                inputProps={{
+                  "aria-label": fourthAxis
+                    ? "Classification filter"
+                    : "Storage bin filter",
+                }}
               >
-                <MenuItem value="ALL">All bins</MenuItem>
-                {bins.map((b) => (
-                  <MenuItem key={b} value={b}>
-                    {b}
-                  </MenuItem>
-                ))}
+                <MenuItem value="ALL">
+                  {fourthAxis ? "All" : "All bins"}
+                </MenuItem>
+
+                {fourthAxis
+                  ? (detail.classifications ?? []).map((classification) => (
+                      <MenuItem
+                        key={classification}
+                        value={`VALUE:${classification}`}
+                      >
+                        {classification}
+                      </MenuItem>
+                    ))
+                  : bins.map((b) => (
+                      <MenuItem key={b} value={b}>
+                        {b}
+                      </MenuItem>
+                    ))}
+
+                {fourthAxis && detail.hasEmptyClassification && (
+                  <MenuItem value="EMPTY">Empty</MenuItem>
+                )}
               </Select>
             </FormControl>
 
@@ -868,7 +960,41 @@ export default function ReconciliationPanel({
                     }}
                     inputProps={{ "aria-label": "Category filter" }}
                   >
-                    <MenuItem value={CATEGORY_ALL}>{"All Categories"}</MenuItem>
+                    {fourthAxis ? (
+                      categoryPills.map((item) => (
+                        <MenuItem key={item.value} value={item.value}>
+                          {item.label} ({item.count})
+                        </MenuItem>
+                      ))
+                    ) : (
+                      <>
+                        <MenuItem value={CATEGORY_ALL}>All Categories</MenuItem>
+
+                        <MenuItem value={CATEGORY_ALL_EXCEPT_VALID}>
+                          All Except Valid
+                        </MenuItem>
+
+                        {(
+                          [
+                            "QUANTITY_MISMATCH",
+                            "MISSING",
+                            "EXCESS",
+                            "VALID",
+                          ] as const
+                        ).map((t) => (
+                          <MenuItem key={t} value={t}>
+                            {
+                              {
+                                QUANTITY_MISMATCH: "Mismatch",
+                                MISSING: "Missing",
+                                EXCESS: "Unexpected",
+                                VALID: "Valid",
+                              }[t]
+                            }
+                          </MenuItem>
+                        ))}
+                      </>
+                    )}{" "}
                     <MenuItem value={CATEGORY_ALL_EXCEPT_VALID}>
                       {"All Except Valid"}
                     </MenuItem>
@@ -911,7 +1037,7 @@ export default function ReconciliationPanel({
                 </FormControl>
               </>
             )}
-            {themed && !location && (
+            {themed && !location && !fourthAxis && (
               <Chip
                 size="small"
                 label={`Skipped (${skippedLocations.length})`}
@@ -1196,7 +1322,7 @@ export default function ReconciliationPanel({
                     sx={{ py: 4 }}
                   >
                     <Typography variant="body2" color="text.secondary">
-                      {pending
+                      {pending && !fourthAxis
                         ? "—"
                         : linesLoading
                           ? "Loading..."
@@ -1206,7 +1332,9 @@ export default function ReconciliationPanel({
                 </TableRow>
               ) : (
                 pageRows.map((v, index) => {
-                  const rowPending = v.pending || v.scannedQty === null;
+                  const rowPending = fourthAxis
+                    ? v.pending
+                    : v.pending || v.scannedQty === null;
                   const diff = (v.scannedQty ?? 0) - v.expectedQty;
                   const action = actionFor(v.status);
                   const reviewable = isReviewable(v.issueType);
@@ -1239,68 +1367,108 @@ export default function ReconciliationPanel({
 
                       <TableCell>{page * perPage + index + 1}</TableCell>
 
-                      <TableCell>{location && v.rackOnly ? "Unknown" : v.storageBin}</TableCell>
+                      {!fourthAxis && (
+                        <TableCell>
+                          {location && v.rackOnly ? "Unknown" : v.storageBin}
+                        </TableCell>
+                      )}
 
-                      {location ? (
+                      {fourthAxis ? (
+                        <>
+                          <TableCell sx={{ overflowWrap: "anywhere" }}>
+                            {v.tagNumber || v.materialCode || "—"}
+                          </TableCell>
+
+                          <TableCell>
+                            {v.classification?.trim() || "Empty"}{" "}
+                          </TableCell>
+
+                          <TableCell sx={{ overflowWrap: "anywhere" }}>
+                            {v.scannedCode ?? "—"}
+                          </TableCell>
+                        </>
+                      ) : location ? (
                         <>
                           <TableCell>{v.masterBarcode ?? "—"}</TableCell>
                           <TableCell>{v.soNumber ?? "—"}</TableCell>
                           <TableCell>{v.ydNumber ?? "—"}</TableCell>
-                          <TableCell sx={{ overflowWrap: "anywhere" }}>{v.scannedCode ?? "—"}</TableCell>
+                          <TableCell sx={{ overflowWrap: "anywhere" }}>
+                            {v.scannedCode ?? "—"}
+                          </TableCell>
                           <TableCell>{v.operatorName ?? "—"}</TableCell>
                         </>
                       ) : (
                         <>
-                            <TableCell sx={{ whiteSpace: "nowrap" }}>
-                              {v.issueType === "EXCESS" ? (
-                                <Link
-                                  component="button"
-                                  type="button"
-                                  underline="always"
-                                  onClick={() => setUnexpectedRemarks(v)}
-                                  sx={{ font: "inherit", textAlign: "left" }}
-                                  aria-label={`View operator remarks for ${v.materialCode}`}
-                                >
-                                  {v.materialCode}
-                                </Link>
-                              ) : (
-                                v.materialCode
-                              )}
-                            </TableCell>
+                          <TableCell sx={{ whiteSpace: "nowrap" }}>
+                            {v.issueType === "EXCESS" ? (
+                              <Link
+                                component="button"
+                                type="button"
+                                underline="always"
+                                onClick={() => setUnexpectedRemarks(v)}
+                                sx={{ font: "inherit", textAlign: "left" }}
+                                aria-label={`View operator remarks for ${v.materialCode}`}
+                              >
+                                {v.materialCode}
+                              </Link>
+                            ) : (
+                              v.materialCode
+                            )}
+                          </TableCell>
 
-                            {/* Batch */}
-                            <TableCell sx={{ whiteSpace: "nowrap" }}>
-                              {v.batch || "-"}
-                            </TableCell>
+                          {/* Batch */}
+                          <TableCell sx={{ whiteSpace: "nowrap" }}>
+                            {v.batch || "-"}
+                          </TableCell>
 
-                            {/* Certificate Number */}
-                            <TableCell sx={{ whiteSpace: "nowrap" }}>
-                              {v.ydNumber || v.certNo || "-"}
-                            </TableCell>
+                          {/* Certificate Number */}
+                          <TableCell sx={{ whiteSpace: "nowrap" }}>
+                            {v.ydNumber || v.certNo || "-"}
+                          </TableCell>
 
-                            <TableCell>{v.expectedQty}</TableCell>
+                          <TableCell>{v.expectedQty}</TableCell>
 
-                            <TableCell>{rowPending ? "-" : v.scannedQty}</TableCell>
+                          <TableCell>
+                            {rowPending ? "-" : v.scannedQty}
+                          </TableCell>
 
-                            <TableCell
-                              sx={{
-                                fontWeight: 700,
-                                color: rowPending
-                                  ? "text.secondary"
-                                  : diff < 0
-                                    ? "error.main"
-                                    : diff > 0
-                                      ? "warning.main"
-                                      : "text.secondary",
-                              }}
-                            >
-                              {rowPending ? "-" : diff > 0 ? `+${diff}` : diff}
-                            </TableCell>
+                          <TableCell
+                            sx={{
+                              fontWeight: 700,
+                              color: rowPending
+                                ? "text.secondary"
+                                : diff < 0
+                                  ? "error.main"
+                                  : diff > 0
+                                    ? "warning.main"
+                                    : "text.secondary",
+                            }}
+                          >
+                            {rowPending ? "-" : diff > 0 ? `+${diff}` : diff}
+                          </TableCell>
                         </>
                       )}
                       <TableCell sx={{ whiteSpace: "nowrap" }}>
                         {rowPending || !v.issueType ? (
                           "-"
+                        ) : fourthAxis ? (
+                          <Chip
+                            size="small"
+                            label={
+                              v.issueType === "VALID"
+                                ? "Found"
+                                : v.issueType === "EXCESS"
+                                  ? "Unknown"
+                                  : "Missing"
+                            }
+                            color={
+                              v.issueType === "VALID"
+                                ? "success"
+                                : v.issueType === "EXCESS"
+                                  ? "warning"
+                                  : "error"
+                            }
+                          />
                         ) : (
                           <IssueChip type={v.issueType} />
                         )}
@@ -1312,16 +1480,18 @@ export default function ReconciliationPanel({
                           <VarianceStatusChip status={v.status} />
                         )}
                       </TableCell>
-                      {!location && (
+                      {!location && !fourthAxis && (
                         <TableCell>
                           {v.scannedAt ? formatDateTime(v.scannedAt) : "-"}
                         </TableCell>
                       )}
-                      <TableCell>
-                        {v.locationCompletedAt
-                          ? formatDateTime(v.locationCompletedAt)
-                          : "-"}
-                      </TableCell>
+                      {!fourthAxis && (
+                        <TableCell>
+                          {v.locationCompletedAt
+                            ? formatDateTime(v.locationCompletedAt)
+                            : "-"}
+                        </TableCell>
+                      )}
                       <TableCell>
                         {rowPending || (locked && !isClosed) ? (
                           "-"
@@ -1387,14 +1557,22 @@ export default function ReconciliationPanel({
         onSave={handleBulkSave}
       />
 
-      <LocationVarianceDialog
-        locationAudit={location}
-        open={locationsOpen}
-        locations={detail.locations}
-        unknownBinReadsByRack={detail.unknownBinReadsByRack}
-        locationUploads={locationUploads}
-        onClose={() => setLocationsOpen(false)}
-      />
+      {fourthAxis ? (
+        <ClassificationVarianceDialog
+          open={locationsOpen}
+          classifications={detail.classificationSummary ?? []}
+          onClose={() => setLocationsOpen(false)}
+        />
+      ) : (
+        <LocationVarianceDialog
+          locationAudit={location}
+          open={locationsOpen}
+          locations={detail.locations}
+          unknownBinReadsByRack={detail.unknownBinReadsByRack}
+          locationUploads={locationUploads}
+          onClose={() => setLocationsOpen(false)}
+        />
+      )}
 
       <DiscrepancyReviewDialog
         locationAudit={location}

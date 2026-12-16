@@ -38,7 +38,8 @@ export default function AuditProgressDetail({
   const themed =
     auditType === "bom" ||
     auditType === "cycle_count" ||
-    auditType === "location";
+    auditType === "location" ||
+    auditType === "free_stock";
   const compact = false;
   const [uploadsOpen, setUploadsOpen] = useState(false);
   const [status, setStatus] = useState(view.status);
@@ -66,9 +67,10 @@ export default function AuditProgressDetail({
       label: "Started",
       icon: <Flag size={18} />,
       at: view.startedAt,
-      hint: auditType === "location"
-        ? "Location Audit moves to In Progress on the first handheld download."
-        : undefined,
+      hint:
+        auditType === "location"
+          ? "Location Audit moves to In Progress on the first handheld download."
+          : undefined,
     },
     {
       key: "submitted",
@@ -191,7 +193,11 @@ export default function AuditProgressDetail({
         auditType={auditType}
         auditId={auditId}
         auditStatus={status}
-        pending={!themed || status === "ASSIGNED"}
+        pending={
+          auditType === "free_stock"
+            ? status === "ASSIGNED"
+            : !themed || status === "ASSIGNED"
+        }
         expectedLines={view.totalItems}
         onAuditStatusChange={setStatus}
         onClosedAtChange={setClosedAt}

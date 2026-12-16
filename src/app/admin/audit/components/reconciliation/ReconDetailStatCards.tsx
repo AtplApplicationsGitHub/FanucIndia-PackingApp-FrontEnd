@@ -32,6 +32,7 @@ type Props = {
   expected: number;
   metrics?: ReconDetailMetrics | null;
   extraCard?: ReactNode;
+  fourthAxis?: boolean;
 };
 
 /** Expected / Scanned / Matched / Accuracy / Resolved cards of one audit (reconciliation detail + planning detail). */
@@ -39,6 +40,7 @@ export default function ReconDetailStatCards({
   expected,
   metrics,
   extraCard,
+  fourthAxis = false,
 }: Props) {
   const gridSx = {
     display: "grid",
@@ -56,7 +58,11 @@ export default function ReconDetailStatCards({
       title="Expected"
       value={expected}
       icon={<Package size={18} />}
-      caption="Material lines in the audit file"
+      caption={
+        fourthAxis
+          ? "Tags in the audit file"
+          : "Material lines in the audit file"
+      }
     />
   );
 
@@ -133,14 +139,17 @@ export default function ReconDetailStatCards({
         title="Matched"
         value={matched}
         icon={<CheckCircle2 size={18} />}
-        caption={`${expected - matched} not matched`}
+        caption={`${expected - matched} ${
+          fourthAxis ? "not found" : "not matched"
+        }`}
       />
+
       <ReconMetricCard
         title="Accuracy"
-        info={<AccuracyInfoCard />}
+        info={fourthAxis ? undefined : <AccuracyInfoCard />}
         value={formatPercent(accuracy)}
         icon={<Gauge size={18} />}
-        caption={`Qty ${formatPercent(qtyAccuracy)}`}
+        caption={fourthAxis ? undefined : `Qty ${formatPercent(qtyAccuracy)}`}
         progress={accuracy ?? 0}
         progressColor={accuracyColor}
       />

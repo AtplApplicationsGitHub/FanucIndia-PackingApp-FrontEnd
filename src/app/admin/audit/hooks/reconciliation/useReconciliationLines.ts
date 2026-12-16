@@ -43,7 +43,7 @@ export function useReconciliationLines(
     return () => clearTimeout(timer);
   }, [filters.search]);
 
-  const { storageBin, category, status, page, limit } = filters;
+  const { storageBin, classification, category, status, page, limit } = filters;
 
   const load = useCallback(async () => {
     controllerRef.current?.abort();
@@ -60,13 +60,24 @@ export function useReconciliationLines(
     setError("");
 
     const params = new URLSearchParams({
-      category,
+      category:
+        auditType === "free_stock" && category === "EXCESS"
+          ? "UNKNOWN"
+          : category,
       status,
       page: String(page + 1),
       limit: String(limit),
     });
     if (search.trim()) params.set("search", search.trim());
-    if (storageBin !== "ALL") params.set("storageBin", storageBin);
+    if (auditType === "free_stock") {
+      if (classification === "EMPTY") {
+        params.set("emptyClassification", "true");
+      } else if (classification?.startsWith("VALUE:")) {
+        params.set("classification", classification.slice(6));
+      }
+    } else if (storageBin !== "ALL") {
+      params.set("storageBin", storageBin);
+    }
 
     try {
       const res = await fetchWithAuth(
@@ -77,8 +88,33 @@ export function useReconciliationLines(
       if (!res.ok)
         throw new Error(getBomAuditError(json, "Failed to load audit lines."));
       if (controller.signal.aborted) return;
-      setCategoryCounts(json.categoryCounts ?? EMPTY_CATEGORY_COUNTS);
-      setRows((json.data ?? []) as ReconLine[]);
+      if (auditType === "free_stock") {
+        setCategoryCounts({
+          ...EMPTY_CATEGORY_COUNTS,
+          ...json.categoryCounts,
+          EXCESS: json.categoryCounts?.UNKNOWN ?? 0,
+        });
+
+        setRows(
+          (json.data ?? []).map(
+            (row: ReconLine & { issueType: string | null }) => ({
+              ...row,
+              materialCode: row.tagNumber ?? "",
+              storageBin: row.storageBin ?? "",
+              classification: row.classification ?? null,
+              remarks: row.remarks ?? "",
+
+              scannedAt: row.scannedAt ?? null,
+              locationCompletedAt: null,
+              issueType:
+                String(row.issueType) === "UNKNOWN" ? "EXCESS" : row.issueType,
+            }),
+          ) as ReconLine[],
+        );
+      } else {
+        setCategoryCounts(json.categoryCounts ?? EMPTY_CATEGORY_COUNTS);
+        setRows((json.data ?? []) as ReconLine[]);
+      }
       setTotal(Number(json.pagination?.total ?? 0));
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
@@ -89,7 +125,18 @@ export function useReconciliationLines(
     } finally {
       if (controllerRef.current === controller) setLoading(false);
     }
-  }, [apiType, id, search, storageBin, category, status, page, limit]);
+  }, [
+    apiType,
+    auditType,
+    id,
+    search,
+    storageBin,
+    classification,
+    category,
+    status,
+    page,
+    limit,
+  ]);
 
   useEffect(() => {
     void load();

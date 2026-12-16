@@ -15,7 +15,19 @@ import type {
 const readDetail = async (res: Response, fallback: string) => {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(getBomAuditError(json, fallback));
-  return json.data as ReconAuditDetail;
+  const data = json.data;
+
+  if (data.auditType === "FREE_STOCK") {
+    return {
+      ...data,
+      locations: [],
+      totalLocations: 0,
+      uploadedLocations: 0,
+      qtyAccuracy: null,
+    } as ReconAuditDetail;
+  }
+
+  return data as ReconAuditDetail;
 };
 
 export function useReconciliationDetail(
