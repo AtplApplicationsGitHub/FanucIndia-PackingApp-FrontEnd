@@ -24,19 +24,31 @@ import type { AuditOperator, AuditRow } from "../../types/audit";
 type Props = {
   rows: AuditRow[];
   disabled?: boolean;
-  assignments: Record<string, AuditOperator>;
-  operators: AuditOperator[];
-  operatorsLoading: boolean;
-  onAssign: (storageBin: string, operator: AuditOperator) => void;
   detailTitle?: string;
   detailColumns?: AuditTableColumn[];
   detailRow?: (row: AuditRow) => ReactNode[];
   detailEmptyText?: string;
-};
+} & (
+  | {
+      showOperatorColumn?: true;
+      assignments: Record<string, AuditOperator>;
+      operators: AuditOperator[];
+      operatorsLoading: boolean;
+      onAssign: (storageBin: string, operator: AuditOperator) => void;
+    }
+  | {
+      showOperatorColumn: false;
+      assignments?: never;
+      operators?: never;
+      operatorsLoading?: never;
+      onAssign?: never;
+    }
+);
 
 export default function BomAssignPreview({
   rows,
   disabled = false,
+  showOperatorColumn,
   assignments,
   operators,
   operatorsLoading,
@@ -87,7 +99,6 @@ export default function BomAssignPreview({
         transition: "opacity .2s",
       }}
     >
-      {/* DISTINCT LOCATIONS + OPERATOR */}
       <TableContainer>
         <Table
           sx={{
@@ -111,22 +122,22 @@ export default function BomAssignPreview({
           }}
         >
           <colgroup>
-            <col style={{ width: "33.33%" }} />
-            <col style={{ width: "33.33%" }} />
-            <col style={{ width: "33.34%" }} />
+            <col style={{ width: showOperatorColumn === false ? "50%" : "33.33%" }} />
+            <col style={{ width: showOperatorColumn === false ? "50%" : "33.33%" }} />
+            {showOperatorColumn !== false && <col style={{ width: "33.34%" }} />}
           </colgroup>
           <TableHead sx={{ bgcolor: theme.palette.primary.main }}>
             <TableRow sx={{ height: 50 }}>
               <TableCell sx={headSx}>S.NO</TableCell>
               <TableCell sx={headSx}>LOCATION</TableCell>
-              <TableCell sx={headSx}>OPERATOR</TableCell>
+              {showOperatorColumn !== false && <TableCell sx={headSx}>OPERATOR</TableCell>}
             </TableRow>
           </TableHead>
 
           <TableBody>
             {locations.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={3} align="center" sx={{ py: 3 }}>
+                <TableCell colSpan={showOperatorColumn === false ? 2 : 3} align="center" sx={{ py: 3 }}>
                   <Typography variant="body2" color="text.secondary">
                     {disabled ? "No data" : "No records found."}
                   </Typography>
@@ -152,16 +163,18 @@ export default function BomAssignPreview({
                         {row.storage}
                       </MuiLink>
                     </TableCell>
-                    <TableCell>
-                      <BinOperatorCell
-                        storageBin={row.storage}
-                        value={assignments[row.storage] ?? null}
-                        operators={operators}
-                        operatorsLoading={operatorsLoading}
-                        disabled={disabled}
-                        onChange={(operator) => onAssign(row.storage, operator)}
-                      />
-                    </TableCell>
+                    {showOperatorColumn !== false && (
+                      <TableCell>
+                        <BinOperatorCell
+                          storageBin={row.storage}
+                          value={assignments[row.storage] ?? null}
+                          operators={operators}
+                          operatorsLoading={operatorsLoading}
+                          disabled={disabled}
+                          onChange={(operator) => onAssign(row.storage, operator)}
+                        />
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))
             )}

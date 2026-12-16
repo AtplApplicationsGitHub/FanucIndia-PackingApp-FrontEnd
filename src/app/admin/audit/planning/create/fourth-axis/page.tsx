@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { FileSpreadsheet, Users, X } from "lucide-react";
 import CommonButton from "@/common/components/CommonButton";
+import AuditCreationPreviewLayout from "../../../components/shared/AuditCreationPreviewLayout";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import ExcelUploadButton from "../../../components/shared/ExcelUploadButton";
 import OperatorListDialog from "../../../components/bom/OperatorListDialog";
@@ -103,167 +104,167 @@ export default function CreateFreeStockAuditPage() {
 
   return (
     <Box sx={{ px: 2, pt: 0, pb: 2, mt: -1 }}>
-      <Box sx={{ display: "flex", justifyContent: "center" }}>
-        <Paper
-          elevation={0}
-          sx={(theme) => ({
-            width: "fit-content",
-            maxWidth: "100%",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 1,
-            px: 2,
-            py: 1,
-            borderRadius: 2,
-            border: `1px solid ${theme.palette.divider}`,
-            boxShadow: "0 1px 2px rgba(16, 24, 40, 0.05)",
-            bgcolor: "background.paper",
-          })}
-        >
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 1.5 }}>
-            <TextField
-              size="small"
-              label="Audit name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              disabled={busy}
-              required
-              inputProps={{ maxLength: 255, readOnly: !!preview }}
-              sx={{ width: { xs: "100%", sm: 300 }, "& .MuiFormLabel-asterisk": { color: "error.main" } }}
-            />
-            <Autocomplete
-              {...operatorSearch}
-              size="small"
-              value={operator}
-              onChange={(_, value) => setOperator(value)}
-              getOptionKey={(value) => value.id}
-              getOptionLabel={(value) => value.name}
-              isOptionEqualToValue={(a, b) => a.id === b.id}
-              getOptionDisabled={(value) => value.hasModuleAccess === false}
-              disabled={busy}
-              sx={{ width: { xs: "100%", sm: 240 }, "& .MuiFormLabel-asterisk": { color: "error.main" } }}
-              renderOption={({ key, ...props }, value) => (
-                <li {...props} key={key}>
-                  <Box sx={{ overflowWrap: "anywhere" }}>
-                    {value.name}
-                    <Typography variant="body2" color="text.secondary">{value.email}</Typography>
-                    {value.hasModuleAccess === false && (
-                      <Typography variant="caption" display="block">Module access not provided.</Typography>
-                    )}
-                  </Box>
-                </li>
-              )}
-              renderInput={(params) => <TextField {...params} label="Operator" required />}
-            />
-            <ExcelUploadButton
-              file={file}
-              disabled={busy}
-              readOnly={!!preview}
-              onChange={setFile}
-              onError={(message) => showGlobalMessage(message, "error")}
-              uploadTooltip="Upload a .xlsx workbook with a Tag Number column."
-            />
-            {!preview && (
-              <CommonButton disabled={busy || !file} onClick={() => void upload()}>
-                {busy ? <CircularProgress size={18} color="inherit" /> : "UPLOAD"}
-              </CommonButton>
-            )}
-            <CommonButton disabled={!preview || busy} onClick={back}>BACK</CommonButton>
-            <CommonButton disabled={busy || !preview || !name.trim() || !operator} onClick={() => void release()}>
-              {busy && preview ? <CircularProgress size={18} color="inherit" /> : "RELEASE AUDIT"}
-            </CommonButton>
-            <Tooltip arrow title="Operator list (User IDs)">
-              <span>
-                <CommonButton
-                  aria-label="Operator list"
-                  onClick={() => setUsersOpen(true)}
-                  sx={{ minWidth: 40, px: 1 }}
-                >
-                  <Users size={18} />
-                </CommonButton>
-              </span>
-            </Tooltip>
-          </Box>
-        </Paper>
-      </Box>
-
-      <Paper
-        variant="outlined"
-        aria-disabled={!preview}
-        sx={{
-          mt: 1.5,
-          borderRadius: 2,
-          overflow: "hidden",
-          opacity: preview ? 1 : 0.6,
-          transition: "opacity .2s",
-        }}
-      >
-        <TableContainer>
-          <Table
-            aria-label="4th Axis audit tags"
+      <AuditCreationPreviewLayout
+        toolbar={
+          <Paper
+            elevation={0}
             sx={(theme) => ({
-              tableLayout: "fixed",
-              width: "100%",
-              "& .MuiTableBody-root .MuiTableRow-root:nth-of-type(odd)": {
-                backgroundColor: alpha(theme.palette.primary.main, 0.25),
-              },
-              "& .MuiTableBody-root .MuiTableRow-root:hover": {
-                backgroundColor: alpha(theme.palette.primary.main, 0.2),
-              },
-              "& .MuiTableCell-root": {
-                borderBottom: "none",
-                py: 0.5,
-                px: 1.5,
-                fontSize: "0.875rem",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              },
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 1,
+              px: 2,
+              py: 1,
+              borderRadius: 2,
+              border: `1px solid ${theme.palette.divider}`,
+              boxShadow: "0 1px 2px rgba(16, 24, 40, 0.05)",
+              bgcolor: "background.paper",
             })}
           >
-            <colgroup>
-              <col style={{ width: "33.33%" }} />
-              <col style={{ width: "66.67%" }} />
-            </colgroup>
-            <TableHead sx={{ bgcolor: "primary.main" }}>
-              <TableRow sx={{ height: 50 }}>
-                <TableCell sx={headCellSx}>S.NO</TableCell>
-                <TableCell sx={headCellSx}>TAG NUMBERS</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {rows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={2} align="center" sx={{ py: 3 }}>
-                    <Typography variant="body2" color="text.secondary">No data</Typography>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                rows.slice(page * rowsPerPage, (page + 1) * rowsPerPage).map((row, index) => (
-                  <TableRow key={row.rowNumber} hover>
-                    <TableCell>{page * rowsPerPage + index + 1}</TableCell>
-                    <TableCell title={row.tagNumber}>{row.tagNumber}</TableCell>
-                  </TableRow>
-                ))
+            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 1.5 }}>
+              <TextField
+                size="small"
+                label="Audit name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                disabled={busy}
+                required
+                inputProps={{ maxLength: 255, readOnly: !!preview }}
+                sx={{ width: { xs: "100%", sm: 300 }, "& .MuiFormLabel-asterisk": { color: "error.main" } }}
+              />
+              <Autocomplete
+                {...operatorSearch}
+                size="small"
+                value={operator}
+                onChange={(_, value) => setOperator(value)}
+                getOptionKey={(value) => value.id}
+                getOptionLabel={(value) => value.name}
+                isOptionEqualToValue={(a, b) => a.id === b.id}
+                getOptionDisabled={(value) => value.hasModuleAccess === false}
+                disabled={busy}
+                sx={{ width: { xs: "100%", sm: 240 }, "& .MuiFormLabel-asterisk": { color: "error.main" } }}
+                renderOption={({ key, ...props }, value) => (
+                  <li {...props} key={key}>
+                    <Box sx={{ overflowWrap: "anywhere" }}>
+                      {value.name}
+                      <Typography variant="body2" color="text.secondary">{value.email}</Typography>
+                      {value.hasModuleAccess === false && (
+                        <Typography variant="caption" display="block">Module access not provided.</Typography>
+                      )}
+                    </Box>
+                  </li>
+                )}
+                renderInput={(params) => <TextField {...params} label="Operator" required />}
+              />
+              <ExcelUploadButton
+                file={file}
+                disabled={busy}
+                readOnly={!!preview}
+                onChange={setFile}
+                onError={(message) => showGlobalMessage(message, "error")}
+                uploadTooltip="Upload a .xlsx workbook with a Tag Number column."
+              />
+              {!preview && (
+                <CommonButton disabled={busy || !file} onClick={() => void upload()}>
+                  {busy ? <CircularProgress size={18} color="inherit" /> : "UPLOAD"}
+                </CommonButton>
               )}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        <TablePagination
-          component="div"
-          count={rows.length}
-          page={page}
-          rowsPerPage={rowsPerPage}
-          rowsPerPageOptions={[10, 20, 50, 100]}
-          onPageChange={(_, nextPage) => setPage(nextPage)}
-          onRowsPerPageChange={(event) => {
-            setRowsPerPage(Number(event.target.value));
-            setPage(0);
+              <CommonButton disabled={!preview || busy} onClick={back}>BACK</CommonButton>
+              <CommonButton disabled={busy || !preview || !name.trim() || !operator} onClick={() => void release()}>
+                {busy && preview ? <CircularProgress size={18} color="inherit" /> : "RELEASE AUDIT"}
+              </CommonButton>
+              <Tooltip arrow title="Operator list (User IDs)">
+                <span>
+                  <CommonButton
+                    aria-label="Operator list"
+                    onClick={() => setUsersOpen(true)}
+                    sx={{ minWidth: 40, px: 1 }}
+                  >
+                    <Users size={18} />
+                  </CommonButton>
+                </span>
+              </Tooltip>
+            </Box>
+          </Paper>
+        }
+      >
+        <Paper
+          variant="outlined"
+          aria-disabled={!preview}
+          sx={{
+            mt: 1.5,
+            borderRadius: 2,
+            overflow: "hidden",
+            opacity: preview ? 1 : 0.6,
+            transition: "opacity .2s",
           }}
-          sx={{ borderTop: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}
-        />
-      </Paper>
+        >
+          <TableContainer>
+            <Table
+              aria-label="4th Axis audit tags"
+              sx={(theme) => ({
+                tableLayout: "fixed",
+                width: "100%",
+                "& .MuiTableBody-root .MuiTableRow-root:nth-of-type(odd)": {
+                  backgroundColor: alpha(theme.palette.primary.main, 0.25),
+                },
+                "& .MuiTableBody-root .MuiTableRow-root:hover": {
+                  backgroundColor: alpha(theme.palette.primary.main, 0.2),
+                },
+                "& .MuiTableCell-root": {
+                  borderBottom: "none",
+                  py: 0.5,
+                  px: 1.5,
+                  fontSize: "0.875rem",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                },
+              })}
+            >
+              <colgroup>
+                <col style={{ width: "33.33%" }} />
+                <col style={{ width: "66.67%" }} />
+              </colgroup>
+              <TableHead sx={{ bgcolor: "primary.main" }}>
+                <TableRow sx={{ height: 50 }}>
+                  <TableCell sx={headCellSx}>S.NO</TableCell>
+                  <TableCell sx={headCellSx}>TAG NUMBERS</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={2} align="center" sx={{ py: 3 }}>
+                      <Typography variant="body2" color="text.secondary">No data</Typography>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  rows.slice(page * rowsPerPage, (page + 1) * rowsPerPage).map((row, index) => (
+                    <TableRow key={row.rowNumber} hover>
+                      <TableCell>{page * rowsPerPage + index + 1}</TableCell>
+                      <TableCell title={row.tagNumber}>{row.tagNumber}</TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <TablePagination
+            component="div"
+            count={rows.length}
+            page={page}
+            rowsPerPage={rowsPerPage}
+            rowsPerPageOptions={[10, 20, 50, 100]}
+            onPageChange={(_, nextPage) => setPage(nextPage)}
+            onRowsPerPageChange={(event) => {
+              setRowsPerPage(Number(event.target.value));
+              setPage(0);
+            }}
+            sx={{ borderTop: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}
+          />
+        </Paper>
+      </AuditCreationPreviewLayout>
 
       <Dialog
         open={columns.length > 0}

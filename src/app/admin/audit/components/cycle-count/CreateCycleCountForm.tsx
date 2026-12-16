@@ -20,6 +20,7 @@ import type { Dayjs } from "dayjs";
 import { Users } from "lucide-react";
 
 import CommonButton from "@/common/components/CommonButton";
+import AuditCreationPreviewLayout from "../shared/AuditCreationPreviewLayout";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import BomAssignPreview from "../bom/BomAssignPreview";
 import OperatorListDialog from "../bom/OperatorListDialog";
@@ -262,271 +263,271 @@ export default function CreateCycleCountForm() {
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Box sx={{ width: "100%" }}>
         <Box sx={{ px: 2, pt: 0, pb: 2, mt: -1 }}>
-          <Box sx={{ display: "flex", justifyContent: "center" }}>
-            <Paper
-              elevation={0}
-              sx={(t) => ({
-                width: "fit-content",
-                maxWidth: "100%",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 1,
-                px: 2,
-                py: 1,
-                borderRadius: 2,
-                border: `1px solid ${t.palette.divider}`,
-                boxShadow: "0 1px 2px rgba(16, 24, 40, 0.05)",
-                bgcolor: "background.paper",
-              })}
-            >
-              {parsed && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Typography
-                    component="h2"
-                    sx={{
-                      fontWeight: 700,
-                      fontSize: 18,
-                      letterSpacing: 0.5,
-                      color: "error.main",
-                      textAlign: "center",
-                      lineHeight: 1.3,
-                    }}
-                  >
-                    AUDIT PREVIEW
-                  </Typography>
-                  <Chip
-                    size="small"
-                    label={`${locationCount} ${locationCount === 1 ? "location" : "locations"}`}
-                    sx={(t) => ({
-                      fontWeight: 600,
-                      bgcolor: alpha(t.palette.primary.main, 0.3),
-                    })}
-                  />
-                </Box>
-              )}
-
-              <Box
-                sx={{
+          <AuditCreationPreviewLayout
+            toolbar={
+              <Paper
+                elevation={0}
+                sx={(t) => ({
                   display: "flex",
-                  justifyContent: "center",
+                  flexDirection: "column",
                   alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: 1.5,
-                }}
+                  gap: 1,
+                  px: 2,
+                  py: 1,
+                  borderRadius: 2,
+                  border: `1px solid ${t.palette.divider}`,
+                  boxShadow: "0 1px 2px rgba(16, 24, 40, 0.05)",
+                  bgcolor: "background.paper",
+                })}
               >
-                <TextField
-                  size="small"
-                  label="Audit name"
-                  name="auditName"
-                  required
-                  autoComplete="off"
-                  value={auditName}
-                  disabled={busy}
-                  error={showNameError}
-                  onChange={(e) => {
-                    if (locked || busy) return;
-
-                    setAuditName(e.target.value.slice(0, MAX_AUDIT_NAME));
-                  }}
-                  slotProps={{ input: { readOnly: locked } }}
-                  sx={{
-                    width: { xs: "100%", sm: 300 },
-                    "& .MuiFormLabel-asterisk": { color: "error.main" },
-                  }}
-                />
-                <DatePicker
-                  label="FROM"
-                  value={fromDate}
-                  onChange={handleFromChange}
-                  format={DATE_FORMAT}
-                  minDate={fromMin}
-                  maxDate={fromMax}
-                  disabled={busy}
-                  readOnly={locked}
-                  slotProps={{
-                    field: {
-                      clearable: !locked,
-                      onClear: () => handleFromChange(null),
-                    },
-                    textField: {
-                      size: "small",
-                      variant: "outlined",
-                      error: !!rangeError,
-                      helperText: rangeError || undefined,
-                      sx: {
-                        minWidth: 180,
-                        width: 185,
-                        bgcolor: "background.paper",
-                      },
-                    },
-                  }}
-                />
-                <DatePicker
-                  label="TO"
-                  value={toDate}
-                  onChange={handleToChange}
-                  format={DATE_FORMAT}
-                  minDate={toMin}
-                  maxDate={toMax}
-                  disabled={busy}
-                  readOnly={locked}
-                  slotProps={{
-                    field: {
-                      clearable: !locked,
-                      onClear: () => handleToChange(null),
-                    },
-                    textField: {
-                      size: "small",
-                      variant: "outlined",
-                      error: !!rangeError,
-                      helperText: rangeError || undefined,
-                      sx: {
-                        minWidth: 180,
-                        width: 185,
-                        bgcolor: "background.paper",
-                      },
-                    },
-                  }}
-                />
-                <Box
-                  sx={{ minWidth: 0, display: "flex", alignItems: "center" }}
-                >
-                  <ExcelUploadButton
-                    file={file}
-                    onChange={handleFileChange}
-                    onError={reportError}
-                    disabled={busy}
-                    readOnly={locked}
-                    uploadTooltip={UPLOAD_HINT}
-                  />
-                </Box>
-
-                {!parsed && (
-                  <CommonButton
-                    onClick={handlePreview}
-                    disabled={
-                      !file ||
-                      !!nameError ||
-                      !fromDate ||
-                      !toDate ||
-                      !!rangeError ||
-                      busy ||
-                      operatorsLoading
-                    }
-                  >
-                    {loading ? (
-                      <CircularProgress size={20} color="inherit" />
-                    ) : (
-                      "UPLOAD"
-                    )}
-                  </CommonButton>
+                {parsed && (
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                    <Typography
+                      component="h2"
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: 18,
+                        letterSpacing: 0.5,
+                        color: "error.main",
+                        textAlign: "center",
+                        lineHeight: 1.3,
+                      }}
+                    >
+                      AUDIT PREVIEW
+                    </Typography>
+                    <Chip
+                      size="small"
+                      label={`${locationCount} ${locationCount === 1 ? "location" : "locations"}`}
+                      sx={(t) => ({
+                        fontWeight: 600,
+                        bgcolor: alpha(t.palette.primary.main, 0.3),
+                      })}
+                    />
+                  </Box>
                 )}
 
-                <CommonButton onClick={goBack} disabled={!parsed || creating}>
-                  BACK
-                </CommonButton>
-
-                <Tooltip
-                  arrow
-                  title={
-                    parsed && unassignedCount > 0
-                      ? `Assign an operator to every storage bin (${unassignedCount} left)`
-                      : ""
-                  }
-                >
-                  <span>
-                    <CommonButton
-                      onClick={confirmAudit}
-                      disabled={!parsed || creating || unassignedCount > 0}
-                    >
-                      {creating ? (
-                        <CircularProgress size={20} color="inherit" />
-                      ) : (
-                        "RELEASE AUDIT"
-                      )}
-                    </CommonButton>
-                  </span>
-                </Tooltip>
-
-                <Tooltip arrow title="Operator list (User IDs)">
-                  <span>
-                    <CommonButton
-                      aria-label="Operator list"
-                      onClick={() => setOperatorsOpen(true)}
-                      sx={{ minWidth: 40, px: 1 }}
-                    >
-                      <Users size={18} />
-                    </CommonButton>
-                  </span>
-                </Tooltip>
-              </Box>
-
-              {parsed && (
                 <Box
                   sx={{
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
-                    gap: 1,
                     flexWrap: "wrap",
-                    width: "100%",
+                    gap: 1.5,
                   }}
                 >
-                  {[
-                    ["SOs in range", parsed.selection.sourceSoCount],
-                    ["Multi-bin SOs", parsed.selection.qualifyingSoCount],
-                    ["DB bins", parsed.selection.sourceBinCount],
-                    ["Excel bins", parsed.selection.uploadedBinCount],
-                    ["Matched bins", parsed.selection.matchedBinCount],
-                    ["Excluded bins", parsed.selection.excludedBinCount],
-                  ].map(([label, count]) => (
-                    <Chip
-                      key={label}
-                      size="small"
-                      label={`${label}: ${count}`}
-                      sx={(theme) => ({
-                        fontWeight: 600,
-                        bgcolor: alpha(theme.palette.primary.main, 0.2),
-                      })}
+                  <TextField
+                    size="small"
+                    label="Audit name"
+                    name="auditName"
+                    required
+                    autoComplete="off"
+                    value={auditName}
+                    disabled={busy}
+                    error={showNameError}
+                    onChange={(e) => {
+                      if (locked || busy) return;
+
+                      setAuditName(e.target.value.slice(0, MAX_AUDIT_NAME));
+                    }}
+                    slotProps={{ input: { readOnly: locked } }}
+                    sx={{
+                      width: { xs: "100%", sm: 300 },
+                      "& .MuiFormLabel-asterisk": { color: "error.main" },
+                    }}
+                  />
+                  <DatePicker
+                    label="FROM"
+                    value={fromDate}
+                    onChange={handleFromChange}
+                    format={DATE_FORMAT}
+                    minDate={fromMin}
+                    maxDate={fromMax}
+                    disabled={busy}
+                    readOnly={locked}
+                    slotProps={{
+                      field: {
+                        clearable: !locked,
+                        onClear: () => handleFromChange(null),
+                      },
+                      textField: {
+                        size: "small",
+                        variant: "outlined",
+                        error: !!rangeError,
+                        helperText: rangeError || undefined,
+                        sx: {
+                          minWidth: 180,
+                          width: 185,
+                          bgcolor: "background.paper",
+                        },
+                      },
+                    }}
+                  />
+                  <DatePicker
+                    label="TO"
+                    value={toDate}
+                    onChange={handleToChange}
+                    format={DATE_FORMAT}
+                    minDate={toMin}
+                    maxDate={toMax}
+                    disabled={busy}
+                    readOnly={locked}
+                    slotProps={{
+                      field: {
+                        clearable: !locked,
+                        onClear: () => handleToChange(null),
+                      },
+                      textField: {
+                        size: "small",
+                        variant: "outlined",
+                        error: !!rangeError,
+                        helperText: rangeError || undefined,
+                        sx: {
+                          minWidth: 180,
+                          width: 185,
+                          bgcolor: "background.paper",
+                        },
+                      },
+                    }}
+                  />
+                  <Box
+                    sx={{ minWidth: 0, display: "flex", alignItems: "center" }}
+                  >
+                    <ExcelUploadButton
+                      file={file}
+                      onChange={handleFileChange}
+                      onError={reportError}
+                      disabled={busy}
+                      readOnly={locked}
+                      uploadTooltip={UPLOAD_HINT}
                     />
-                  ))}
+                  </Box>
+
+                  {!parsed && (
+                    <CommonButton
+                      onClick={handlePreview}
+                      disabled={
+                        !file ||
+                        !!nameError ||
+                        !fromDate ||
+                        !toDate ||
+                        !!rangeError ||
+                        busy ||
+                        operatorsLoading
+                      }
+                    >
+                      {loading ? (
+                        <CircularProgress size={20} color="inherit" />
+                      ) : (
+                        "UPLOAD"
+                      )}
+                    </CommonButton>
+                  )}
+
+                  <CommonButton onClick={goBack} disabled={!parsed || creating}>
+                    BACK
+                  </CommonButton>
+
+                  <Tooltip
+                    arrow
+                    title={
+                      parsed && unassignedCount > 0
+                        ? `Assign an operator to every storage bin (${unassignedCount} left)`
+                        : ""
+                    }
+                  >
+                    <span>
+                      <CommonButton
+                        onClick={confirmAudit}
+                        disabled={!parsed || creating || unassignedCount > 0}
+                      >
+                        {creating ? (
+                          <CircularProgress size={20} color="inherit" />
+                        ) : (
+                          "RELEASE AUDIT"
+                        )}
+                      </CommonButton>
+                    </span>
+                  </Tooltip>
+
+                  <Tooltip arrow title="Operator list (User IDs)">
+                    <span>
+                      <CommonButton
+                        aria-label="Operator list"
+                        onClick={() => setOperatorsOpen(true)}
+                        sx={{ minWidth: 40, px: 1 }}
+                      >
+                        <Users size={18} />
+                      </CommonButton>
+                    </span>
+                  </Tooltip>
                 </Box>
-              )}
-            </Paper>
-          </Box>
 
-          {error && (
-            <Alert
-              severity="error"
-              sx={{ mt: 1.5, whiteSpace: "pre-line" }}
-              onClose={() => setError("")}
-            >
-              {error}
-            </Alert>
-          )}
+                {parsed && (
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: 1,
+                      flexWrap: "wrap",
+                      width: "100%",
+                    }}
+                  >
+                    {[
+                      ["SOs in range", parsed.selection.sourceSoCount],
+                      ["Multi-bin SOs", parsed.selection.qualifyingSoCount],
+                      ["DB bins", parsed.selection.sourceBinCount],
+                      ["Excel bins", parsed.selection.uploadedBinCount],
+                      ["Matched bins", parsed.selection.matchedBinCount],
+                      ["Excluded bins", parsed.selection.excludedBinCount],
+                    ].map(([label, count]) => (
+                      <Chip
+                        key={label}
+                        size="small"
+                        label={`${label}: ${count}`}
+                        sx={(theme) => ({
+                          fontWeight: 600,
+                          bgcolor: alpha(theme.palette.primary.main, 0.2),
+                        })}
+                      />
+                    ))}
+                  </Box>
+                )}
+              </Paper>
+            }
+          >
+            {error && (
+              <Alert
+                severity="error"
+                sx={{ mt: 1.5, whiteSpace: "pre-line" }}
+                onClose={() => setError("")}
+              >
+                {error}
+              </Alert>
+            )}
 
-          {loading && (
-            <Box
-              sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1.5 }}
-            >
-              <CircularProgress size={18} />
-              <Typography variant="body2" color="text.secondary">
-                Checking matching storage bins and operators...
-              </Typography>
+            {loading && (
+              <Box
+                sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1.5 }}
+              >
+                <CircularProgress size={18} />
+                <Typography variant="body2" color="text.secondary">
+                  Checking matching storage bins and operators...
+                </Typography>
+              </Box>
+            )}
+            <Box sx={{ mt: 1.5 }}>
+              <BomAssignPreview
+                key={parsed ? "parsed" : "empty"}
+                rows={parsed?.rows ?? []}
+                disabled={!parsed}
+                assignments={assignments}
+                operators={operatorList}
+                operatorsLoading={operatorsLoading}
+                onAssign={assignBin}
+              />
             </Box>
-          )}
-          <Box sx={{ mt: 1.5 }}>
-            <BomAssignPreview
-              key={parsed ? "parsed" : "empty"}
-              rows={parsed?.rows ?? []}
-              disabled={!parsed}
-              assignments={assignments}
-              operators={operatorList}
-              operatorsLoading={operatorsLoading}
-              onAssign={assignBin}
-            />
-          </Box>
+          </AuditCreationPreviewLayout>
 
           <OperatorListDialog
             open={operatorsOpen}

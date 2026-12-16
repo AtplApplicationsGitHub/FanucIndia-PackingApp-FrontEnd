@@ -27,5 +27,5 @@ export const AUDIT_CREATE_ROUTES: Record<AuditType, string> = {
   bom: `${AUDIT_PLANNING_ROUTE}/create/bom`,
   cycle_count: `${AUDIT_PLANNING_ROUTE}/create/cycle-count`,
   location: `${AUDIT_PLANNING_ROUTE}/create/location`,
-  free_stock: `${AUDIT_PLANNING_ROUTE}/create/free-stock`,
+  free_stock: `${AUDIT_PLANNING_ROUTE}/create/fourth-axis`,
 };

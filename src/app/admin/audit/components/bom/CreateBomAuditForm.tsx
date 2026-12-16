@@ -15,6 +15,7 @@ import {
 import { Users } from "lucide-react";
 
 import CommonButton from "@/common/components/CommonButton";
+import AuditCreationPreviewLayout from "../shared/AuditCreationPreviewLayout";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import BomAssignPreview from "./BomAssignPreview";
 import OperatorListDialog from "./OperatorListDialog";
@@ -191,169 +192,169 @@ export default function CreateBomAuditForm() {
   return (
     <Box sx={{ width: "100%" }}>
       <Box sx={{ px: 2, pt: 0, pb: 2, mt: -1 }}>
-        <Box sx={{ display: "flex", justifyContent: "center" }}>
-          <Paper
-            elevation={0}
-            sx={(theme) => ({
-              width: "fit-content",
-              maxWidth: "100%",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 1,
-              px: 2,
-              py: 1,
-              borderRadius: 2,
-              border: `1px solid ${theme.palette.divider}`,
-              boxShadow: "0 1px 2px rgba(16, 24, 40, 0.05)",
-              bgcolor: "background.paper",
-            })}
-          >
-            {parsed && (
-              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <Typography
-                  component="h2"
-                  sx={{
-                    fontWeight: 700,
-                    fontSize: 18,
-                    letterSpacing: 0.5,
-                    color: "error.main",
-                    textAlign: "center",
-                    lineHeight: 1.3,
-                  }}
-                >
-                  AUDIT PREVIEW
-                </Typography>
-                <Chip
-                  size="small"
-                  label={`${locationCount} ${locationCount === 1 ? "location" : "locations"}`}
-                  sx={(theme) => ({
-                    fontWeight: 600,
-                    bgcolor: alpha(theme.palette.primary.main, 0.3),
-                  })}
-                />
-              </Box>
-            )}
-
-            <Box
-              sx={{
+        <AuditCreationPreviewLayout
+          toolbar={
+            <Paper
+              elevation={0}
+              sx={(theme) => ({
                 display: "flex",
-                justifyContent: "center",
+                flexDirection: "column",
                 alignItems: "center",
-                flexWrap: "wrap",
-                gap: 1.5,
-              }}
+                gap: 1,
+                px: 2,
+                py: 1,
+                borderRadius: 2,
+                border: `1px solid ${theme.palette.divider}`,
+                boxShadow: "0 1px 2px rgba(16, 24, 40, 0.05)",
+                bgcolor: "background.paper",
+              })}
             >
-              {/* AUDIT NAME */}
-              <TextField
-                size="small"
-                label="Audit name"
-                name="auditName"
-                required
-                autoComplete="off"
-                value={auditName}
-                disabled={busy}
-                error={showNameError}
-                onChange={(e) => {
-                  if (parsed || busy) return;
-
-                  setAuditName(e.target.value.slice(0, MAX_AUDIT_NAME));
-                  setParsed(null);
-                }}
-                slotProps={{ input: { readOnly: !!parsed } }}
-                sx={{
-                  width: { xs: "100%", sm: 360 },
-                  "& .MuiFormLabel-asterisk": { color: "error.main" },
-                }}
-              />
-
-              {/* EXCEL UPLOAD */}
-              <Box sx={{ minWidth: 0, display: "flex", alignItems: "center" }}>
-                <ExcelUploadButton
-                  file={file}
-                  onChange={handleFileChange}
-                  onError={showError}
-                  disabled={busy}
-                  readOnly={!!parsed}
-                  uploadTooltip={UPLOAD_HINT}
-                />
-              </Box>
-
-              {!parsed && (
-                <CommonButton
-                  onClick={handlePreview}
-                  disabled={!file || !!nameError || busy}
-                >
-                  {loading ? (
-                    <CircularProgress size={20} color="inherit" />
-                  ) : (
-                    "UPLOAD"
-                  )}
-                </CommonButton>
+              {parsed && (
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                  <Typography
+                    component="h2"
+                    sx={{
+                      fontWeight: 700,
+                      fontSize: 18,
+                      letterSpacing: 0.5,
+                      color: "error.main",
+                      textAlign: "center",
+                      lineHeight: 1.3,
+                    }}
+                  >
+                    AUDIT PREVIEW
+                  </Typography>
+                  <Chip
+                    size="small"
+                    label={`${locationCount} ${locationCount === 1 ? "location" : "locations"}`}
+                    sx={(theme) => ({
+                      fontWeight: 600,
+                      bgcolor: alpha(theme.palette.primary.main, 0.3),
+                    })}
+                  />
+                </Box>
               )}
 
-              <CommonButton onClick={goBack} disabled={!parsed || creating}>
-                BACK
-              </CommonButton>
-
-              <Tooltip
-                arrow
-                title={
-                  parsed && unassignedCount > 0
-                    ? `Assign an operator to every storage bin (${unassignedCount} left)`
-                    : ""
-                }
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  flexWrap: "wrap",
+                  gap: 1.5,
+                }}
               >
-                <span>
+                {/* AUDIT NAME */}
+                <TextField
+                  size="small"
+                  label="Audit name"
+                  name="auditName"
+                  required
+                  autoComplete="off"
+                  value={auditName}
+                  disabled={busy}
+                  error={showNameError}
+                  onChange={(e) => {
+                    if (parsed || busy) return;
+
+                    setAuditName(e.target.value.slice(0, MAX_AUDIT_NAME));
+                    setParsed(null);
+                  }}
+                  slotProps={{ input: { readOnly: !!parsed } }}
+                  sx={{
+                    width: { xs: "100%", sm: 360 },
+                    "& .MuiFormLabel-asterisk": { color: "error.main" },
+                  }}
+                />
+
+                {/* EXCEL UPLOAD */}
+                <Box sx={{ minWidth: 0, display: "flex", alignItems: "center" }}>
+                  <ExcelUploadButton
+                    file={file}
+                    onChange={handleFileChange}
+                    onError={showError}
+                    disabled={busy}
+                    readOnly={!!parsed}
+                    uploadTooltip={UPLOAD_HINT}
+                  />
+                </Box>
+
+                {!parsed && (
                   <CommonButton
-                    onClick={confirmAudit}
-                    disabled={!parsed || creating || unassignedCount > 0}
+                    onClick={handlePreview}
+                    disabled={!file || !!nameError || busy}
                   >
-                    {creating ? (
+                    {loading ? (
                       <CircularProgress size={20} color="inherit" />
                     ) : (
-                      "RELEASE AUDIT"
+                      "UPLOAD"
                     )}
                   </CommonButton>
-                </span>
-              </Tooltip>
+                )}
 
-              <Tooltip arrow title="Operator list (User IDs)">
-                <span>
-                  <CommonButton
-                    aria-label="Operator list"
-                    onClick={() => setOperatorsOpen(true)}
-                    sx={{ minWidth: 40, px: 1 }}
-                  >
-                    <Users size={18} />
-                  </CommonButton>
-                </span>
-              </Tooltip>
+                <CommonButton onClick={goBack} disabled={!parsed || creating}>
+                  BACK
+                </CommonButton>
+
+                <Tooltip
+                  arrow
+                  title={
+                    parsed && unassignedCount > 0
+                      ? `Assign an operator to every storage bin (${unassignedCount} left)`
+                      : ""
+                  }
+                >
+                  <span>
+                    <CommonButton
+                      onClick={confirmAudit}
+                      disabled={!parsed || creating || unassignedCount > 0}
+                    >
+                      {creating ? (
+                        <CircularProgress size={20} color="inherit" />
+                      ) : (
+                        "RELEASE AUDIT"
+                      )}
+                    </CommonButton>
+                  </span>
+                </Tooltip>
+
+                <Tooltip arrow title="Operator list (User IDs)">
+                  <span>
+                    <CommonButton
+                      aria-label="Operator list"
+                      onClick={() => setOperatorsOpen(true)}
+                      sx={{ minWidth: 40, px: 1 }}
+                    >
+                      <Users size={18} />
+                    </CommonButton>
+                  </span>
+                </Tooltip>
+              </Box>
+            </Paper>
+          }
+        >
+          {loading && (
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1.5 }}>
+              <CircularProgress size={18} />
+              <Typography variant="body2" color="text.secondary">
+                Reading the file and checking operators...
+              </Typography>
             </Box>
-          </Paper>
-        </Box>
+          )}
 
-        {loading && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1.5 }}>
-            <CircularProgress size={18} />
-            <Typography variant="body2" color="text.secondary">
-              Reading the file and checking operators...
-            </Typography>
+          {/* AUDIT PREVIEW */}
+          <Box sx={{ mt: 1.5 }}>
+            <BomAssignPreview
+              key={parsed ? "parsed" : "empty"}
+              rows={parsed?.rows ?? []}
+              disabled={!parsed}
+              assignments={assignments}
+              operators={operatorList}
+              operatorsLoading={operatorsLoading}
+              onAssign={assignBin}
+            />
           </Box>
-        )}
-
-        {/* AUDIT PREVIEW */}
-        <Box sx={{ mt: 1.5 }}>
-          <BomAssignPreview
-            key={parsed ? "parsed" : "empty"}
-            rows={parsed?.rows ?? []}
-            disabled={!parsed}
-            assignments={assignments}
-            operators={operatorList}
-            operatorsLoading={operatorsLoading}
-            onAssign={assignBin}
-          />
-        </Box>
+        </AuditCreationPreviewLayout>
 
         <OperatorListDialog
           open={operatorsOpen}

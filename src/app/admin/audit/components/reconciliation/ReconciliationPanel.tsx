@@ -458,8 +458,8 @@ export default function ReconciliationPanel({
       color: "warning",
     },
     { value: "EXTRA", label: "Extra", count: filteredCategoryCounts.EXTRA, color: "warning" },
-    { value: "DUPLICATE", label: "Duplicate", count: filteredCategoryCounts.DUPLICATE, color: "info" },
-    { value: "AMBIGUOUS", label: "Ambiguous", count: filteredCategoryCounts.AMBIGUOUS, color: "warning" },
+    // { value: "DUPLICATE", label: "Duplicate", count: filteredCategoryCounts.DUPLICATE, color: "info" },
+    // { value: "AMBIGUOUS", label: "Ambiguous", count: filteredCategoryCounts.AMBIGUOUS, color: "warning" },
     {
       value: "VALID",
       label: "Valid",
@@ -468,7 +468,7 @@ export default function ReconciliationPanel({
     },
   ] as const).filter(({ value }) =>
     location ? value !== "QUANTITY_MISMATCH" && value !== "EXCESS"
-      : value !== "EXTRA" && value !== "DUPLICATE" && value !== "AMBIGUOUS",
+      : value !== "EXTRA",
   );
 
   const selectedVariances = useMemo(
