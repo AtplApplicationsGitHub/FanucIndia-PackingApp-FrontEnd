@@ -26,7 +26,10 @@ import { X } from "lucide-react";
 import AuditStatusPill from "../shared/AuditStatusPill";
 
 import { formatDateTime } from "../../utils/reconLabels";
-import type { ReconLocationSummary, ReconUnknownBinRackSummary } from "../../types/reconciliation";
+import type {
+  ReconLocationSummary,
+  ReconUnknownBinRackSummary,
+} from "../../types/reconciliation";
 import type { AuditLocationUpload } from "../../types/auditDetail";
 
 type Props = {
@@ -111,7 +114,12 @@ const COLUMNS: Column[] = [
 const LOCATION_COLUMNS: Column[] = [
   COLUMNS[0],
   COLUMNS[1],
-  { label: "Master Barcode", width: "14%", align: "left", render: (l) => l.masterBarcode ?? "—" },
+  {
+    label: "Master Barcode",
+    width: "14%",
+    align: "left",
+    render: (l) => l.masterBarcode ?? "—",
+  },
   COLUMNS[2],
   { ...COLUMNS[3], label: "Expected SOs", width: "11%" },
   { ...COLUMNS[4], label: "Found", width: "8%" },
@@ -408,23 +416,40 @@ export default function LocationVarianceDialog({
 function UnknownBinReads({ racks }: { racks: ReconUnknownBinRackSummary[] }) {
   const [page, setPage] = useState(0);
   const perPage = 10;
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(racks.length / perPage) - 1));
-  const pageRows = racks.slice(currentPage * perPage, (currentPage + 1) * perPage);
+  const currentPage = Math.min(
+    page,
+    Math.max(0, Math.ceil(racks.length / perPage) - 1),
+  );
+  const pageRows = racks.slice(
+    currentPage * perPage,
+    (currentPage + 1) * perPage,
+  );
 
   return (
     <Box>
-      <TableContainer sx={{ border: 1, borderColor: "divider", borderRadius: 1.5 }}>
-        <Table size="small" aria-label="Unknown Bin Reads by Master Barcode" sx={{ minWidth: 410 }}>
+      <TableContainer
+        sx={{ border: 1, borderColor: "divider", borderRadius: 1.5 }}
+      >
+        <Table
+          size="small"
+          aria-label="Unknown Bin Reads by Master Barcode"
+          sx={{ minWidth: 410 }}
+        >
           <TableHead
             sx={{
               bgcolor: "primary.main",
-              "& .MuiTableCell-head": { color: "primary.contrastText", fontWeight: 700 },
+              "& .MuiTableCell-head": {
+                color: "primary.contrastText",
+                fontWeight: 700,
+              },
             }}
           >
             <TableRow>
               <TableCell>Master Barcode</TableCell>
               {["Extra", "Open", "Resolved"].map((label) => (
-                <TableCell key={label} align="right">{label}</TableCell>
+                <TableCell key={label} align="right">
+                  {label}
+                </TableCell>
               ))}
             </TableRow>
           </TableHead>
@@ -440,9 +465,18 @@ function UnknownBinReads({ racks }: { racks: ReconUnknownBinRackSummary[] }) {
             )}
             {pageRows.map((rack) => (
               <TableRow key={rack.masterBarcode} hover>
-                <TableCell component="th" scope="row">{rack.masterBarcode}</TableCell>
+                <TableCell component="th" scope="row">
+                  {rack.masterBarcode}
+                </TableCell>
                 <TableCell align="right">{rack.extra}</TableCell>
-                <TableCell align="right" sx={rack.openVariances > 0 ? { color: "error.main", fontWeight: 700 } : undefined}>
+                <TableCell
+                  align="right"
+                  sx={
+                    rack.openVariances > 0
+                      ? { color: "error.main", fontWeight: 700 }
+                      : undefined
+                  }
+                >
                   {rack.openVariances}
                 </TableCell>
                 <TableCell align="right">{rack.resolvedVariances}</TableCell>

@@ -180,7 +180,9 @@ export default function DiscrepancyReviewDialog({
                       <TableCell sx={{ width: "38%", fontWeight: 700 }}>
                         Expected (audit file)
                       </TableCell>
-                      <TableCell sx={{ width: "38%", fontWeight: 700 }}>Actual scanned</TableCell>
+                      <TableCell sx={{ width: "38%", fontWeight: 700 }}>
+                        Actual scanned
+                      </TableCell>
                     </>
                   )}
                 </TableRow>
@@ -189,12 +191,20 @@ export default function DiscrepancyReviewDialog({
                 <TableBody>
                   {[
                     ["Master Barcode", variance.masterBarcode],
-                    ["Storage Bin", variance.rackOnly ? "Unknown" : variance.storageBin],
+                    [
+                      "Storage Bin",
+                      variance.rackOnly ? "Unknown" : variance.storageBin,
+                    ],
                     ["Expected SO", variance.soNumber],
                     ["Expected YD", variance.ydNumber],
                     ["Scanned Code", variance.scannedCode],
                     ["Operator", variance.operatorName],
-                    ["Uploaded On", variance.locationCompletedAt ? formatDateTime(variance.locationCompletedAt) : null],
+                    [
+                      "Uploaded On",
+                      variance.locationCompletedAt
+                        ? formatDateTime(variance.locationCompletedAt)
+                        : null,
+                    ],
                   ].map(([label, value]) => (
                     <TableRow key={label}>
                       <TableCell sx={{ fontWeight: 600 }}>{label}</TableCell>
@@ -232,14 +242,16 @@ export default function DiscrepancyReviewDialog({
             </Table>
           </TableContainer>
 
-          {!locationAudit && <Box sx={{ mt: 2 }}>
-            <OperatorAuditEvidence
-              ydNumber={variance.ydNumber}
-              soNumber={variance.soNumber}
-              operatorRemarks={variance.operatorRemarks}
-              skipReason={variance.skipReason}
-            />
-          </Box>}
+          {!locationAudit && (
+            <Box sx={{ mt: 2 }}>
+              <OperatorAuditEvidence
+                ydNumber={variance.ydNumber}
+                soNumber={variance.soNumber}
+                operatorRemarks={variance.operatorRemarks}
+                skipReason={variance.skipReason}
+              />
+            </Box>
+          )}
           <Box sx={{ mt: 2 }}>
             {viewOnly ? (
               <Box

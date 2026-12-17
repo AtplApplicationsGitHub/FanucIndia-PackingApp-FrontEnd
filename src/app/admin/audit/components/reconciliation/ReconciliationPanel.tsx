@@ -39,7 +39,6 @@ import {
 } from "@mui/material";
 import {
   ClipboardCheck,
-  Download,
   Eye,
   MapPinned,
   Gauge,
@@ -59,17 +58,15 @@ import CommonButton from "@/common/components/CommonButton";
 import BulkReviewDialog from "./BulkReviewDialog";
 import DiscrepancyReviewDialog from "./DiscrepancyReviewDialog";
 import LocationVarianceDialog from "./LocationVarianceDialog";
-import ReconDetailStatCards from "./ReconDetailStatCards";
 import ReconMetricCard from "./ReconMetricCard";
 import AccuracyInfoCard from "./AccuracyInfoCard";
 import { IssueChip, VarianceStatusChip } from "./ReconChips";
-import { useDownloadBomReport } from "../../hooks/reconciliation/useDownloadBomReport";
+import { useDownloadAuditReport } from "../../hooks/reconciliation/useDownloadAuditReport";
 import { useReconciliationDetail } from "../../hooks/reconciliation/useReconciliationDetail";
 import { useReconciliationLines } from "../../hooks/reconciliation/useReconciliationLines";
 import {
   CATEGORY_ALL,
   CATEGORY_ALL_EXCEPT_VALID,
-  CATEGORY_DEFAULT,
   formatDateTime,
   isReviewable,
   toReviewable,
@@ -126,11 +123,8 @@ const EMPTY_RECON_DETAIL: ReconAuditDetail = {
 
 const NO_ROWS: AuditRow[] = [];
 
-// One layout for every status (assigned / in progress / reconciliation / closed):
-// the header, the rows and the empty state all read from this list, so the
-// columns keep the same width and the rows the same height in every state.
 const SELECT_COL_WIDTH = 44;
-const ROW_HEIGHT = 41;
+const ROW_HEIGHT = 40;
 
 const COLUMNS: {
   key: string;
@@ -181,14 +175,24 @@ type Props = {
   locationUploads?: AuditLocationUpload[] | null;
   headerCards?: ReactNode;
   onAuditStatusChange?: (status: string) => void;
-  /** true = not downloaded yet / type has no reconciliation: no API call, values show "—" (In Progress loads the uploaded data) */
   pending?: boolean;
-  /** Expected lines, known from the audit file even while pending */
   expectedLines?: number;
   onClosedAtChange?: (closedAt: string | null) => void;
   onClosedByNameChange?: (closedByName: string | null) => void;
 };
 
+// Defines which category filter should be there initially
+const getDefaultCategory = (status: string): ReconCategoryFilter => {
+  switch (status) {
+    case "ASSIGNED":
+    case "IN_PROGRESS":
+    case "CLOSED":
+      return CATEGORY_ALL;
+
+    default:
+      return CATEGORY_ALL_EXCEPT_VALID;
+  }
+};
 export default function ReconciliationPanel({
   auditType,
   auditId,
@@ -205,19 +209,15 @@ export default function ReconciliationPanel({
   const theme = useTheme();
   const location = auditType === "location";
   const fourthAxis = auditType === "free_stock";
-  const themed =
-    auditType === "bom" ||
-    auditType === "cycle_count" ||
-    location ||
-    fourthAxis;
+
   const columns = fourthAxis
     ? FOURTH_AXIS_COLUMNS
     : location
       ? LOCATION_COLUMNS
       : COLUMNS;
-  const compact = auditType === "cycle_count";
+  const isCycleCount = auditType === "cycle_count";
 
-  const localPending = pending && !compact && !fourthAxis;
+  const localPending = pending && !isCycleCount && !fourthAxis;
 
   const {
     detail: loadedDetail,
@@ -264,33 +264,8 @@ export default function ReconciliationPanel({
   const [search, setSearch] = useState("");
   const [binFilter, setBinFilter] = useState("ALL");
 
-  const getDefaultCategory = (
-    type: AuditType,
-    status: string,
-  ): ReconCategoryFilter => {
-    if (
-      type !== "bom" &&
-      type !== "cycle_count" &&
-      type !== "location" &&
-      type !== "free_stock"
-    ) {
-      return CATEGORY_DEFAULT;
-    }
-
-    switch (status) {
-      case "ASSIGNED":
-      case "IN_PROGRESS":
-      case "CLOSED":
-        return CATEGORY_ALL;
-
-      case "RECONCILIATION_PENDING":
-      default:
-        return CATEGORY_ALL_EXCEPT_VALID;
-    }
-  };
-
   const [issueFilter, setIssueFilter] = useState<ReconCategoryFilter>(() =>
-    getDefaultCategory(auditType, auditStatus),
+    getDefaultCategory(auditStatus),
   );
 
   const [statusFilter, setStatusFilter] = useState<ReconVarianceStatus | "ALL">(
@@ -313,12 +288,11 @@ export default function ReconciliationPanel({
   const [actionsAnchorEl, setActionsAnchorEl] = useState<HTMLElement | null>(
     null,
   );
-  const { downloadReport, loading: downloading } = useDownloadBomReport(
-    location ? "location" : compact ? "cycle_count" : "bom",
-  );
+  const { downloadReport, loading: downloading } =
+    useDownloadAuditReport(auditType);
 
   useEffect(() => {
-    setIssueFilter(getDefaultCategory(auditType, auditStatus));
+    setIssueFilter(getDefaultCategory(auditStatus));
     setSkippedOpen(false);
     setUnexpectedRemarks(null);
     setPage(0);
@@ -352,6 +326,7 @@ export default function ReconciliationPanel({
     },
   );
 
+  // Creates the list of storage bins for the filter dropdown
   const bins = useMemo(
     () =>
       localPending
@@ -360,7 +335,7 @@ export default function ReconciliationPanel({
     [localPending, pendingLines, detail],
   );
 
-  // Not downloaded yet: the audit file rows are filtered here (only search / bin apply - they have no category or status yet)
+  // Local filtering, as pending rows discrepancy categories or review statuses
   const localRows = useMemo(() => {
     if (!localPending) return [];
     if (issueFilter !== CATEGORY_ALL || statusFilter !== "ALL") return [];
@@ -395,8 +370,6 @@ export default function ReconciliationPanel({
   );
   const totalRows = localPending ? localRows.length : serverTotal;
 
-  // Full-audit counts, independent of the current category, search, status and page.
-  // The detail API already includes location-wise category totals; no extra API calls.
   const categoryCounts = useMemo(() => {
     const totals = (detail?.locations ?? []).reduce(
       (acc, location) => ({
@@ -563,6 +536,7 @@ export default function ReconciliationPanel({
   const reviewingLine = pageRows.find((v) => v.id === reviewId);
   const reviewing = reviewingLine ? toReviewable(reviewingLine) : null;
 
+  // Function to save a discrepancy review
   const handleSave = async (
     decision: ReconDecision,
     sapAction: ReconSapAction,
@@ -586,6 +560,7 @@ export default function ReconciliationPanel({
     }
   };
 
+  // Checkbox selection
   const pageIds = locked
     ? []
     : pageRows.filter((v) => isReviewable(v.issueType)).map((v) => v.id);
@@ -602,7 +577,7 @@ export default function ReconciliationPanel({
     setSelectedIds((prev) =>
       prev.includes(rowId) ? prev.filter((x) => x !== rowId) : [...prev, rowId],
     );
-
+  // Function to collect all selected discrepancy IDs
   const handleBulkSave = async (
     decision: ReconDecision,
     sapAction: ReconSapAction,
@@ -631,6 +606,7 @@ export default function ReconciliationPanel({
     }
   };
 
+  // Function to Close the Audit
   const handleClose = async () => {
     setClosing(true);
 
@@ -646,7 +622,7 @@ export default function ReconciliationPanel({
       setConfirmClose(false);
     }
   };
-
+  // Determines the action icon and tooltip
   const actionFor = (status: ReconVarianceStatus | null) => {
     if (isClosed) return { label: "View", icon: <Eye size={18} /> };
     if (status === "OPEN") {
@@ -658,138 +634,93 @@ export default function ReconciliationPanel({
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
       {/* Metrics */}
-      {themed ? (
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "repeat(1, minmax(0, 1fr))",
-              sm: "repeat(2, minmax(0, 1fr))",
-              md: "repeat(3, minmax(0, 1fr))",
-              lg: "repeat(8, minmax(0, 1fr))",
-            },
-            gridAutoRows: "1fr",
-            gap: 1.5,
-          }}
-        >
-          {headerCards}
-          <ReconMetricCard
-            compact={false}
-            title="Accuracy"
-            info={<AccuracyInfoCard location={location} />}
-            value={
-              detail.accuracy === null || pending
-                ? "—"
-                : `${Math.round(detail.accuracy)}%`
-            }
-            icon={<Gauge size={18} />}
-            caption={
-              detail.qtyAccuracy === null || pending
-                ? undefined
-                : `Qty ${Math.round(detail.qtyAccuracy)}%`
-            }
-            progress={pending ? 0 : (detail.accuracy ?? 0)}
-            progressColor={
-              detail.accuracy === null
-                ? "primary"
-                : detail.accuracy >= 98
-                  ? "success"
-                  : detail.accuracy >= 95
-                    ? "warning"
-                    : "error"
-            }
-          />
-          <ReconMetricCard
-            compact={false}
-            title="Resolved"
-            value={
-              pending
-                ? "—"
-                : `${detail.resolvedVariances} / ${detail.totalVariances}`
-            }
-            icon={<ListChecks size={18} />}
-            progress={
-              pending
-                ? 0
-                : detail.totalVariances
-                  ? (detail.resolvedVariances / detail.totalVariances) * 100
-                  : 100
-            }
-            progressColor="success"
-            caption={pending ? undefined : `${detail.openVariances} open`}
-          />
-          <ReconMetricCard
-            compact={false}
-            title={
-              fourthAxis
-                ? "Classification Wise Variance"
-                : "Location Wise Variance"
-            }
-            value={
-              fourthAxis
-                ? `${detail.classificationSummary?.length ?? 0} Groups`
-                : pending
-                  ? `${locationUploads?.length ?? 0} Locations`
-                  : `${detail.locations.length} ${
-                      detail.locations.length === 1 ? "Location" : "Locations"
-                    }`
-            }
-            icon={<MapPinned size={18} />}
-            onClick={() => setLocationsOpen(true)}
-          />
-
-          <ReconMetricCard
-            compact={false}
-            title={location ? "Expected Orders" : "Expected"}
-            value={categoryCounts.expected}
-            icon={<Package size={18} />}
-          />
-          <ReconMetricCard
-            compact={false}
-            title={location ? "Scanned Codes" : "Scanned"}
-            value={categoryCounts.scanned}
-            icon={<ScanLine size={18} />}
-          />
-        </Box>
-      ) : (
-        <ReconDetailStatCards
-          fourthAxis={fourthAxis}
-          expected={
-            fourthAxis
-              ? detail.auditExpectedComponents
-              : pending
-                ? expectedLines
-                : detail.expectedComponents
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "repeat(1, minmax(0, 1fr))",
+            sm: "repeat(2, minmax(0, 1fr))",
+            md: "repeat(3, minmax(0, 1fr))",
+            lg: "repeat(8, minmax(0, 1fr))",
+          },
+          gridAutoRows: "1fr",
+          gap: 1.5,
+        }}
+      >
+        {headerCards}
+        <ReconMetricCard
+          title="Accuracy"
+          info={<AccuracyInfoCard location={location} />}
+          value={
+            detail.accuracy === null || pending
+              ? "—"
+              : `${Math.round(detail.accuracy)}%`
           }
-          metrics={
-            pending || (fourthAxis && detail.reviewStatus === "AWAITING_UPLOAD")
-              ? null
-              : {
-                  scanned: detail?.scannedComponents ?? 0,
-                  matched: detail.matchedComponents,
-                  totalVariances: detail.totalVariances,
-                  openVariances: detail.openVariances,
-                  accuracy: detail.accuracy,
-                  qtyAccuracy: detail.qtyAccuracy,
-                  partial: detail.partial,
-                  auditExpected: detail.auditExpectedComponents,
-                }
+          icon={<Gauge size={18} />}
+          caption={
+            detail.qtyAccuracy === null || pending
+              ? undefined
+              : `Qty ${Math.round(detail.qtyAccuracy)}%`
           }
-          extraCard={
-            <ReconMetricCard
-              compact={false}
-              title="Location Wise Variance"
-              value={
-                pending
-                  ? "—"
-                  : `${detail.locations.length} ${detail.locations.length === 1 ? "Location" : "Locations"}`
-              }
-              icon={<MapPinned size={18} />}
-              onClick={pending ? undefined : () => setLocationsOpen(true)}
-            />
+          progress={pending ? 0 : (detail.accuracy ?? 0)}
+          progressColor={
+            detail.accuracy === null
+              ? "primary"
+              : detail.accuracy >= 98
+                ? "success"
+                : detail.accuracy >= 95
+                  ? "warning"
+                  : "error"
           }
         />
-      )}
+        <ReconMetricCard
+          title="Resolved"
+          value={
+            pending
+              ? "—"
+              : `${detail.resolvedVariances} / ${detail.totalVariances}`
+          }
+          icon={<ListChecks size={18} />}
+          progress={
+            pending
+              ? 0
+              : detail.totalVariances
+                ? (detail.resolvedVariances / detail.totalVariances) * 100
+                : 100
+          }
+          progressColor="success"
+          caption={pending ? undefined : `${detail.openVariances} open`}
+        />
+        <ReconMetricCard
+          title={
+            fourthAxis
+              ? "Classification Wise Variance"
+              : "Location Wise Variance"
+          }
+          value={
+            fourthAxis
+              ? `${detail.classificationSummary?.length ?? 0} Groups`
+              : pending
+                ? `${locationUploads?.length ?? 0} Locations`
+                : `${detail.locations.length} ${
+                    detail.locations.length === 1 ? "Location" : "Locations"
+                  }`
+          }
+          icon={<MapPinned size={18} />}
+          onClick={() => setLocationsOpen(true)}
+        />
+
+        <ReconMetricCard
+          title={location ? "Expected Orders" : "Expected"}
+          value={categoryCounts.expected}
+          icon={<Package size={18} />}
+        />
+        <ReconMetricCard
+          title={location ? "Scanned Codes" : "Scanned"}
+          value={categoryCounts.scanned}
+          icon={<ScanLine size={18} />}
+        />
+      </Box>
 
       {location && detail.partial && (
         <Alert severity="info">
@@ -815,7 +746,7 @@ export default function ReconciliationPanel({
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
-            gap: themed ? 1 : 1.5,
+            gap: 1,
             width: "100%",
             minWidth: 0,
             px: 1.5,
@@ -828,7 +759,7 @@ export default function ReconciliationPanel({
               display: "flex",
               alignItems: "center",
               flexWrap: "wrap",
-              gap: themed ? 0.9 : 1,
+              gap: 0.9,
               minWidth: 0,
               flex: 1,
             }}
@@ -838,9 +769,9 @@ export default function ReconciliationPanel({
                 p: "2px 4px",
                 display: "flex",
                 alignItems: "center",
-                width: themed ? 230 : { xs: "100%", sm: 230 },
-                flex: themed ? "0 0 230px" : undefined,
-                minWidth: themed ? 230 : undefined,
+                width: 230,
+                flex: "0 0 230px",
+                minWidth: 230,
                 border: 1,
                 borderColor: (t) =>
                   t.palette.mode === "dark"
@@ -881,15 +812,7 @@ export default function ReconciliationPanel({
                 />
               )}
             </Box>
-
-            <FormControl
-              size="small"
-              sx={
-                themed
-                  ? { flex: "0 0 115px", minWidth: 115 }
-                  : { minWidth: 100 }
-              }
-            >
+            <FormControl size="small" sx={{ flex: "0 0 115px", minWidth: 115 }}>
               <Select
                 value={binFilter}
                 onChange={(e) => {
@@ -926,118 +849,25 @@ export default function ReconciliationPanel({
                 )}
               </Select>
             </FormControl>
-
-            {themed ? (
-              <>
-                <FormControl
-                  size="small"
-                  sx={{ flex: "0 0 135px", minWidth: 135 }}
-                >
-                  <Select
-                    value={statusFilter}
-                    onChange={(e) => {
-                      setStatusFilter(
-                        e.target.value as ReconVarianceStatus | "ALL",
-                      );
-                      setPage(0);
-                    }}
-                    inputProps={{ "aria-label": "Discrepancy status filter" }}
-                  >
-                    <MenuItem value="ALL">All statuses</MenuItem>
-                    <MenuItem value="OPEN">Open</MenuItem>
-                    <MenuItem value="RESOLVED">Resolved</MenuItem>
-                  </Select>
-                </FormControl>
-              </>
-            ) : (
-              <>
-                <FormControl size="small" sx={{ minWidth: 190 }}>
-                  <Select
-                    value={issueFilter}
-                    onChange={(e) => {
-                      setIssueFilter(e.target.value as ReconCategoryFilter);
-                      setPage(0);
-                    }}
-                    inputProps={{ "aria-label": "Category filter" }}
-                  >
-                    {fourthAxis ? (
-                      categoryPills.map((item) => (
-                        <MenuItem key={item.value} value={item.value}>
-                          {item.label} ({item.count})
-                        </MenuItem>
-                      ))
-                    ) : (
-                      <>
-                        <MenuItem value={CATEGORY_ALL}>All Categories</MenuItem>
-
-                        <MenuItem value={CATEGORY_ALL_EXCEPT_VALID}>
-                          All Except Valid
-                        </MenuItem>
-
-                        {(
-                          [
-                            "QUANTITY_MISMATCH",
-                            "MISSING",
-                            "EXCESS",
-                            "VALID",
-                          ] as const
-                        ).map((t) => (
-                          <MenuItem key={t} value={t}>
-                            {
-                              {
-                                QUANTITY_MISMATCH: "Mismatch",
-                                MISSING: "Missing",
-                                EXCESS: "Unexpected",
-                                VALID: "Valid",
-                              }[t]
-                            }
-                          </MenuItem>
-                        ))}
-                      </>
-                    )}{" "}
-                    <MenuItem value={CATEGORY_ALL_EXCEPT_VALID}>
-                      {"All Except Valid"}
-                    </MenuItem>
-                    {(
-                      [
-                        "QUANTITY_MISMATCH",
-                        "MISSING",
-                        "EXCESS",
-                        "VALID",
-                      ] as const
-                    ).map((t) => (
-                      <MenuItem key={t} value={t}>
-                        {
-                          {
-                            QUANTITY_MISMATCH: "Mismatch",
-                            MISSING: "Missing",
-                            EXCESS: "Unexpected",
-                            VALID: "Valid",
-                          }[t]
-                        }
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                <FormControl size="small" sx={{ minWidth: 130 }}>
-                  <Select
-                    value={statusFilter}
-                    onChange={(e) => {
-                      setStatusFilter(
-                        e.target.value as ReconVarianceStatus | "ALL",
-                      );
-                      setPage(0);
-                    }}
-                    inputProps={{ "aria-label": "Discrepancy status filter" }}
-                  >
-                    <MenuItem value="ALL">All statuses</MenuItem>
-                    <MenuItem value="OPEN">Open</MenuItem>
-                    <MenuItem value="RESOLVED">Resolved</MenuItem>
-                  </Select>
-                </FormControl>
-              </>
-            )}
-            {themed && !location && !fourthAxis && (
+            <FormControl size="small" sx={{ flex: "0 0 135px", minWidth: 135 }}>
+              <Select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(
+                    e.target.value as ReconVarianceStatus | "ALL",
+                  );
+                  setPage(0);
+                }}
+                inputProps={{
+                  "aria-label": "Discrepancy status filter",
+                }}
+              >
+                <MenuItem value="ALL">All statuses</MenuItem>
+                <MenuItem value="OPEN">Open</MenuItem>
+                <MenuItem value="RESOLVED">Resolved</MenuItem>
+              </Select>
+            </FormControl>
+            {!location && !fourthAxis && (
               <Chip
                 size="small"
                 label={`Skipped (${skippedLocations.length})`}
@@ -1066,114 +896,111 @@ export default function ReconciliationPanel({
               flexShrink: 0,
             }}
           >
-            {themed && (
-              <FormControl
-                size="small"
-                sx={{
-                  display: { xs: "flex", xl: "none" },
-                  minWidth: 170,
-                  maxWidth: "100%",
+            <FormControl
+              size="small"
+              sx={{
+                display: { xs: "flex", xl: "none" },
+                minWidth: 170,
+                maxWidth: "100%",
+              }}
+            >
+              <Select
+                value={issueFilter}
+                onChange={(event) => {
+                  setIssueFilter(event.target.value as ReconCategoryFilter);
+                  setPage(0);
                 }}
-              >
-                <Select
-                  value={issueFilter}
-                  onChange={(event) => {
-                    setIssueFilter(event.target.value as ReconCategoryFilter);
-                    setPage(0);
-                  }}
-                  renderValue={(value) => {
-                    const selected = categoryPills.find(
-                      (item) => item.value === value,
-                    );
-                    return selected
-                      ? `${selected.label} (${selected.count})`
-                      : "Categories";
-                  }}
-                  inputProps={{ "aria-label": "Category filter" }}
-                  sx={{ height: 36, fontSize: 13, fontWeight: 600 }}
-                >
-                  {categoryPills.map((item) => (
-                    <MenuItem key={item.value} value={item.value}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: 3,
-                          width: "100%",
-                        }}
-                      >
-                        <Typography variant="body2">{item.label}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {item.count}
-                        </Typography>
-                      </Box>
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
-            {themed && (
-              <Box
-                role="group"
-                aria-label="Category filters"
-                sx={{
-                  display: { xs: "none", xl: "flex" },
-                  alignItems: "center",
-                  gap: 0.8,
-                  flex: "0 0 auto",
-                  minWidth: 0,
-                  whiteSpace: "nowrap",
-                  flexWrap: compact ? "wrap" : "nowrap",
-                }}
-              >
-                {categoryPills.map((item) => {
-                  const selected = issueFilter === item.value;
-                  return (
-                    <Chip
-                      key={item.value}
-                      size="small"
-                      label={`${item.label} (${item.count})`}
-                      color={
-                        item.value === CATEGORY_ALL ||
-                        item.value === CATEGORY_ALL_EXCEPT_VALID
-                          ? undefined
-                          : item.color
-                      }
-                      variant={selected ? "filled" : "outlined"}
-                      clickable
-                      onClick={() => {
-                        setIssueFilter(item.value);
-                        setPage(0);
-                      }}
-                      aria-pressed={selected}
-                      sx={{
-                        height: 30,
-                        fontWeight: selected ? 700 : 500,
-                        fontSize: "clamp(11px, 0.86vw, 13px)",
-                        "& .MuiChip-label": { px: 1 },
-                        ...(item.value === CATEGORY_ALL && {
-                          bgcolor: selected ? "#D4A017" : "transparent",
-                          color: selected ? "#FFFFFF" : "#9A7100",
-                          borderColor: "#D4A017",
-                          "&:hover": {
-                            bgcolor: selected ? "#BE8D12" : "#FFF3CD",
-                          },
-                        }),
-                        ...(item.value === CATEGORY_ALL_EXCEPT_VALID && {
-                          bgcolor: selected ? "#7B1FA2" : "transparent",
-                          color: selected ? "#FFFFFF" : "#7B1FA2",
-                          borderColor: "#7B1FA2",
-                          "&:hover": {
-                            bgcolor: selected ? "#6A1B9A" : "#F3E5F5",
-                          },
-                        }),
-                      }}
-                    />
+                renderValue={(value) => {
+                  const selected = categoryPills.find(
+                    (item) => item.value === value,
                   );
-                })}
-              </Box>
-            )}
+                  return selected
+                    ? `${selected.label} (${selected.count})`
+                    : "Categories";
+                }}
+                inputProps={{ "aria-label": "Category filter" }}
+                sx={{ height: 36, fontSize: 13, fontWeight: 600 }}
+              >
+                {categoryPills.map((item) => (
+                  <MenuItem key={item.value} value={item.value}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 3,
+                        width: "100%",
+                      }}
+                    >
+                      <Typography variant="body2">{item.label}</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {item.count}
+                      </Typography>
+                    </Box>
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Box
+              role="group"
+              aria-label="Category filters"
+              sx={{
+                display: { xs: "none", xl: "flex" },
+                alignItems: "center",
+                gap: 0.8,
+                flex: "0 0 auto",
+                minWidth: 0,
+                whiteSpace: "nowrap",
+                flexWrap: isCycleCount ? "wrap" : "nowrap",
+              }}
+            >
+              {categoryPills.map((item) => {
+                const selected = issueFilter === item.value;
+                return (
+                  <Chip
+                    key={item.value}
+                    size="small"
+                    label={`${item.label} (${item.count})`}
+                    color={
+                      item.value === CATEGORY_ALL ||
+                      item.value === CATEGORY_ALL_EXCEPT_VALID
+                        ? undefined
+                        : item.color
+                    }
+                    variant={selected ? "filled" : "outlined"}
+                    clickable
+                    onClick={() => {
+                      setIssueFilter(item.value);
+                      setPage(0);
+                    }}
+                    aria-pressed={selected}
+                    sx={{
+                      height: 30,
+                      fontWeight: selected ? 700 : 500,
+                      fontSize: "clamp(11px, 0.86vw, 13px)",
+                      "& .MuiChip-label": { px: 1 },
+                      ...(item.value === CATEGORY_ALL && {
+                        bgcolor: selected ? "#D4A017" : "transparent",
+                        color: selected ? "#FFFFFF" : "#9A7100",
+                        borderColor: "#D4A017",
+                        "&:hover": {
+                          bgcolor: selected ? "#BE8D12" : "#FFF3CD",
+                        },
+                      }),
+                      ...(item.value === CATEGORY_ALL_EXCEPT_VALID && {
+                        bgcolor: selected ? "#7B1FA2" : "transparent",
+                        color: selected ? "#FFFFFF" : "#7B1FA2",
+                        borderColor: "#7B1FA2",
+                        "&:hover": {
+                          bgcolor: selected ? "#6A1B9A" : "#F3E5F5",
+                        },
+                      }),
+                    }}
+                  />
+                );
+              })}
+            </Box>
+
             <Tooltip title="Actions">
               <IconButton
                 aria-label="Discrepancy actions"

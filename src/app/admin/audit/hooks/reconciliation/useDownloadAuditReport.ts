@@ -3,20 +3,21 @@
 import { useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import { getBomAuditError } from "../../utils/getBomAuditError";
+import type { AuditType } from "../../types/audit";
+const REPORT_ENDPOINTS = {
+  bom: API.BOM_AUDIT.REPORT,
+  cycle_count: API.CYCLE_COUNT.REPORT,
+  location: API.AUDIT.RECONCILIATION.LOCATION_REPORT,
+  free_stock: API.AUDIT.RECONCILIATION.FOURTH_AXIS_REPORT,
+} satisfies Record<AuditType, (id: number) => string>;
 
-export function useDownloadBomReport(auditType: "bom" | "cycle_count" | "location" = "bom") {
+export function useDownloadAuditReport(auditType: AuditType = "bom") {
   const [loading, setLoading] = useState(false);
 
   const downloadReport = async (auditId: number, auditNo: string) => {
     setLoading(true);
     try {
-      const res = await fetchWithAuth(
-        auditType === "cycle_count"
-          ? API.CYCLE_COUNT.REPORT(auditId)
-          : auditType === "location"
-            ? API.AUDIT.RECONCILIATION.LOCATION_REPORT(auditId)
-            : API.BOM_AUDIT.REPORT(auditId),
-      );
+      const res = await fetchWithAuth(REPORT_ENDPOINTS[auditType](auditId));
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
         throw new Error(

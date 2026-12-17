@@ -4,7 +4,11 @@ import { useState, type MouseEvent } from "react";
 import { Box, IconButton, Popover, Typography } from "@mui/material";
 import { Info } from "lucide-react";
 
-export default function AccuracyInfoCard({ location = false }: { location?: boolean }) {
+export default function AccuracyInfoCard({
+  location = false,
+}: {
+  location?: boolean;
+}) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const open = Boolean(anchor);
   const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
@@ -59,8 +63,8 @@ export default function AccuracyInfoCard({ location = false }: { location?: bool
                 max(0, 1 − Wrong pieces ÷ Expected pieces) × 100
               </Typography>
               <Typography variant="body2" sx={{ mt: 0.5 }}>
-                Wrong pieces = sum of the absolute difference between scanned and
-                expected quantities, including unexpected pieces.
+                Wrong pieces = sum of the absolute difference between scanned
+                and expected quantities, including unexpected pieces.
               </Typography>
             </>
           )}

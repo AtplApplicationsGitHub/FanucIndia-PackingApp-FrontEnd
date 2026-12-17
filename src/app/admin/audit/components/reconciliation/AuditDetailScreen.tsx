@@ -40,12 +40,16 @@ function PlanningAuditDetail({
   auditId: number;
 }) {
   const router = useRouter();
-  const { view, loading, error } = useAuditDetailView(auditType, auditId);
+  const isValidAuditId = Number.isInteger(auditId) && auditId > 0;
+  const { view, loading, error } = useAuditDetailView(
+    auditType,
+    isValidAuditId ? auditId : null,
+  );
 
   const backToPlanning = () => router.push(planningRoute(auditType));
 
   // Check for invalid auditId or loading state
-  if (!Number.isInteger(auditId) || auditId <= 0) {
+  if (!isValidAuditId) {
     return <ErrorState message="Invalid audit." onBack={backToPlanning} />;
   }
 
@@ -80,10 +84,10 @@ function ErrorState({
 }) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <Alert severity="error">{message}</Alert>
       <CommonButton sx={{ alignSelf: "flex-start" }} onClick={onBack}>
         BACK TO PLANNING
       </CommonButton>
+      <Alert severity="error">{message}</Alert>
     </Box>
   );
 }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import { getBomAuditError } from "../../utils/getBomAuditError";
-import { cycleCountListRow } from "../../utils/cycleCountView";
+import { cycleCountListRow } from "../../utils/cycleCountAuditView";
 import type { CycleCountAuditListItem } from "../../types/cycleCount";
 import { AUDIT_TYPE_API } from "../../utils/auditLabels";
 import {

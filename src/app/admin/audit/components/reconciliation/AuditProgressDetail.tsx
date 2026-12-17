@@ -6,22 +6,16 @@ import {
   CalendarPlus,
   ChevronRight,
   Download,
-  FileSpreadsheet,
   Flag,
   Layers,
-  MapPin,
-  Package,
   Send,
   UserCheck,
   CheckCircle2,
 } from "lucide-react";
 import AuditTimeline, { type AuditTimelineStep } from "./AuditTimeline";
 import ReconciliationPanel from "./ReconciliationPanel";
-import AuditStatusPill from "../shared/AuditStatusPill";
-import AuditTableDialog from "../shared/AuditTableDialog";
 import { AUDIT_LABELS } from "../../utils/auditLabels";
 import { auditStatusColor, auditStatusLabel } from "../../utils/auditStatus";
-import { formatDateTime } from "../../utils/reconLabels";
 import type { AuditType } from "../../types/audit";
 import type { AuditDetailView } from "../../types/auditDetail";
 type Props = {
@@ -35,17 +29,7 @@ export default function AuditProgressDetail({
   auditId,
   view,
 }: Props) {
-  const themed =
-    auditType === "bom" ||
-    auditType === "cycle_count" ||
-    auditType === "location" ||
-    auditType === "free_stock";
-  const compact = false;
-  const [uploadsOpen, setUploadsOpen] = useState(false);
   const [status, setStatus] = useState(view.status);
-  const awaitingUpload = status === "ASSIGNED" || status === "IN_PROGRESS";
-  const uploads = awaitingUpload ? view.locationUploads : null;
-  const uploadedCount = uploads?.filter((l) => l.uploadedAt).length ?? 0;
   const [closedAt, setClosedAt] = useState<string | null>(null);
   const [closedByName, setClosedByName] = useState<string | null>(null);
   const steps: AuditTimelineStep[] = [
@@ -105,99 +89,11 @@ export default function AuditProgressDetail({
       }}
     >
       <AuditTimeline steps={steps} />
-      {!themed && (
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "repeat(1, minmax(0, 1fr))",
-              sm: "repeat(2, minmax(0, 1fr))",
-              md: "repeat(3, minmax(0, 1fr))",
-              lg: "repeat(6, minmax(0, 1fr))",
-            },
-            gap: 1.5,
-          }}
-        >
-          <InfoCard icon={<Layers size={18} />} label={view.auditNo}>
-            <Typography
-              title={view.auditName}
-              noWrap
-              sx={{
-                fontSize: compact ? 12 : 14,
-                fontWeight: 700,
-                lineHeight: 1.4,
-              }}
-            >
-              {view.auditName}
-            </Typography>
-            <Typography
-              title={AUDIT_LABELS[auditType]}
-              noWrap
-              sx={{
-                fontSize: 12,
-                color: "text.secondary",
-                lineHeight: 1.3,
-              }}
-            >
-              {AUDIT_LABELS[auditType]}
-            </Typography>
-          </InfoCard>
-          <InfoCard icon={<Activity size={18} />} label="Status">
-            <Chip
-              size="small"
-              label={auditStatusLabel(status)}
-              color={auditStatusColor(status)}
-              sx={{ fontWeight: 700, height: 22 }}
-            />
-          </InfoCard>
-          <InfoCard
-            icon={<FileSpreadsheet size={18} />}
-            label="File Name"
-            value={view.sourceFile || EMPTY}
-          />
-          <InfoCard
-            icon={<UserCheck size={18} />}
-            label="Operator Name"
-            value={view.operatorName || EMPTY}
-          />
-          {uploads ? (
-            <InfoCard
-              icon={<MapPin size={18} />}
-              label="Total Locations"
-              value={`${view.totalLocations} · ${uploadedCount} uploaded`}
-              onClick={() => setUploadsOpen(true)}
-            />
-          ) : (
-            <InfoCard
-              icon={<MapPin size={18} />}
-              label="Total Locations"
-              value={view.totalLocations}
-            />
-          )}
-          <InfoCard
-            icon={<Package size={18} />}
-            label={view.itemsLabel}
-            value={view.totalItems}
-          />
-          {view.extraFields.map((field) => (
-            <InfoCard
-              key={field.label}
-              icon={<Layers size={18} />}
-              label={field.label}
-              value={field.value || EMPTY}
-            />
-          ))}
-        </Box>
-      )}
       <ReconciliationPanel
         auditType={auditType}
         auditId={auditId}
         auditStatus={status}
-        pending={
-          auditType === "free_stock"
-            ? status === "ASSIGNED"
-            : !themed || status === "ASSIGNED"
-        }
+        pending={status === "ASSIGNED"}
         expectedLines={view.totalItems}
         onAuditStatusChange={setStatus}
         onClosedAtChange={setClosedAt}
@@ -205,112 +101,68 @@ export default function AuditProgressDetail({
         pendingRows={view.rows}
         locationUploads={view.locationUploads}
         headerCards={
-          themed ? (
-            <>
-              <InfoCard
-                compact={compact}
-                icon={<Layers size={18} />}
-                label={view.auditNo}
+          <>
+            <InfoCard icon={<Layers size={18} />} label={view.auditNo}>
+              <Typography
+                title={view.auditName}
+                noWrap
+                sx={{
+                  fontSize: 14,
+                  fontWeight: 700,
+                  lineHeight: 1.4,
+                }}
               >
-                <Typography
-                  title={view.auditName}
-                  noWrap
-                  sx={{
-                    fontSize: compact ? 12 : 14,
-                    fontWeight: 700,
-                    lineHeight: 1.4,
-                  }}
-                >
-                  {view.auditName}
-                </Typography>
-                <Typography
-                  title={AUDIT_LABELS[auditType]}
-                  noWrap
-                  sx={{
-                    fontSize: compact ? 10 : 12,
-                    color: "text.secondary",
+                {view.auditName}
+              </Typography>
+              <Typography
+                title={AUDIT_LABELS[auditType]}
+                noWrap
+                sx={{
+                  fontSize: 12,
+                  color: "text.secondary",
+                  lineHeight: 1.3,
+                }}
+              >
+                {AUDIT_LABELS[auditType]}
+              </Typography>
+            </InfoCard>
+            <InfoCard icon={<Activity size={18} />} label="Status">
+              <Chip
+                size="small"
+                label={auditStatusLabel(status)}
+                color={auditStatusColor(status)}
+                sx={{
+                  fontWeight: 700,
+                  fontSize:
+                    status === "RECONCILIATION_PENDING" ? 10 : undefined,
+                  height: "auto",
+                  minHeight: 22,
+                  maxWidth: "100%",
+                  "& .MuiChip-label": {
+                    whiteSpace: "normal",
+                    overflow: "visible",
+                    textOverflow: "clip",
+                    textAlign: "center",
                     lineHeight: 1.3,
-                  }}
-                >
-                  {AUDIT_LABELS[auditType]}
-                </Typography>
-              </InfoCard>
-              <InfoCard
-                compact={compact}
-                icon={<Activity size={18} />}
-                label="Status"
-              >
-                <Chip
-                  size="small"
-                  label={auditStatusLabel(status)}
-                  color={auditStatusColor(status)}
-                  sx={{
-                    fontWeight: 700,
-                    fontSize: compact
-                      ? 10
-                      : status === "RECONCILIATION_PENDING"
-                        ? 10
-                        : undefined,
-                    height: "auto",
-                    minHeight: 22,
-                    maxWidth: "100%",
-                    "& .MuiChip-label": {
-                      whiteSpace: "normal",
-                      overflow: "visible",
-                      textOverflow: "clip",
-                      textAlign: "center",
-                      lineHeight: 1.3,
-                      overflowWrap: "anywhere",
-                      px: 0.75,
-                      py: 0.4,
-                    },
-                  }}
-                />
-              </InfoCard>
-              <InfoCard
-                compact={compact}
-                icon={<UserCheck size={18} />}
-                label="Operator Name"
-                value={view.operatorName || EMPTY}
+                    overflowWrap: "anywhere",
+                    px: 0.75,
+                    py: 0.4,
+                  },
+                }}
               />
-            </>
-          ) : undefined
+            </InfoCard>
+            <InfoCard
+              icon={<UserCheck size={18} />}
+              label="Operator Name"
+              value={view.operatorName || EMPTY}
+            />
+          </>
         }
       />
-      {!themed && uploads && (
-        <AuditTableDialog
-          open={uploadsOpen}
-          title={`LOCATION UPLOAD STATUS (${uploadedCount} / ${uploads.length})`}
-          width={680}
-          columns={[
-            { label: "Storage Bin" },
-            { label: "Materials", align: "right" },
-            { label: "Status", align: "center" },
-            { label: "Uploaded On" },
-          ]}
-          rows={uploads.map((l) => [
-            l.storageBin,
-            l.expectedMaterials,
-            <AuditStatusPill
-              key="status"
-              label={l.uploadedAt ? "Uploaded" : "Pending"}
-              color={l.uploadedAt ? "success" : "warning"}
-            />,
-            <Box
-              key="uploadedOn"
-              component="span"
-              sx={{ whiteSpace: "nowrap" }}
-            >
-              {l.uploadedAt ? formatDateTime(l.uploadedAt) : EMPTY}
-            </Box>,
-          ])}
-          emptyText="No locations found."
-          onClose={() => setUploadsOpen(false)}
-        />
-      )}
     </Box>
   );
 }
+
 // Infocard component for displaying audit details in a card format
 function InfoCard({
   icon,
