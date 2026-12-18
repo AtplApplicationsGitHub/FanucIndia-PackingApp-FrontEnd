@@ -22,15 +22,15 @@ import {
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { LockOpen, Users } from "lucide-react";
-import { getFreeStockTableColumns } from "../../../utils/free-stock/freeStockColumns";
+import { getFreeStockTableColumns } from "../../../../utils/free-stock/freeStockColumns";
 import type {
   FreeStockFilters,
   FreeStockRole,
   FreeStockRow,
-} from "../../../types/freeStock";
-import { stockCell } from "../../../utils/free-stock/freeStockFormat";
-import { useFreeStockPreviewActivity } from "../../../hooks/free-stock/useFreeStockPreviewActivity";
-import AuditStatusPill from "../../shared/AuditStatusPill";
+} from "../../../../types/freeStock";
+import { stockCell } from "../../../../utils/free-stock/freeStockFormat";
+import { useFreeStockPreviewActivity } from "../../../../hooks/free-stock/useFreeStockPreviewActivity";
+import AuditStatusPill from "../../../shared/AuditStatusPill";
 
 type Props = {
   role: FreeStockRole;

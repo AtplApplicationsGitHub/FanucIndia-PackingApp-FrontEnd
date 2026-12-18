@@ -39,7 +39,7 @@ import type {
   FreeStockRow,
   FreeStockReservedDays,
   FreeStockZone,
-} from "../../../types/freeStock";
+} from "../../../../types/freeStock";
 
 type Props = {
   admin: boolean;

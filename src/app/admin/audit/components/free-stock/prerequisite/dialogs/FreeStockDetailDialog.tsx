@@ -3,21 +3,21 @@ import { useEffect, useState } from "react";
 import { Alert, Box, Typography } from "@mui/material";
 import type { ChipProps } from "@mui/material";
 import { formatDateTimeIST } from "@/common/utils/dateTime";
-import { FREE_STOCK_COLUMNS } from "../../../utils/free-stock/freeStockColumns";
+import { FREE_STOCK_COLUMNS } from "../../../../utils/free-stock/freeStockColumns";
 import type {
   FreeStockHistory,
   FreeStockPagination as Pagination,
   FreeStockRole,
   FreeStockRow,
-} from "../../../types/freeStock";
-import { freeStockApi } from "../../../services/freeStock.service";
-import { stockCell } from "../../../utils/free-stock/freeStockFormat";
-import AuditStatusPill from "../../shared/AuditStatusPill";
-import FreeStockError from "./FreeStockError";
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockDataTable from "./FreeStockDataTable";
-import type { FreeStockDataColumn } from "./FreeStockDataTable";
-import FreeStockMetricCard from "./FreeStockMetricCard";
+} from "../../../../types/freeStock";
+import { freeStockApi } from "../../../../services/freeStock.service";
+import { stockCell } from "../../../../utils/free-stock/freeStockFormat";
+import AuditStatusPill from "../../../shared/AuditStatusPill";
+import FreeStockError from "../shared/FreeStockError";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockDataTable from "../shared/FreeStockDataTable";
+import type { FreeStockDataColumn } from "../shared/FreeStockDataTable";
+import FreeStockMetricCard from "../shared/FreeStockMetricCard";
 const statusMeta = (
   status: string,
 ): { label: string; color: ChipProps["color"] } =>

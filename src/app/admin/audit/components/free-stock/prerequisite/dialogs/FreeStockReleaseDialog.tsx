@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Box, Typography } from "@mui/material";
 
 import CommonButton from "@/common/components/CommonButton";
-import { freeStockApi } from "../../../services/freeStock.service";
+import { freeStockApi } from "../../../../services/freeStock.service";
 
-import FreeStockError from "./FreeStockError";
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockDataTable from "./FreeStockDataTable";
+import FreeStockError from "../shared/FreeStockError";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockDataTable from "../shared/FreeStockDataTable";
 import { formatDateIST } from "@/common/utils/dateTime";
-import type { FreeStockRole, FreeStockRow } from "../../../types/freeStock";
+import type { FreeStockRole, FreeStockRow } from "../../../../types/freeStock";
 const PAGE_SIZE = 5;
 
 export default function FreeStockReleaseDialog({

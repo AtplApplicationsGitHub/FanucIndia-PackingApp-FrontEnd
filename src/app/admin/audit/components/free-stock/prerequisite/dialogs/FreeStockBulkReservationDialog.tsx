@@ -4,20 +4,20 @@ import { useState } from "react";
 import { Alert, Box, Typography } from "@mui/material";
 import { FileSpreadsheet } from "lucide-react";
 import CommonButton from "@/common/components/CommonButton";
-import ExcelUploadButton from "../../shared/ExcelUploadButton";
-import { useClearFreeStockPreview } from "../../../hooks/free-stock/useFreeStockPreviewActivity";
-import { freeStockApi } from "../../../services/freeStock.service";
+import ExcelUploadButton from "../../../shared/ExcelUploadButton";
+import { useClearFreeStockPreview } from "../../../../hooks/free-stock/useFreeStockPreviewActivity";
+import { freeStockApi } from "../../../../services/freeStock.service";
 import type {
   BulkReservationPreview,
   BulkReservationResult,
-} from "../../../types/freeStock";
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockRecipientField from "./FreeStockRecipientField";
+} from "../../../../types/freeStock";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockRecipientField from "../shared/FreeStockRecipientField";
 import FreeStockReservationTables, {
   ReservationFilterChips,
   type ReservationFilter,
-} from "./FreeStockReservationTables";
-import FreeStockError from "./FreeStockError";
+} from "../tables/FreeStockReservationTables";
+import FreeStockError from "../shared/FreeStockError";
 
 export default function FreeStockBulkReservationDialog({
   admin,

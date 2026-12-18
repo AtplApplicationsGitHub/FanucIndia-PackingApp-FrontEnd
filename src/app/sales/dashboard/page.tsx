@@ -19,7 +19,7 @@ import { API } from "@/common/lib/endpoints";
 import AttachmentUploadDialog from "@/app/sales/components/AttachmentUploadDialog";
 import { motion } from "framer-motion";
 import SalesFgStorageReport from "@/app/sales/components/salesdashboard/SalesFgStorageReport";
-import FreeStockAdminScreen from "@/app/admin/audit/components/free-stock/prerequisite/FreeStockAdminScreen";
+import FreeStockAdminScreen from "@/app/admin/audit/components/free-stock/prerequisite/layout/FreeStockAdminScreen";
 
 function SalesDashboardContent() {
   const theme = useTheme();

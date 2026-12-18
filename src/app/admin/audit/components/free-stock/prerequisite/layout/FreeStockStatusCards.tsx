@@ -14,7 +14,7 @@ import type {
   FreeStockFilters,
   FreeStockStatusSummary,
   FreeStockSummaryItem,
-} from "../../../types/freeStock";
+} from "../../../../types/freeStock";
 
 type Props = {
   status: FreeStockFilters["status"];

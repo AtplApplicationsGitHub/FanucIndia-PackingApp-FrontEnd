@@ -8,15 +8,15 @@ import type {
   ReservationPreview,
   StockPreview,
   StockRowIssue,
-} from "../../../types/freeStock";
-import { useClearFreeStockPreview } from "../../../hooks/free-stock/useFreeStockPreviewActivity";
-import { freeStockApi } from "../../../services/freeStock.service";
-import ExcelUploadButton from "../../shared/ExcelUploadButton";
-import FreeStockError from "./FreeStockError";
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockDataTable from "./FreeStockDataTable";
-import type { FreeStockDataColumn } from "./FreeStockDataTable";
-import FreeStockMetricCard from "./FreeStockMetricCard";
+} from "../../../../types/freeStock";
+import { useClearFreeStockPreview } from "../../../../hooks/free-stock/useFreeStockPreviewActivity";
+import { freeStockApi } from "../../../../services/freeStock.service";
+import ExcelUploadButton from "../../../shared/ExcelUploadButton";
+import FreeStockError from "../shared/FreeStockError";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockDataTable from "../shared/FreeStockDataTable";
+import type { FreeStockDataColumn } from "../shared/FreeStockDataTable";
+import FreeStockMetricCard from "../shared/FreeStockMetricCard";
 
 type Props = {
   mode: "stock" | "reservation";

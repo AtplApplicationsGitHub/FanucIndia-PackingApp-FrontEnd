@@ -10,18 +10,18 @@ import {
 } from "@mui/material";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { freeStockApi } from "../../../services/freeStock.service";
+import { freeStockApi } from "../../../../services/freeStock.service";
 
 import type {
   FreeStockRow,
   FreeStockPagination,
-} from "../../../types/freeStock";
+} from "../../../../types/freeStock";
 
-import FreeStockDialog from "./FreeStockDialog";
+import FreeStockDialog from "../shared/FreeStockDialog";
 import FreeStockDataTable, {
   type FreeStockDataColumn,
-} from "./FreeStockDataTable";
-import FreeStockError from "./FreeStockError";
+} from "../shared/FreeStockDataTable";
+import FreeStockError from "../shared/FreeStockError";
 
 const PAGE_SIZE = 50;
 const TABLE_ROWS = 25;

@@ -3,17 +3,17 @@
 import { useEffect, useState } from "react";
 import { Box, CircularProgress } from "@mui/material";
 import { formatDateTimeIST } from "@/common/utils/dateTime";
-import { freeStockApi } from "../../../services/freeStock.service";
+import { freeStockApi } from "../../../../services/freeStock.service";
 import type {
   FreeStockActiveReservation,
   FreeStockDetailResponse,
-} from "../../../types/freeStock";
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockError from "./FreeStockError";
-import FreeStockMetricCard from "./FreeStockMetricCard";
+} from "../../../../types/freeStock";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockError from "../shared/FreeStockError";
+import FreeStockMetricCard from "../shared/FreeStockMetricCard";
 import FreeStockDataTable, {
   type FreeStockDataColumn,
-} from "./FreeStockDataTable";
+} from "../shared/FreeStockDataTable";
 
 const columns: FreeStockDataColumn<FreeStockActiveReservation>[] = [
   {

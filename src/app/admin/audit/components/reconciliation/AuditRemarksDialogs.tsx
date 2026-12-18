@@ -24,7 +24,7 @@ import type {
   ReconLine,
   ReconLocationSummary,
 } from "../../types/reconciliation";
-import FreeStockMetricCard from "../free-stock/prerequisite/FreeStockMetricCard";
+import FreeStockMetricCard from "../free-stock/prerequisite/shared/FreeStockMetricCard";
 import { formatDateTime } from "../../utils/reconLabels";
 import AuditTableDialog from "../shared/AuditTableDialog";
 

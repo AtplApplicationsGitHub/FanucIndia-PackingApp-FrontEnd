@@ -10,21 +10,21 @@ import type {
   BulkReservationResult,
   FreeStockRow,
   SelectedReservationLine,
-} from "../../../types/freeStock";
+} from "../../../../types/freeStock";
 
-import { useClearFreeStockPreview } from "../../../hooks/free-stock/useFreeStockPreviewActivity";
-import { freeStockApi } from "../../../services/freeStock.service";
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockRecipientField from "./FreeStockRecipientField";
+import { useClearFreeStockPreview } from "../../../../hooks/free-stock/useFreeStockPreviewActivity";
+import { freeStockApi } from "../../../../services/freeStock.service";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockRecipientField from "../shared/FreeStockRecipientField";
 
 import FreeStockDataTable, {
   type FreeStockDataColumn,
-} from "./FreeStockDataTable";
+} from "../shared/FreeStockDataTable";
 
 import FreeStockReservationTables, {
   ReservationFilterChips,
   type ReservationFilter,
-} from "./FreeStockReservationTables";
+} from "../tables/FreeStockReservationTables";
 
 type Props = {
   rows: FreeStockRow[];

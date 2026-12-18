@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Typography } from "@mui/material";
 import CommonButton from "@/common/components/CommonButton";
-import { freeStockApi } from "../../../services/freeStock.service";
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockError from "./FreeStockError";
-import FreeStockRecipientField from "./FreeStockRecipientField";
+import { freeStockApi } from "../../../../services/freeStock.service";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockError from "../shared/FreeStockError";
+import FreeStockRecipientField from "../shared/FreeStockRecipientField";
 
 type Props = {
   ids: number[];

@@ -5,12 +5,12 @@ import { Box, Typography } from "@mui/material";
 
 import CommonButton from "@/common/components/CommonButton";
 
-import { freeStockApi } from "../../../services/freeStock.service";
+import { freeStockApi } from "../../../../services/freeStock.service";
 
-import type { FreeStockDistinctSoRow } from "../../../types/freeStock";
+import type { FreeStockDistinctSoRow } from "../../../../types/freeStock";
 
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockError from "./FreeStockError";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockError from "../shared/FreeStockError";
 
 type Props = {
   row: FreeStockDistinctSoRow;

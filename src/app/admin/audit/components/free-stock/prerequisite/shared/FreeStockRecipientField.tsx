@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Autocomplete, TextField } from "@mui/material";
-import { freeStockApi } from "../../../services/freeStock.service";
-import type { FreeStockRecipient } from "../../../types/freeStock";
+import { freeStockApi } from "../../../../services/freeStock.service";
+import type { FreeStockRecipient } from "../../../../types/freeStock";
 
 type Props = {
   mode: "reserve" | "transfer";

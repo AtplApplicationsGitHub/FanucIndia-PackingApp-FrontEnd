@@ -20,14 +20,14 @@ import { Package } from "lucide-react";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { LockOpen } from "lucide-react";
-import { getFreeStockTableColumns } from "../../../utils/free-stock/freeStockColumns";
+import { getFreeStockTableColumns } from "../../../../utils/free-stock/freeStockColumns";
 import type {
   FreeStockRole,
   FreeStockRow,
   FreeStockSoGroup,
-} from "../../../types/freeStock";
-import { stockCell } from "../../../utils/free-stock/freeStockFormat";
-import AuditStatusPill from "../../shared/AuditStatusPill";
+} from "../../../../types/freeStock";
+import { stockCell } from "../../../../utils/free-stock/freeStockFormat";
+import AuditStatusPill from "../../../shared/AuditStatusPill";
 
 type Props = {
   role: FreeStockRole;

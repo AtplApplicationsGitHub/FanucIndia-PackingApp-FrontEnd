@@ -15,9 +15,9 @@ import { Download, Eye, FileSpreadsheet, LockOpen } from "lucide-react";
 
 import { secureDownload } from "@/common/lib/secure-download";
 import { formatDateIST } from "@/common/utils/dateTime";
-import { FreeStockSearch } from "./FreeStockToolbar";
-import { freeStockApi } from "../../../services/freeStock.service";
-import { showGlobalMessage } from "../../../utils/auditEvents";
+import { FreeStockSearch } from "../layout/FreeStockToolbar";
+import { freeStockApi } from "../../../../services/freeStock.service";
+import { showGlobalMessage } from "../../../../utils/auditEvents";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 
 import type {
@@ -25,13 +25,13 @@ import type {
   FreeStockPagination,
   FreeStockReservedDays,
   FreeStockZone,
-} from "../../../types/freeStock";
+} from "../../../../types/freeStock";
 
-import AuditStatusPill from "../../shared/AuditStatusPill";
-import FreeStockDataTable from "./FreeStockDataTable";
-import FreeStockError from "./FreeStockError";
-import FreeStockSoDetailDialog from "./FreeStockSoDetailDialog";
-import FreeStockSoReleaseDialog from "./FreeStockSoReleaseDialog";
+import AuditStatusPill from "../../../shared/AuditStatusPill";
+import FreeStockDataTable from "../shared/FreeStockDataTable";
+import FreeStockError from "../shared/FreeStockError";
+import FreeStockSoDetailDialog from "../dialogs/FreeStockSoDetailDialog";
+import FreeStockSoReleaseDialog from "../dialogs/FreeStockSoReleaseDialog";
 
 type Props = {
   zones: FreeStockZone[];

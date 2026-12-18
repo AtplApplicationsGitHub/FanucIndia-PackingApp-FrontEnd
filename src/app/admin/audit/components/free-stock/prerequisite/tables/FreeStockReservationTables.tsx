@@ -17,7 +17,7 @@ import {
   IconButton,
 } from "@mui/material";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { BulkReservationRow } from "../../../types/freeStock";
+import type { BulkReservationRow } from "../../../../types/freeStock";
 
 export type ReservationFilter =
   | "ALL"

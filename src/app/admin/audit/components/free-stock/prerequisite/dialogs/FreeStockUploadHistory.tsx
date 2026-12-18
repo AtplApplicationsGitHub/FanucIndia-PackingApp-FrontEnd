@@ -5,12 +5,12 @@ import { formatDateTimeIST } from "@/common/utils/dateTime";
 import type {
   FreeStockPagination as Pagination,
   FreeStockUpload,
-} from "../../../types/freeStock";
-import { freeStockApi } from "../../../services/freeStock.service";
-import FreeStockError from "./FreeStockError";
-import FreeStockDialog from "./FreeStockDialog";
-import FreeStockDataTable from "./FreeStockDataTable";
-import type { FreeStockDataColumn } from "./FreeStockDataTable";
+} from "../../../../types/freeStock";
+import { freeStockApi } from "../../../../services/freeStock.service";
+import FreeStockError from "../shared/FreeStockError";
+import FreeStockDialog from "../shared/FreeStockDialog";
+import FreeStockDataTable from "../shared/FreeStockDataTable";
+import type { FreeStockDataColumn } from "../shared/FreeStockDataTable";
 export default function FreeStockUploadHistory({
   onClose,
 }: {

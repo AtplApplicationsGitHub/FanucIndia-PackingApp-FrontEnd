@@ -3,30 +3,30 @@
 import { useCallback, useEffect, useState } from "react";
 import { Box, Paper } from "@mui/material";
 
-import type { FreeStockRole, FreeStockRow } from "../../../types/freeStock";
+import type { FreeStockRole, FreeStockRow } from "../../../../types/freeStock";
 
 import {
   downloadReservationTemplate,
   exportStock,
-} from "../../../utils/free-stock/freeStockExport";
-import { freeStockApi } from "../../../services/freeStock.service";
-import { useFreeStock } from "../../../hooks/free-stock/useFreeStock";
-import { showGlobalMessage } from "../../../utils/auditEvents";
+} from "../../../../utils/free-stock/freeStockExport";
+import { freeStockApi } from "../../../../services/freeStock.service";
+import { useFreeStock } from "../../../../hooks/free-stock/useFreeStock";
+import { showGlobalMessage } from "../../../../utils/auditEvents";
 
-import FreeStockTable from "./FreeStockTable";
-import FreeStockSoTable from "./FreeStockSoTable";
-import FreeStockGroupedTable from "./FreeStockGroupedTable";
+import FreeStockTable from "../tables/FreeStockTable";
+import FreeStockSoTable from "../tables/FreeStockSoTable";
+import FreeStockGroupedTable from "../tables/FreeStockGroupedTable";
 import FreeStockStatusCards from "./FreeStockStatusCards";
 import FreeStockToolbar from "./FreeStockToolbar";
-import FreeStockDetailDialog from "./FreeStockDetailDialog";
-import FreeStockReservationInfoDialog from "./FreeStockReservationInfoDialog";
-import FreeStockUploadDialog from "./FreeStockUploadDialog";
-import FreeStockBulkReservationDialog from "./FreeStockBulkReservationDialog";
-import FreeStockReserveDialog from "./FreeStockReserveDialog";
-import FreeStockReleaseDialog from "./FreeStockReleaseDialog";
-import FreeStockTransferDialog from "./FreeStockTransferDialog";
-import FreeStockUploadHistory from "./FreeStockUploadHistory";
-import { FreeStockApiError } from "../../../utils/free-stock/freeStockErrors";
+import FreeStockDetailDialog from "../dialogs/FreeStockDetailDialog";
+import FreeStockReservationInfoDialog from "../dialogs/FreeStockReservationInfoDialog";
+import FreeStockUploadDialog from "../dialogs/FreeStockUploadDialog";
+import FreeStockBulkReservationDialog from "../dialogs/FreeStockBulkReservationDialog";
+import FreeStockReserveDialog from "../dialogs/FreeStockReserveDialog";
+import FreeStockReleaseDialog from "../dialogs/FreeStockReleaseDialog";
+import FreeStockTransferDialog from "../dialogs/FreeStockTransferDialog";
+import FreeStockUploadHistory from "../dialogs/FreeStockUploadHistory";
+import { FreeStockApiError } from "../../../../utils/free-stock/freeStockErrors";
 
 const errorText = (error: Error | null) => {
   if (!error) return "";
