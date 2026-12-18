@@ -101,7 +101,6 @@ export function useFreeStock() {
   }, [filters, version]);
 
   const changeStatus = (value: FreeStockFilters["status"]) => {
-    // clicking the already-selected card = no-op (no toggle back to ALL)
     if (!mine && status === value) return;
 
     setMine(false);

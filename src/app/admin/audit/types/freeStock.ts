@@ -246,6 +246,7 @@ export type FreeStockDistinctSoRow = {
 };
 export type FreeStockDistinctSoResponse = {
   distinctSoCount: number;
+  totalRequiredQty: string;
   data: FreeStockDistinctSoRow[];
   pagination: FreeStockPagination;
 };

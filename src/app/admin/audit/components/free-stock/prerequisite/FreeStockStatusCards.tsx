@@ -5,7 +5,7 @@ import {
   Layers3,
   Box as BoxIcon,
   Bookmark,
-  LockKeyhole,
+  // LockKeyhole,
   UserRoundCheck,
   ListOrdered,
 } from "lucide-react";
@@ -20,37 +20,37 @@ type Props = {
   status: FreeStockFilters["status"];
   summary: FreeStockStatusSummary | null;
   onChange: (status: FreeStockFilters["status"]) => void;
-  admin: boolean;
   mine: boolean;
   myReservations: FreeStockSummaryItem | null;
   onMineChange: (value: boolean) => void;
-  distinctSoCount: number | null;
+  distinctSoRequiredQty: string | null;
   onDistinctSoClick: () => void;
   distinctSoSelected?: boolean;
+  admin: boolean;
 };
 
 const CARDS = [
-  { key: "ALL", title: "Total", Icon: Layers3 },
+  { key: "ALL", title: "Total Qty", Icon: Layers3 },
   { key: "OPEN", title: "Open", Icon: BoxIcon },
   { key: "RESERVED", title: "Reserved", Icon: Bookmark },
-  { key: "CLOSED", title: "Closed", Icon: LockKeyhole },
+  // { key: "CLOSED", title: "Closed", Icon: LockKeyhole },
 ] as const;
 
 export default function FreeStockStatusCards({
   status,
   summary,
   onChange,
-  admin,
   mine,
   myReservations,
   onMineChange,
-  distinctSoCount,
+  distinctSoRequiredQty,
   onDistinctSoClick,
   distinctSoSelected = false,
+  admin,
 }: Props) {
   const distinctSoCard = {
     key: "DISTINCT_SO" as const,
-    title: admin ? "SO Count" : "My SOs",
+    title: admin ? "SO Required Qty" : "My SO Required Qty",
     Icon: ListOrdered,
   };
 
@@ -71,7 +71,7 @@ export default function FreeStockStatusCards({
         gridTemplateColumns: {
           xs: "repeat(1, minmax(0, 1fr))",
           sm: "repeat(2, minmax(0, 1fr))",
-          lg: "repeat(6, minmax(0, 1fr))",
+          lg: "repeat(5, minmax(0, 1fr))",
         },
         gap: 1,
         mb: 1.2,
@@ -92,10 +92,16 @@ export default function FreeStockStatusCards({
             ? myReservations
             : summary?.[card.key];
 
-        const count = isDistinctSo
-          ? (distinctSoCount ?? "-")
-          : (metrics?.count ?? "-");
-        const lines = count.toLocaleString();
+        const quantity = isDistinctSo
+          ? (distinctSoRequiredQty ?? "-")
+          : (metrics?.stockQty ?? "-");
+        const availableQty = summary?.OPEN.stockQty ?? "-";
+
+        const quantityLabel = isDistinctSo
+          ? "Required Qty"
+          : card.key === "OPEN"
+            ? "Available Qty"
+            : "Reserved Qty";
 
         const Icon = card.Icon;
 
@@ -103,7 +109,7 @@ export default function FreeStockStatusCards({
           if (isDistinctSo) {
             onDistinctSoClick();
           } else if (isMine) {
-            onMineChange(!mine);
+            onMineChange(true);
           } else {
             onChange(card.key);
           }
@@ -117,9 +123,9 @@ export default function FreeStockStatusCards({
             tabIndex={0}
             aria-pressed={isSelected}
             aria-label={
-              isDistinctSo
-                ? `${card.title}: ${lines} unique Sales Orders`
-                : `${card.title}: ${lines} lines`
+              card.key === "ALL"
+                ? `Total Qty: ${quantity}, Available Qty: ${availableQty}`
+                : `${card.title}: ${quantityLabel} ${quantity}`
             }
             onClick={handleClick}
             onKeyDown={(event) => {
@@ -163,39 +169,34 @@ export default function FreeStockStatusCards({
               },
             })}
           >
-            {/* Left: title, lines and units */}
-            <Box sx={{ minWidth: 0, flex: 1 }}>
-              {/* Card title */}
-              <Typography
-                sx={{
-                  fontSize: 14,
-                  fontWeight: 600,
-                  color: "text.primary",
-                  lineHeight: 1.2,
-                  mb: 0.5,
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
-              >
-                {card.title}
-              </Typography>
-
-              {/* Keep counts readable when the card gets narrower. */}
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  columnGap: 0.75,
-                  rowGap: 0.25,
-                  minWidth: 0,
-                }}
-              >
-                {/* Total lines */}
+            {/* Keep the original title/value layout for each card. */}
+            <Box
+              sx={{
+                minWidth: 0,
+                flex: 1,
+                display: "flex",
+                alignItems: "center",
+                gap: card.key === "ALL" ? 1.25 : 0,
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
                 <Typography
                   sx={{
-                    flexShrink: 0,
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: "text.primary",
+                    lineHeight: 1.2,
+                    mb: 0.5,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {card.title}
+                </Typography>
+
+                <Typography
+                  sx={{
                     fontSize: 22,
                     fontWeight: 800,
                     lineHeight: 1.1,
@@ -204,9 +205,46 @@ export default function FreeStockStatusCards({
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {lines}
+                  {quantity}
                 </Typography>
               </Box>
+
+              {card.key === "ALL" && (
+                <Box
+                  sx={{
+                    minWidth: 0,
+                    borderLeft: 1,
+                    borderColor: "divider",
+                    pl: 1.25,
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontSize: 14,
+                      fontWeight: 600,
+                      color: "text.primary",
+                      lineHeight: 1.2,
+                      mb: 0.5,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    Available Qty
+                  </Typography>
+
+                  <Typography
+                    sx={{
+                      fontSize: 22,
+                      fontWeight: 800,
+                      lineHeight: 1.1,
+                      color: "text.primary",
+                      fontVariantNumeric: "tabular-nums",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {availableQty}
+                  </Typography>
+                </Box>
+              )}
             </Box>
 
             {/* Right: yellow icon */}

@@ -58,7 +58,9 @@ export default function FreeStockAdminScreen({
   const [transferIds, setTransferIds] = useState<number[] | null>(null);
   const [history, setHistory] = useState(false);
   const [soView, setSoView] = useState(false);
-  const [distinctSoCount, setDistinctSoCount] = useState<number | null>(null);
+  const [distinctSoRequiredQty, setDistinctSoRequiredQty] = useState<
+    string | null
+  >(null);
   const [distinctSoError, setDistinctSoError] = useState<Error | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [actionError, setActionError] = useState<Error | null>(null);
@@ -124,13 +126,13 @@ export default function FreeStockAdminScreen({
       .then((result) => {
         if (controller.signal.aborted) return;
 
-        setDistinctSoCount(result.distinctSoCount);
+        setDistinctSoRequiredQty(result.totalRequiredQty ?? null);
         setDistinctSoError(null);
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
 
-        setDistinctSoCount(null);
+        setDistinctSoRequiredQty(null);
         setDistinctSoError(
           reason instanceof Error
             ? reason
@@ -189,6 +191,7 @@ export default function FreeStockAdminScreen({
     >
       <FreeStockStatusCards
         status={stock.status}
+        admin={admin}
         summary={statusSummary}
         onChange={(status) => {
           if (stock.status !== status || stock.mine || soView) {
@@ -198,7 +201,6 @@ export default function FreeStockAdminScreen({
           setSoView(false);
           stock.changeStatus(status);
         }}
-        admin={admin}
         mine={stock.mine}
         myReservations={myReservations}
         onMineChange={(value) => {
@@ -209,7 +211,7 @@ export default function FreeStockAdminScreen({
           setSoView(false);
           stock.changeMine(value);
         }}
-        distinctSoCount={distinctSoCount}
+        distinctSoRequiredQty={distinctSoRequiredQty}
         distinctSoSelected={soView}
         onDistinctSoClick={() => {
           clearSelection();

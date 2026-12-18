@@ -79,11 +79,6 @@ export const getFreeStockTableColumns = (
       if (["reservedDate", "reservedQty", "name"].includes(c.key)) {
         return false;
       }
-      if (view === "ALL" || view === "OPEN") {
-        if (["reservedDate", "reservedQty", "name"].includes(c.key)) {
-          return false;
-        }
-      }
     }
 
     if (view === "MY_RESERVATIONS" && c.key === "name") return false;
