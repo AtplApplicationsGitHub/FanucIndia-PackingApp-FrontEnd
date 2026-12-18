@@ -139,7 +139,7 @@ export default function RfidPrintTable({
       >
         <Table
           sx={{
-            minWidth: 650,
+            minWidth: 920,
             width: "100%",
             tableLayout: "fixed",
 
@@ -166,6 +166,7 @@ export default function RfidPrintTable({
           <colgroup>
             <col style={{ width: "50px" }} />
             <col style={{ width: "110px" }} />
+            <col />
             <col />
             <col />
             <col />
@@ -203,6 +204,8 @@ export default function RfidPrintTable({
 
               <TableCell sx={headCellSx}>TAG NUMBER</TableCell>
 
+              <TableCell sx={headCellSx}>TAG ID</TableCell>
+
               <TableCell sx={headCellSx}>PRINTED BY</TableCell>
 
               <TableCell sx={headCellSx}>PRINTED AT</TableCell>
@@ -212,13 +215,13 @@ export default function RfidPrintTable({
           <TableBody>
             {loading && rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} align="center">
+                <TableCell colSpan={7} align="center">
                   <CircularProgress size={22} sx={{ my: 2 }} />
                 </TableCell>
               </TableRow>
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} align="center">
+                <TableCell colSpan={7} align="center">
                   <Typography
                     variant="body2"
                     color="text.secondary"
@@ -264,6 +267,10 @@ export default function RfidPrintTable({
 
                   <TableCell sx={{ overflowWrap: "anywhere" }}>
                     {row.tagNumber || "-"}
+                  </TableCell>
+
+                  <TableCell sx={{ overflowWrap: "anywhere", fontVariantNumeric: "tabular-nums" }}>
+                    {row.tagId || "-"}
                   </TableCell>
 
                   <TableCell>{row.printedBy ?? "-"}</TableCell>

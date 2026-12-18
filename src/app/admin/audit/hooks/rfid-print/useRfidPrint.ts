@@ -68,6 +68,7 @@ export function useRfidPrint() {
             id: row.id,
             tagName: row.displayText ?? "",
             tagNumber: row.tagNumber,
+            tagId: row.tagId,
             printedBy: row.printedBy,
             printedAt: row.printedAt,
           })),

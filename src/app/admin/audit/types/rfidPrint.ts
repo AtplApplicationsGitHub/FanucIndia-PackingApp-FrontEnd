@@ -21,6 +21,7 @@ export type RfidPrintRow = {
   id: number;
   tagName: string;
   tagNumber: string;
+  tagId: string;
   printedBy: string | null;
   printedAt: string | null;
 };
@@ -55,6 +56,7 @@ export type RfidApiRow = {
   id: number;
   displayText: string | null;
   tagNumber: string;
+  tagId: string;
   printedBy: string | null;
   printedAt: string | null;
 };
