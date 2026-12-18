@@ -17,7 +17,7 @@ export function fourthAxisDetailToView(
     itemsLabel: "Total Tags",
     extraFields: [],
     downloadedAt: detail.downloadedAt,
-    startedAt: null,
+    startedAt: detail.downloadedAt,
     submittedAt: detail.submittedAt,
     rows: [],
     locationUploads: null,
