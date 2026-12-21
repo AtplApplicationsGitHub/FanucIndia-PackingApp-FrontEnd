@@ -171,6 +171,7 @@ export type FourthAxisReconDetail = {
   createdAt: string;
   createdByName: string;
   downloadedAt: string | null;
+  startedAt?: string | null;
   submittedAt: string | null;
   closedAt: string | null;
   closedByName: string | null;

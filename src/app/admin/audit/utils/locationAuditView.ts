@@ -40,7 +40,7 @@ export function locationDetailToView(
     extraFields: [{ label: "Plant Code", value: detail.plantCode }],
     // The first download moves Location Audit to In Progress.
     downloadedAt,
-    startedAt: downloadedAt,
+    startedAt: earliest(detail.bins.map((bin) => bin.startedAt ?? null)),
     submittedAt: allUploaded
       ? latest(detail.bins.map((bin) => bin.uploadedAt))
       : null,

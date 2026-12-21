@@ -53,6 +53,7 @@ export type LocationAuditDetail = {
     operatorId: number | null;
     operatorName: string;
     downloadedAt: string | null;
+    startedAt?: string | null;
     uploadedAt: string | null;
     expectedOrders: {
       id: number;
