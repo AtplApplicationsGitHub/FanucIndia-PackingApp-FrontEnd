@@ -143,6 +143,16 @@ export default function FreeStockRecipientField({
           return options.filter((option) => option.id !== undefined);
         }
 
+        // Empty box: offer "Myself". With 1-2 letters, show the 3-character hint.
+        if (
+          mode === "transfer" &&
+          term === "" &&
+          selfId !== undefined &&
+          value !== selfId
+        ) {
+          return options.filter((option) => option.id === selfId);
+        }
+
         return [];
       }}
       isOptionEqualToValue={(option, selected) => option.id === selected.id}
