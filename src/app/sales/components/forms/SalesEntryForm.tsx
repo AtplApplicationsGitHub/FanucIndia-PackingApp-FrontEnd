@@ -107,7 +107,7 @@ const SalesEntryForm: React.FC<SalesEntryFormProps> = ({
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    handleSubmit(form, !!initialData, initialData?.id);
+    handleSubmit(form, !!initialData, initialData?.id, initialData);
   };
 
   return (
@@ -230,6 +230,9 @@ const SalesEntryForm: React.FC<SalesEntryFormProps> = ({
             value={form.additionalRemarks}
             onChange={(e) => onChange("additionalRemarks", e.target.value)}
             placeholder="Enter additional remarks"
+            inputProps={{ maxLength: 15 }}
+            error={!!errors.additionalRemarks}
+            helperText={errors.additionalRemarks}
             multiline
             minRows={3}
             size="small"
@@ -254,6 +257,8 @@ const SalesEntryForm: React.FC<SalesEntryFormProps> = ({
             value={form.labelRemarks}
             onChange={(e) => onChange("labelRemarks", e.target.value)}
             placeholder="Enter label remarks"
+            error={!!errors.labelRemarks}
+            helperText={errors.labelRemarks}
             multiline
             minRows={3}
             size="small"

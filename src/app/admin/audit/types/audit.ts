@@ -79,7 +79,8 @@ export type AuditListRow = {
   auditName: string;
   status: AuditStatus | string;
   statusLabel: string;
-  operatorId: number;
+  /** Null when Location Audit bins have multiple operators or the user was removed. */
+  operatorId: number | null;
   operatorName: string;
   storageBinCount: number;
   storageBins: { sequenceNo: number; storageBin: string }[];

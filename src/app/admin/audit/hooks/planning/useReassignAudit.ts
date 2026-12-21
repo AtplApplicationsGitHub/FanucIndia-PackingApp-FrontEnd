@@ -7,6 +7,8 @@ import type { AuditType } from "../../types/audit";
 const REASSIGN_URL: Partial<Record<AuditType, (id: number) => string>> = {
   bom: API.BOM_AUDIT.REASSIGN,
   cycle_count: API.CYCLE_COUNT.REASSIGN,
+  location: API.LOCATION_AUDIT.REASSIGN,
+  free_stock: API.FOURTH_AXIS_AUDIT.REASSIGN,
 };
 
 export function useReassignAudit(auditType: AuditType) {

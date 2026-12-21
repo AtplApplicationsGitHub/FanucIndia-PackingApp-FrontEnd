@@ -563,11 +563,13 @@ export const API = {
   FOURTH_AXIS_AUDIT: {
     BASE: `${API_BASE_URL}/fourth-axis-audit`,
     PREVIEW: `${API_BASE_URL}/fourth-axis-audit/preview`,
+    REASSIGN: (id: number) => `${API_BASE_URL}/fourth-axis-audit/${id}/operator`,
   },
   LOCATION_AUDIT: {
     BASE: `${API_BASE_URL}/location-audit`,
     PREVIEW: `${API_BASE_URL}/location-audit/preview`,
     BY_ID: (id: number) => `${API_BASE_URL}/location-audit/${id}`,
+    REASSIGN: (id: number) => `${API_BASE_URL}/location-audit/${id}/operator`,
   },
 };
 

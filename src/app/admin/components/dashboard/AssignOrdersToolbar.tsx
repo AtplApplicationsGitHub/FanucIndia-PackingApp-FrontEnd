@@ -43,7 +43,7 @@ import { API, fetchWithAuth } from "../../../../common/lib/endpoints";
 import CommonButton from "@/common/components/CommonButton";
 import { CalendarCheck } from "lucide-react";
 
-const STATUS_OPTIONS = ["None", "R105", "W105"];
+const STATUS_OPTIONS = ["None", "R105", "W105", "F105"];
 
 type Props = {
   searchInput: string;
@@ -64,6 +64,7 @@ type Props = {
   onClear: () => void;
 
   selectedIds?: number[];
+  hasSelectedPackedOrders?: boolean;
   assignableUsers?: { id: number; name: string }[];
   onAssignUser?: (
     userId?: string,
@@ -122,6 +123,7 @@ export default function AssignOrdersToolbar({
   onEndDateChange,
   onClear,
   selectedIds = [],
+  hasSelectedPackedOrders = false,
   assignableUsers = [],
   onAssignUser,
   onSkipStage,
@@ -192,6 +194,9 @@ export default function AssignOrdersToolbar({
   const [bulkPaymentStatus, setBulkPaymentStatus] = useState<
     "" | "true" | "false"
   >("");
+
+  const requiredDateInvalid = bulkRequiredDate !== null &&
+    (!dayjs(bulkRequiredDate).isValid() || dayjs(bulkRequiredDate).isBefore(dayjs(), "day"));
 
   const [localSearch, setLocalSearch] = useState(searchInput);
   React.useEffect(() => {
@@ -394,10 +399,11 @@ export default function AssignOrdersToolbar({
               <Select
                 value={statusFilter}
                 displayEmpty
+                renderValue={(value) => value || "STATUS"}
                 onChange={(e) => onStatusFilterChange(e.target.value)}
                 sx={{ height: 40, fontSize: "13px" }}
               >
-                <MenuItem value="">STATUS</MenuItem>
+                <MenuItem value="">All</MenuItem>
                 {STATUS_OPTIONS.map((status) => (
                   <MenuItem key={status} value={status}>
                     {status}
@@ -1258,6 +1264,7 @@ export default function AssignOrdersToolbar({
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
             <DatePicker
               label="Required Date"
+              minDate={dayjs().startOf("day")}
               value={bulkRequiredDate ? dayjs(bulkRequiredDate) : null}
               onChange={(val) => setBulkRequiredDate(val ? val.toDate() : null)}
               format="DD-MM-YYYY"
@@ -1270,9 +1277,9 @@ export default function AssignOrdersToolbar({
               }}
             />
 
-            <FormControl fullWidth size="medium">
+            <FormControl fullWidth size="medium" disabled={hasSelectedPackedOrders}>
               <Select
-                value={bulkPaymentStatus}
+                value={hasSelectedPackedOrders ? "" : bulkPaymentStatus}
                 displayEmpty
                 onChange={(e) =>
                   setBulkPaymentStatus(e.target.value as "" | "true" | "false")
@@ -1290,6 +1297,11 @@ export default function AssignOrdersToolbar({
                 </MenuItem>
               </Select>
             </FormControl>
+            {hasSelectedPackedOrders && (
+              <Typography variant="caption" color="text.secondary">
+                F105 orders can only be updated for Required Date.
+              </Typography>
+            )}
           </Box>
         </DialogContent>
         <Divider />
@@ -1297,12 +1309,15 @@ export default function AssignOrdersToolbar({
           <CommonButton
             variant="contained"
             disableElevation
-            disabled={!bulkRequiredDate && bulkPaymentStatus === ""}
+            disabled={
+              requiredDateInvalid ||
+              (!bulkRequiredDate && (hasSelectedPackedOrders || bulkPaymentStatus === ""))
+            }
             onClick={async () => {
               if (onBulkUpdateRequiredDate) {
                 await onBulkUpdateRequiredDate(
                   bulkRequiredDate,
-                  bulkPaymentStatus === ""
+                  hasSelectedPackedOrders || bulkPaymentStatus === ""
                     ? null
                     : bulkPaymentStatus === "true",
                 );

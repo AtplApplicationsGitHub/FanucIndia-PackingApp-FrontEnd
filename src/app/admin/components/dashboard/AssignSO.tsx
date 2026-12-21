@@ -280,7 +280,7 @@ export default function AssignSO() {
     selectedIds.forEach((id) => {
       const order = orders.find((o) => o.id === id);
       if (order) {
-        if (order.status === "Dispatched") {
+        if (order.status === "Dispatched" || order.status === "F105") {
           skippedSOs.push(order.saleOrderNumber || String(id));
         } else {
           ordersToAssign.push(id);
@@ -307,7 +307,7 @@ export default function AssignSO() {
       }
       if (skippedSOs.length > 0) {
         messageParts.push(
-          `Skipped (Already Dispatched): ${skippedSOs.join(", ")}`,
+          `Skipped (Packed or Dispatched): ${skippedSOs.join(", ")}`,
         );
       }
 
@@ -335,7 +335,7 @@ export default function AssignSO() {
     selectedIds.forEach((id) => {
       const order = orders.find((o) => o.id === id);
       if (order) {
-        if (order.status === "Dispatched") {
+        if (order.status === "Dispatched" || order.status === "F105") {
           skippedSOs.push(order.saleOrderNumber || String(id));
         } else if (
           shouldSkip &&
@@ -402,7 +402,7 @@ export default function AssignSO() {
     selectedIds.forEach((id) => {
       const order = orders.find((o) => o.id === id);
       if (order && order.saleOrderNumber) {
-        if (order.status === "Dispatched") {
+        if (order.status === "Dispatched" || order.status === "F105") {
           skippedSOs.push(order.saleOrderNumber);
         } else {
           validSaleOrderNumbers.push(order.saleOrderNumber);
@@ -1067,6 +1067,11 @@ export default function AssignSO() {
 
   const handleInlineSave = (overrideValue?: string | number | null) => {
     if (!inlineEdit) return;
+    const order = orders.find((row) => row.id === inlineEdit.id);
+    if (!order || order.status === "F105" || order.status === "Dispatched") {
+      setInlineEdit(null);
+      return;
+    }
 
     const normalize = (field: InlineEditField, val: any) => {
       if (
@@ -1185,8 +1190,8 @@ export default function AssignSO() {
     selectedIds.forEach((id) => {
       const order = orders.find((o) => o.id === id);
       if (order && order.saleOrderNumber) {
-        if (order.hasMaterialData) {
-          skippedSOs.push(order.saleOrderNumber); // Skip if green tick exists
+        if (order.hasMaterialData || order.status === "F105" || order.status === "Dispatched") {
+          skippedSOs.push(order.saleOrderNumber);
         } else {
           validSaleOrderNumbers.push(order.saleOrderNumber);
         }
@@ -1196,7 +1201,7 @@ export default function AssignSO() {
     if (validSaleOrderNumbers.length === 0 && skippedSOs.length > 0) {
       setSnackbar({
         open: true,
-        message: "Selected orders already have ERP data imported.",
+        message: "Selected orders are packed, dispatched, or already have ERP data imported.",
         severity: "warning",
       });
       return;
@@ -1297,6 +1302,9 @@ export default function AssignSO() {
               onClear={onClear}
               onTodayClick={onToday}
               selectedIds={selectedIds}
+              hasSelectedPackedOrders={orders.some((order) =>
+                order.status === "F105" && selectedIds.includes(order.id)
+              )}
               assignableUsers={lookup.assignableUsers}
               onAssignUser={handleAssignUser}
               onSkipStage={handleSkipStage}
@@ -1452,8 +1460,7 @@ export default function AssignSO() {
                   </TableRow>
                 ) : (
                   paginatedOrders.map((row) => {
-                    const isDispatched = row.status === "Dispatched";
-                    // const isAssignedUserLocked = isDispatched || row.status === "F105"; // unused for now
+                    const isOrderLocked = row.status === "Dispatched" || row.status === "F105";
 
                     return (
                       <TableRow
@@ -1505,16 +1512,16 @@ export default function AssignSO() {
                                   />
                                 </Tooltip>
 
-                                <Tooltip title="Material Data Pending - Click to Import Manually">
+                                <Tooltip title={isOrderLocked ? "Material Data Pending" : "Material Data Pending - Click to Import Manually"}>
                                   <ErrorOutlineIcon
                                     onClick={() =>
-                                      handleOpenErpDialog(
+                                      !isOrderLocked && handleOpenErpDialog(
                                         row.saleOrderNumber || "",
                                       )
                                     }
                                     sx={{
                                       color: theme.palette.warning.main,
-                                      cursor: "pointer",
+                                      cursor: isOrderLocked ? "default" : "pointer",
                                       "&:hover": { opacity: 0.7 },
                                     }}
                                     fontSize="small"
@@ -1522,17 +1529,17 @@ export default function AssignSO() {
                                 </Tooltip>
                               </Box>
                             ) : (
-                              <Tooltip title="Material Data Pending - Click to Import">
+                              <Tooltip title={isOrderLocked ? "Material Data Pending" : "Material Data Pending - Click to Import"}>
                                 <ErrorOutlineIcon
                                   onClick={() =>
-                                    handleOpenErpDialog(
+                                    !isOrderLocked && handleOpenErpDialog(
                                       row.saleOrderNumber || "",
                                     )
                                   }
                                   sx={{
                                     color: theme.palette.warning.main,
                                     ml: 1,
-                                    cursor: "pointer",
+                                    cursor: isOrderLocked ? "default" : "pointer",
                                     "&:hover": { opacity: 0.7 },
                                   }}
                                   fontSize="small"
@@ -1678,6 +1685,9 @@ export default function AssignSO() {
                             } else if (row.status === "W105") {
                               colorMain = "#eab308";
                               label = "W105";
+                            } else if (row.status === "F105") {
+                              colorMain = "#8b5cf6";
+                              label = "F105";
                             } else if (row.status === "Dispatched") {
                               colorMain = "#10b981";
                               label = "Dispatched";
@@ -1721,7 +1731,7 @@ export default function AssignSO() {
                         </TableCell>
 
                         <TableCell sx={{ minWidth: 80 }}>
-                          {inlineEdit?.id === row.id &&
+                          {!isOrderLocked && inlineEdit?.id === row.id &&
                           inlineEdit.field === "priority" ? (
                             <CustomEditTextField
                               initialValue={inlineEdit.value}
@@ -1731,13 +1741,13 @@ export default function AssignSO() {
                           ) : (
                             <Box
                               sx={{
-                                cursor: isDispatched ? "default" : "pointer",
-                                textDecoration: isDispatched
+                                cursor: isOrderLocked ? "default" : "pointer",
+                                textDecoration: isOrderLocked
                                   ? "none"
                                   : "underline dotted",
                               }}
                               onClick={() =>
-                                !isDispatched &&
+                                !isOrderLocked &&
                                 setInlineEdit({
                                   id: row.id,
                                   field: "priority",
@@ -1752,7 +1762,7 @@ export default function AssignSO() {
                         </TableCell>
 
                         <TableCell sx={{ minWidth: 150 }}>
-                          {inlineEdit?.id === row.id &&
+                          {!isOrderLocked && inlineEdit?.id === row.id &&
                           inlineEdit.field === "issueUserId" ? (
                             <CustomEditSelect
                               initialValue={inlineEdit.value}
@@ -1765,13 +1775,13 @@ export default function AssignSO() {
                           ) : (
                             <Box
                               sx={{
-                                cursor: isDispatched ? "default" : "pointer",
-                                textDecoration: isDispatched
+                                cursor: isOrderLocked ? "default" : "pointer",
+                                textDecoration: isOrderLocked
                                   ? "none"
                                   : "underline dotted",
                               }}
                               onClick={() =>
-                                !isDispatched &&
+                                !isOrderLocked &&
                                 setInlineEdit({
                                   id: row.id,
                                   field: "issueUserId",
@@ -1791,7 +1801,7 @@ export default function AssignSO() {
                         </TableCell>
 
                         <TableCell sx={{ minWidth: 150 }}>
-                          {inlineEdit?.id === row.id &&
+                          {!isOrderLocked && inlineEdit?.id === row.id &&
                           inlineEdit.field === "packingUserId" ? (
                             <CustomEditSelect
                               initialValue={inlineEdit.value}
@@ -1804,13 +1814,13 @@ export default function AssignSO() {
                           ) : (
                             <Box
                               sx={{
-                                cursor: isDispatched ? "default" : "pointer",
-                                textDecoration: isDispatched
+                                cursor: isOrderLocked ? "default" : "pointer",
+                                textDecoration: isOrderLocked
                                   ? "none"
                                   : "underline dotted",
                               }}
                               onClick={() =>
-                                !isDispatched &&
+                                !isOrderLocked &&
                                 setInlineEdit({
                                   id: row.id,
                                   field: "packingUserId",

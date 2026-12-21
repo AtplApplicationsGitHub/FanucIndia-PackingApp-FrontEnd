@@ -25,6 +25,14 @@ export type SalesFormValues = {
   labelRemarks?: string;
 };
 
+const REMARK_FIELDS = [
+  "specialRemarks",
+  "additionalRemarks",
+  "labelRemarks",
+] as const;
+
+type OriginalRemarks = Partial<Record<(typeof REMARK_FIELDS)[number], string | null>>;
+
 export const useSalesForm = (onSuccess?: () => void) => {
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -33,7 +41,8 @@ export const useSalesForm = (onSuccess?: () => void) => {
   const handleSubmit = async (
     form: SalesFormValues,
     isEdit: boolean,
-    id?: number
+    id?: number,
+    originalRemarks?: OriginalRemarks | null,
   ) => {
     setAlert(null);
 
@@ -80,6 +89,13 @@ export const useSalesForm = (onSuccess?: () => void) => {
       newErrors.customerId = "Customer is required";
     }
 
+    // Preserve unchanged legacy remarks when editing an existing order.
+    for (const field of REMARK_FIELDS) {
+      const value = form[field] ?? "";
+      if (isEdit && originalRemarks && value === (originalRemarks[field] ?? "")) continue;
+      if (value.length > 15) newErrors[field] = "Maximum 15 characters allowed";
+    }
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -100,6 +116,15 @@ export const useSalesForm = (onSuccess?: () => void) => {
         paymentClearance:
           form.paymentClearance === "true" || form.paymentClearance === true,
       };
+
+      // Do not resubmit unchanged over-limit remarks from older orders.
+      if (isEdit && originalRemarks) {
+        for (const field of REMARK_FIELDS) {
+          if ((form[field] ?? "").length > 15 && form[field] === originalRemarks[field]) {
+            delete payload[field];
+          }
+        }
+      }
 
       if (hasCustomerId) {
         payload.customerId = Number(form.customerId);

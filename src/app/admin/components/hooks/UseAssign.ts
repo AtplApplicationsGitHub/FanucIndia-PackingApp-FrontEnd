@@ -130,7 +130,7 @@ export function useAssign() {
 
     try {
       // 1. Get the simplified list for UI (Active Export List)
-      const listRes = await fetchWithAuth(API.ADMIN.ACTIVE_EXPORT_LIST);
+      const listRes = await fetchWithAuth(`${API.ADMIN.ACTIVE_EXPORT_LIST}?includeF105=true`);
       if (listRes.status === 401 || listRes.status === 403) {
         if (typeof window !== "undefined") window.location.href = "/login";
         return;
@@ -299,7 +299,7 @@ export function useAssign() {
         },
       );
 
-      setOrders(mappedOrders);
+      setOrders(mappedOrders.filter((order) => order.status !== "Dispatched"));
       setError(null);
     } catch (err: any) {
       console.error(err);
@@ -783,7 +783,11 @@ export function useAssign() {
         });
 
         if (!response.ok) {
-          throw new Error("Failed to update orders");
+          const errorData = await response.json().catch(() => ({}));
+          const message = typeof errorData.message === "string"
+            ? errorData.message
+            : errorData.message?.message;
+          throw new Error(message || "Failed to update orders");
         }
 
         await fetchData(true);

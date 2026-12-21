@@ -446,14 +446,26 @@ export function useSalesDashboard() {
       const formData = new FormData();
       formData.append("file", file);
 
-      await axios.post(API.SALES.IMPORT, formData, {
+      const response = await axios.post(API.SALES.IMPORT, formData, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
         validateStatus: (status) => status >= 200 && status < 300,
       });
 
-      setAlert({ severity: "success", message: "Bulk import successful!" });
+      const rowErrors = response.data?.errors;
+      if (Array.isArray(rowErrors) && rowErrors.length > 0) {
+        const details = rowErrors.slice(0, 3)
+          .map((e: { row: number; errors: string[] }) => `Row ${e.row}: ${e.errors.join(", ")}`)
+          .join(" | ");
+        const extra = rowErrors.length > 3 ? ` (+${rowErrors.length - 3} more errors)` : "";
+        setAlert({
+          severity: "warning",
+          message: `${response.data.message || "Processed with warnings."} ${details}${extra}`,
+        });
+      } else {
+        setAlert({ severity: "success", message: "Bulk import successful!" });
+      }
       await fetchOrders();
       await fetchLookups();
     } catch (err: unknown) {
