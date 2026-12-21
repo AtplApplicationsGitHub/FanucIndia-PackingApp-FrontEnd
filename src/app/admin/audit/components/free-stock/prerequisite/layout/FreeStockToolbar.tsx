@@ -62,7 +62,8 @@ type Props = {
   onUpload: (mode: "stock" | "reservation") => void;
   onReserve: (rows: FreeStockRow[]) => void;
   onRelease: (rows: FreeStockRow[]) => void;
-  onTransfer: (ids: number[]) => void;
+  showTransfer: boolean;
+  onTransfer: (rows: FreeStockRow[]) => void;
   onHistory: (open: boolean) => void;
   onClearSelection: () => void;
 };
@@ -152,6 +153,7 @@ export default function FreeStockToolbar({
   onUpload,
   onReserve,
   onRelease,
+  showTransfer,
   onTransfer,
   onHistory,
   onClearSelection,
@@ -241,18 +243,13 @@ export default function FreeStockToolbar({
           pending ||
           !selectedRows.length ||
           !selectedRows.every(
-            (row) => row.canTransfer && row.reservationId !== null,
+            (row) =>
+              row.canTransfer &&
+              row.reservationId !== null &&
+              row.reservedById !== null,
           )
         }
-        onClick={() =>
-          menuAction(() =>
-            onTransfer(
-              selectedRows.flatMap((row) =>
-                row.reservationId === null ? [] : [row.reservationId],
-              ),
-            ),
-          )
-        }
+        onClick={() => menuAction(() => onTransfer(selectedRows))}
       >
         <ListItemIcon>
           <ArrowRightLeft size={MENU_ICON_SIZE} />
@@ -357,8 +354,6 @@ export default function FreeStockToolbar({
             </IconButton>
           </Tooltip>
         )}
-
-        {!admin && (
           <Stack
             direction="row"
             alignItems="center"
@@ -394,10 +389,8 @@ export default function FreeStockToolbar({
               Active Viewers
             </Typography>
           </Stack>
-        )}
 
         <Box sx={{ flexGrow: 1 }} />
-
         {selectedCount > 0 && (
           <Chip
             size="small"
@@ -464,7 +457,7 @@ export default function FreeStockToolbar({
                 RESERVATIONS
               </ListSubheader>,
               menuItems.reserve,
-              menuItems.transfer,
+              ...(showTransfer ? [menuItems.transfer] : []),
               menuItems.release,
               <Divider key="reservation-divider" />,
               <ListSubheader key="excel-heading" disableSticky>

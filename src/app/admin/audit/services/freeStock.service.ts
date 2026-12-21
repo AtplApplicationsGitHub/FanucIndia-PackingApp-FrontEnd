@@ -15,6 +15,7 @@ import type {
   ReservationPreview,
   StockPreview,
   FreeStockDistinctSoResponse,
+  FreeStockTransferExpectedOwner,
 } from "../types/freeStock";
 import { checked } from "../utils/free-stock/freeStockErrors";
 
@@ -62,10 +63,21 @@ export const freeStockApi = {
         : `${API.FREE_STOCK.RECIPIENTS}?${new URLSearchParams({ search })}`,
       { signal },
     ),
-  transfer: (reservationIds: number[], recipientId: number) =>
-    request<{ message: string; data: { transferredRows: number } }>(
+  transfer: (
+    reservationIds: number[],
+    recipientId: number,
+    expectedOwners: FreeStockTransferExpectedOwner[],
+  ) =>
+    request<{
+      message: string;
+      data: { transferredRows: number };
+    }>(
       API.FREE_STOCK.TRANSFER,
-      post({ reservationIds, recipientId }),
+      post({
+        reservationIds,
+        recipientId,
+        expectedOwners,
+      }),
     ),
   previewSelected: (lines: SelectedReservationLine[], ownerId?: number) =>
     request<{ data: BulkReservationPreview }>(

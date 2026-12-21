@@ -250,3 +250,7 @@ export type FreeStockDistinctSoResponse = {
   data: FreeStockDistinctSoRow[];
   pagination: FreeStockPagination;
 };
+export type FreeStockTransferExpectedOwner = {
+  reservationId: number;
+  ownerId: number;
+};

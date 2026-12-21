@@ -55,7 +55,7 @@ export default function FreeStockAdminScreen({
   const [upload, setUpload] = useState<"stock" | "reservation" | null>(null);
   const [reserveRows, setReserveRows] = useState<FreeStockRow[] | null>(null);
   const [releaseRows, setReleaseRows] = useState<FreeStockRow[] | null>(null);
-  const [transferIds, setTransferIds] = useState<number[] | null>(null);
+  const [transferRows, setTransferRows] = useState<FreeStockRow[] | null>(null);
   const [history, setHistory] = useState(false);
   const [soView, setSoView] = useState(false);
   const [distinctSoRequiredQty, setDistinctSoRequiredQty] = useState<
@@ -66,6 +66,7 @@ export default function FreeStockAdminScreen({
   const [actionError, setActionError] = useState<Error | null>(null);
 
   const admin = role === "ADMIN";
+  const showTransfer = admin && stock.status === "RESERVED" && !stock.mine;
   // Reserved tab comes grouped by SO; every other tab is a flat list.
   const rows: FreeStockRow[] = !data
     ? []
@@ -147,7 +148,7 @@ export default function FreeStockAdminScreen({
     setUpload(null);
     setReserveRows(null);
     setReleaseRows(null);
-    setTransferIds(null);
+    setTransferRows(null);
     clearSelection();
     setActionError(null);
     showGlobalMessage(message, "success");
@@ -254,7 +255,8 @@ export default function FreeStockAdminScreen({
                 onUpload={setUpload}
                 onReserve={setReserveRows}
                 onRelease={setReleaseRows}
-                onTransfer={setTransferIds}
+                showTransfer={showTransfer}
+                onTransfer={setTransferRows}
                 onHistory={setHistory}
               />
             </Box>
@@ -354,14 +356,13 @@ export default function FreeStockAdminScreen({
         />
       )}
 
-      {transferIds && (
+      {transferRows && (
         <FreeStockTransferDialog
-          ids={transferIds}
-          onClose={() => setTransferIds(null)}
+          rows={transferRows}
+          onClose={() => setTransferRows(null)}
           onSuccess={success}
         />
       )}
-
       {history && <FreeStockUploadHistory onClose={() => setHistory(false)} />}
     </Box>
   );

@@ -84,13 +84,10 @@ export default function FreeStockTable({
   }, [page, size]);
 
   const columns = getFreeStockTableColumns(role, status);
-  const visibleOpenRows =
-    role === "SALES"
-      ? rows
-          .filter((row) => row.canReserve)
-          .map((row) => row.id)
-          .join(",")
-      : "";
+  const visibleOpenRows = rows
+    .filter((row) => row.canReserve)
+    .map((row) => row.id)
+    .join(",");
   const beingPreviewed = useFreeStockPreviewActivity(
     visibleOpenRows,
     loading,
@@ -293,31 +290,29 @@ export default function FreeStockTable({
                         </span>
                       </Tooltip>
 
-                      {role === "SALES" &&
-                        row.canReserve &&
-                        beingPreviewed.has(row.id) && (
-                          <Tooltip
-                            title="Another user is previewing this stock"
-                            arrow
+                      {row.canReserve && beingPreviewed.has(row.id) && (
+                        <Tooltip
+                          title="Another user is previewing this stock"
+                          arrow
+                        >
+                          <Box
+                            component="span"
+                            sx={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              color: "info.main",
+                              bgcolor: alpha(theme.palette.info.main, 0.12),
+                              borderRadius: 0.75,
+                              p: 0.55,
+                              cursor: "default",
+                              flexShrink: 0,
+                            }}
                           >
-                            <Box
-                              component="span"
-                              sx={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                color: "info.main",
-                                bgcolor: alpha(theme.palette.info.main, 0.12),
-                                borderRadius: 0.75,
-                                p: 0.55,
-                                cursor: "default",
-                                flexShrink: 0,
-                              }}
-                            >
-                              <Users size={13} />
-                            </Box>
-                          </Tooltip>
-                        )}
+                            <Users size={13} />
+                          </Box>
+                        </Tooltip>
+                      )}
                       {status !== "ALL" && row.canRelease && (
                         <Tooltip title="Release reservation">
                           <span>

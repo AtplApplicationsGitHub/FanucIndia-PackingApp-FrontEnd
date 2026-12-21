@@ -10,6 +10,7 @@ type Props = {
   value: number | undefined;
   onChange: (id: number | undefined, label?: string) => void;
   disabled?: boolean;
+  selfId?: number;
 };
 
 type Option = { id?: number; label: string };
@@ -23,6 +24,7 @@ export default function FreeStockRecipientField({
   value,
   onChange,
   disabled,
+  selfId,
 }: Props) {
   const [recipients, setRecipients] = useState<FreeStockRecipient[]>([]);
   const [loading, setLoading] = useState(false);
@@ -81,10 +83,19 @@ export default function FreeStockRecipientField({
         label: `${user.name} (${user.role === "ADMIN" ? "Admin" : (user.salesZone?.name ?? "Sales")}) · ${user.email}`,
       }));
 
-    if (mode === "reserve") list.unshift(MYSELF);
+    if (mode === "reserve") {
+      list.unshift(MYSELF);
+    }
+
+    if (mode === "transfer" && selfId !== undefined) {
+      list.unshift({
+        id: selfId,
+        label: "Myself",
+      });
+    }
 
     return list;
-  }, [recipients, mode]);
+  }, [recipients, mode, selfId]);
 
   const selected =
     options.find((option) => option.id === value) ??
@@ -127,9 +138,13 @@ export default function FreeStockRecipientField({
       onOpen={() => setOpen(true)}
       onClose={() => setOpen(false)}
       forcePopupIcon={false}
-      filterOptions={() =>
-        searching ? options.filter((option) => option.id !== undefined) : []
-      }
+      filterOptions={() => {
+        if (searching) {
+          return options.filter((option) => option.id !== undefined);
+        }
+
+        return [];
+      }}
       isOptionEqualToValue={(option, selected) => option.id === selected.id}
       onChange={(_event, option) => {
         setSelectedOption(option);

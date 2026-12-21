@@ -280,7 +280,7 @@ export default function FreeStockSoTable({ zones, onChanged }: Props) {
           },
           {
             key: "reservedBy",
-            label: "Requested By / Zone",
+            label: "Reserved By / Zone",
             render: (row) =>
               row.reservedBy
                 ? `${row.reservedBy}${
