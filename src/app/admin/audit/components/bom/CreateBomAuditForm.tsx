@@ -184,7 +184,9 @@ export default function CreateBomAuditForm() {
       goBack();
 
       showError(
-        err instanceof Error ? err.message : "Failed to create BOM audit.",
+        err instanceof Error
+          ? err.message
+          : "Failed to create BOM/4th Axis Audit.",
       );
     }
   };
@@ -268,7 +270,9 @@ export default function CreateBomAuditForm() {
                 />
 
                 {/* EXCEL UPLOAD */}
-                <Box sx={{ minWidth: 0, display: "flex", alignItems: "center" }}>
+                <Box
+                  sx={{ minWidth: 0, display: "flex", alignItems: "center" }}
+                >
                   <ExcelUploadButton
                     file={file}
                     onChange={handleFileChange}
@@ -334,7 +338,9 @@ export default function CreateBomAuditForm() {
           }
         >
           {loading && (
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1.5 }}>
+            <Box
+              sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1.5 }}
+            >
               <CircularProgress size={18} />
               <Typography variant="body2" color="text.secondary">
                 Reading the file and checking operators...
@@ -358,7 +364,9 @@ export default function CreateBomAuditForm() {
 
         <OperatorListDialog
           open={operatorsOpen}
-          operators={operatorList.filter((operator) => operator.hasModuleAccess !== false)}
+          operators={operatorList.filter(
+            (operator) => operator.hasModuleAccess !== false,
+          )}
           loading={operatorsLoading}
           onClose={() => setOperatorsOpen(false)}
         />

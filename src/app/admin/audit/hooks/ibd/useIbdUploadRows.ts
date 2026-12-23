@@ -19,6 +19,7 @@ export function useIbdUploadRows(uploadId: number) {
     page: 1,
     limit: 10,
     search: "",
+    printFilter: "NOT_PRINTED",
   });
   const [upload, setUpload] = useState<IbdUpload | null>(null);
   const [rows, setRows] = useState<IbdRow[]>([]);
@@ -42,7 +43,9 @@ export function useIbdUploadRows(uploadId: number) {
           limit: String(p.limit),
         });
         if (p.search) qs.set("search", p.search);
-
+        if (p.printFilter !== "ALL") {
+          qs.set("printFilter", p.printFilter);
+        }
         const res = await fetchWithAuth(
           `${API.IBD_PRINT.UPLOAD_BY_ID(uploadId)}?${qs}`,
           { signal: controller.signal },
@@ -54,6 +57,12 @@ export function useIbdUploadRows(uploadId: number) {
         setUpload(json.upload ?? null);
         setRows(json.data ?? []);
         setPagination(json.pagination ?? EMPTY_PAGINATION);
+        if ((json.data ?? []).length === 0 && p.page > 1) {
+          setParams((prev) => ({
+            ...prev,
+            page: 1,
+          }));
+        }
       } catch (e) {
         if (e instanceof DOMException && e.name === "AbortError") return;
         setRows([]);

@@ -24,6 +24,9 @@ import {
   ListItemIcon,
   ListItemText,
   TextField,
+  Checkbox,
+  FormControlLabel,
+  Link as MuiLink,
 } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
 import AuditTableDialog from "../shared/AuditTableDialog";
@@ -52,14 +55,14 @@ export default function IbdUploadsScreen() {
     uploads,
     pagination,
     params,
+    searchInput,
+    setSearchInput,
     loading,
     uploading,
     updateParams,
     refresh,
     upload,
   } = useIbdUploads();
-
-  const [searchInput, setSearchInput] = useState(params.search);
 
   const [printUpload, setPrintUpload] = useState<IbdUpload | null>(null);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -70,6 +73,25 @@ export default function IbdUploadsScreen() {
     setAnchorEl(null);
     setActionRow(null);
   };
+  const openUpload = (uploadId: number) => {
+    const qs = new URLSearchParams(window.location.search);
+    qs.set("page", String(params.page));
+    qs.set("limit", String(params.limit));
+    qs.set("search", params.search);
+    qs.set("searchInput", searchInput);
+    qs.set("uploadedDate", params.uploadedDate);
+    qs.set("printFilter", params.printFilter);
+
+    // Save the current list entry without adding another history entry.
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}?${qs.toString()}`,
+    );
+
+    router.push(`/admin/audit/ibd/${uploadId}`);
+  };
+
   const headCellSx = {
     fontWeight: 700,
     color: theme.palette.primary.contrastText,
@@ -126,7 +148,7 @@ export default function IbdUploadsScreen() {
             >
               <InputBase
                 sx={{ ml: 1, flex: 1, fontSize: "14px" }}
-                placeholder="Search uploads or invoice no."
+                placeholder="Search"
                 inputProps={{ "aria-label": "search uploads" }}
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -181,6 +203,28 @@ export default function IbdUploadsScreen() {
                 }}
               />
             </LocalizationProvider>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  size="small"
+                  checked={params.printFilter === "ALL"}
+                  onChange={(e) =>
+                    updateParams({
+                      printFilter: e.target.checked ? "ALL" : "NOT_PRINTED",
+                      page: 1,
+                    })
+                  }
+                />
+              }
+              label="Show Printed"
+              sx={{
+                m: 0,
+                "& .MuiFormControlLabel-label": {
+                  fontSize: "14px",
+                  whiteSpace: "nowrap",
+                },
+              }}
+            />
             <Box sx={{ minWidth: 0, display: "flex", alignItems: "center" }}>
               <ExcelUploadButton
                 file={null}
@@ -254,7 +298,9 @@ export default function IbdUploadsScreen() {
                   <TableRow>
                     <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
-                        {params.search || params.uploadedDate
+                        {params.search ||
+                        params.uploadedDate ||
+                        params.printFilter !== "ALL"
                           ? "No uploads match your filters."
                           : "No uploads yet."}
                       </Typography>
@@ -278,8 +324,25 @@ export default function IbdUploadsScreen() {
                         </Tooltip>
                       </TableCell>
                       <TableCell>{row.fileName}</TableCell>
-                      <TableCell>{row.invoiceNumbers?.join(", ") || "-"}</TableCell>
-                    <TableCell>{row.rowCount}</TableCell>
+                      <TableCell>
+                        {row.invoiceNumbers?.length ? (
+                          <MuiLink
+                            component="button"
+                            variant="body2"
+                            onClick={() => openUpload(row.id)}
+                            aria-label={`Open ${row.invoiceNumbers.join(", ")}`}
+                            sx={{
+                              fontWeight: 600,
+                              cursor: "pointer",
+                            }}
+                          >
+                            {row.invoiceNumbers.join(", ")}
+                          </MuiLink>
+                        ) : (
+                          "-"
+                        )}
+                      </TableCell>
+                      <TableCell>{row.rowCount}</TableCell>
                       <TableCell>{row.uploadedByName}</TableCell>
                       <TableCell>{formatDateTimeIST(row.uploadedAt)}</TableCell>
                       <TableCell>{row.printedBy ?? "-"}</TableCell>
@@ -341,7 +404,7 @@ export default function IbdUploadsScreen() {
           onClick={() => {
             if (!actionRow) return;
 
-            router.push(`/admin/audit/ibd/${actionRow.id}`);
+            openUpload(actionRow.id);
             handleMenuClose();
           }}
         >

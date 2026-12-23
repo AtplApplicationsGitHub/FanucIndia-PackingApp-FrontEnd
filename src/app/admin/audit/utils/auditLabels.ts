@@ -2,9 +2,9 @@ import type { AuditType } from "../types/audit";
 
 export const AUDIT_LABELS: Record<AuditType, string> = {
   cycle_count: "Cycle Count",
-  bom: "BOM Completeness",
+  bom: "BOM / 4th Axis Audit",
   location: "Location Audit",
-  free_stock: "Free Stock / 4th Axis",
+  free_stock: "Free Stock",
 };
 
 // Mapping of audit types to their API values

@@ -42,20 +42,22 @@ export type IbdRow = {
   printedAt: string | null;
   printHistory: IbdPrintHistory[];
 };
+export type IbdPrintFilter = "ALL" | "PRINTED" | "NOT_PRINTED";
 
 export type IbdListParams = {
   page: number;
   limit: number;
   search: string;
   uploadedDate: string;
+  printFilter: IbdPrintFilter;
 };
 
 export type IbdRowsParams = {
   page: number;
   limit: number;
   search: string;
+  printFilter: IbdPrintFilter;
 };
-
 export type IbdPrinter = {
   id: number;
   name: string;

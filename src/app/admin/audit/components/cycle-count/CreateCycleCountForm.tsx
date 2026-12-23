@@ -50,7 +50,7 @@ const showError = (message: string) =>
   );
 
 const UPLOAD_HINT =
-  "Upload the same Excel format as BOM Audit. Only storage bins matching qualifying Sales Orders are included. Operator ID is optional.";
+  "Upload the .xlsx file. Only storage bins associated with qualifying Sales Orders within the selected date range will be included. Operator ID is optional..";
 
 type PreviewData = {
   rows: AuditRow[];
@@ -531,7 +531,9 @@ export default function CreateCycleCountForm() {
 
           <OperatorListDialog
             open={operatorsOpen}
-            operators={operatorList.filter((operator) => operator.hasModuleAccess !== false)}
+            operators={operatorList.filter(
+              (operator) => operator.hasModuleAccess !== false,
+            )}
             loading={operatorsLoading}
             onClose={() => setOperatorsOpen(false)}
           />

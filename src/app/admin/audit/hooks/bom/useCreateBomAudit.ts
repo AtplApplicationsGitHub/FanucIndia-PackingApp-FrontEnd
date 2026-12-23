@@ -36,7 +36,9 @@ export function useCreateBomAudit() {
 
       const json = await res.json().catch(() => ({}));
       if (!res.ok)
-        throw new Error(getBomAuditError(json, "Failed to create BOM audit."));
+        throw new Error(
+          getBomAuditError(json, "Failed to create BOM/4th Axis Audit."),
+        );
 
       window.dispatchEvent(
         new CustomEvent("show-global-message", {

@@ -38,7 +38,10 @@ export function useIbdUploads() {
     limit: 10,
     search: "",
     uploadedDate: getISTDateKey(new Date()),
+    printFilter: "NOT_PRINTED",
   }));
+  const [searchInput, setSearchInput] = useState("");
+  const [restored, setRestored] = useState(false);
   const [uploads, setUploads] = useState<IbdUpload[]>([]);
   const [pagination, setPagination] =
     useState<AuditPagination>(EMPTY_PAGINATION);
@@ -60,7 +63,9 @@ export function useIbdUploads() {
       if (p.uploadedDate) {
         qs.set("uploadedDate", p.uploadedDate);
       }
-
+      if (p.printFilter !== "ALL") {
+        qs.set("printFilter", p.printFilter);
+      }
       const res = await fetchWithAuth(`${API.IBD_PRINT.UPLOADS}?${qs}`, {
         signal: controller.signal,
       });
@@ -91,9 +96,30 @@ export function useIbdUploads() {
     }
   }, []);
 
+  // Restore list state from the browser history entry when returning from View.
   useEffect(() => {
+    const qs = new URLSearchParams(window.location.search);
+    const page = Number(qs.get("page"));
+    const limit = Number(qs.get("limit"));
+    const search = qs.get("search") ?? "";
+    const uploadedDate = qs.get("uploadedDate");
+
+    setParams((prev) => ({
+      ...prev,
+      page: Number.isInteger(page) && page > 0 && page <= 10000000 ? page : 1,
+      limit: [10, 20, 50, 100].includes(limit) ? limit : 10,
+      search,
+      uploadedDate: uploadedDate ?? prev.uploadedDate,
+      printFilter: qs.get("printFilter") === "ALL" ? "ALL" : "NOT_PRINTED",
+    }));
+    setSearchInput(qs.get("searchInput") ?? search);
+    setRestored(true);
+  }, []);
+
+  useEffect(() => {
+    if (!restored) return;
     void fetchList(params);
-  }, [params, fetchList]);
+  }, [params, fetchList, restored]);
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
@@ -125,7 +151,9 @@ export function useIbdUploads() {
         page: 1,
         search: "",
         uploadedDate: "",
+        printFilter: "NOT_PRINTED",
       }));
+      setSearchInput("");
     } catch (e) {
       showGlobalMessage(
         e instanceof Error ? e.message : "Failed to upload file.",
@@ -140,6 +168,8 @@ export function useIbdUploads() {
     uploads,
     pagination,
     params,
+    searchInput,
+    setSearchInput,
     loading,
     uploading,
     updateParams,

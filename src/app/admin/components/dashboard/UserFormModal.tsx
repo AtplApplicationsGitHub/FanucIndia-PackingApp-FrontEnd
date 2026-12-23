@@ -25,10 +25,17 @@ import {
   OutlinedInput,
   SelectChangeEvent,
 } from "@mui/material";
-import { Eye, EyeClosed, CheckCircle, XCircle, Loader2, X as CloseIcon } from "lucide-react";
+import {
+  Eye,
+  EyeClosed,
+  CheckCircle,
+  XCircle,
+  Loader2,
+  X as CloseIcon,
+} from "lucide-react";
 import axios from "axios";
 import { User, UserRole } from "@/app/admin/components/types/admin";
-import { API, fetchWithAuth } from '@/common/lib/endpoints';
+import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import CommonButton from "@/common/components/CommonButton";
 
 // data sent on form submission
@@ -66,7 +73,7 @@ const MODULE_GROUPS = [
   {
     label: "Audit",
     modules: [
-      { label: "BOM Completeness", key: "accessBomCompletenessAudit" },
+      { label: "BOM/4th Axis Audit", key: "accessBomCompletenessAudit" },
       { label: "Cycle Count", key: "accessCycleCountAudit" },
       { label: "Location Audit", key: "accessLocationAudit" },
       { label: "Free Stock / 4th Axis", key: "accessFreeStockAudit" },
@@ -178,7 +185,9 @@ const AdminUserFormModal: React.FC<Props> = ({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedModules, setSelectedModules] = useState<string[]>([]);
-  const [salesZones, setSalesZones] = useState<{ id: number; name: string }[]>([]);
+  const [salesZones, setSalesZones] = useState<{ id: number; name: string }[]>(
+    [],
+  );
 
   const { ref: nameFieldRef } = register("name", {
     required: "Name is required",
@@ -258,19 +267,29 @@ const AdminUserFormModal: React.FC<Props> = ({
       const currentAccess: string[] = [];
       if (editingUser.accessPickPack) currentAccess.push("accessPickPack");
       if (editingUser.accessLabelPrint) currentAccess.push("accessLabelPrint");
-      if (editingUser.accessMaterialFgTransfer) currentAccess.push("accessMaterialFgTransfer");
-      if (editingUser.accessManualFgLocation) currentAccess.push("accessManualFgLocation");
-      if (editingUser.accessMaterialDispatch) currentAccess.push("accessMaterialDispatch");
-      if (editingUser.accessVehicleEntry) currentAccess.push("accessVehicleEntry");
-      if (editingUser.accessLocationAccuracy) currentAccess.push("accessLocationAccuracy");
-      if (editingUser.accessContentAccuracy) currentAccess.push("accessContentAccuracy");
+      if (editingUser.accessMaterialFgTransfer)
+        currentAccess.push("accessMaterialFgTransfer");
+      if (editingUser.accessManualFgLocation)
+        currentAccess.push("accessManualFgLocation");
+      if (editingUser.accessMaterialDispatch)
+        currentAccess.push("accessMaterialDispatch");
+      if (editingUser.accessVehicleEntry)
+        currentAccess.push("accessVehicleEntry");
+      if (editingUser.accessLocationAccuracy)
+        currentAccess.push("accessLocationAccuracy");
+      if (editingUser.accessContentAccuracy)
+        currentAccess.push("accessContentAccuracy");
       if (editingUser.accessPutAway) currentAccess.push("accessPutAway");
       if (editingUser.accessErpBarcode) currentAccess.push("accessErpBarcode");
       if (editingUser.accessAttachment) currentAccess.push("accessAttachment");
-      if (editingUser.accessBomCompletenessAudit) currentAccess.push("accessBomCompletenessAudit");
-      if (editingUser.accessCycleCountAudit) currentAccess.push("accessCycleCountAudit");
-      if (editingUser.accessLocationAudit) currentAccess.push("accessLocationAudit");
-      if (editingUser.accessFreeStockAudit) currentAccess.push("accessFreeStockAudit");
+      if (editingUser.accessBomCompletenessAudit)
+        currentAccess.push("accessBomCompletenessAudit");
+      if (editingUser.accessCycleCountAudit)
+        currentAccess.push("accessCycleCountAudit");
+      if (editingUser.accessLocationAudit)
+        currentAccess.push("accessLocationAudit");
+      if (editingUser.accessFreeStockAudit)
+        currentAccess.push("accessFreeStockAudit");
       setSelectedModules(currentAccess);
     } else {
       reset();
@@ -282,7 +301,7 @@ const AdminUserFormModal: React.FC<Props> = ({
     const {
       target: { value },
     } = event;
-    setSelectedModules(typeof value === 'string' ? value.split(',') : value);
+    setSelectedModules(typeof value === "string" ? value.split(",") : value);
   };
 
   const handleClose = () => {
@@ -321,22 +340,41 @@ const AdminUserFormModal: React.FC<Props> = ({
       payload.password = password;
     }
 
-    if (role === 'USER') {
+    if (role === "USER") {
       payload.accessPickPack = selectedModules.includes("accessPickPack");
       payload.accessLabelPrint = selectedModules.includes("accessLabelPrint");
-      payload.accessMaterialFgTransfer = selectedModules.includes("accessMaterialFgTransfer");
-      payload.accessManualFgLocation = selectedModules.includes("accessManualFgLocation");
-      payload.accessMaterialDispatch = selectedModules.includes("accessMaterialDispatch");
-      payload.accessVehicleEntry = selectedModules.includes("accessVehicleEntry");
-      payload.accessLocationAccuracy = selectedModules.includes("accessLocationAccuracy");
-      payload.accessContentAccuracy = selectedModules.includes("accessContentAccuracy");
+      payload.accessMaterialFgTransfer = selectedModules.includes(
+        "accessMaterialFgTransfer",
+      );
+      payload.accessManualFgLocation = selectedModules.includes(
+        "accessManualFgLocation",
+      );
+      payload.accessMaterialDispatch = selectedModules.includes(
+        "accessMaterialDispatch",
+      );
+      payload.accessVehicleEntry =
+        selectedModules.includes("accessVehicleEntry");
+      payload.accessLocationAccuracy = selectedModules.includes(
+        "accessLocationAccuracy",
+      );
+      payload.accessContentAccuracy = selectedModules.includes(
+        "accessContentAccuracy",
+      );
       payload.accessPutAway = selectedModules.includes("accessPutAway");
       payload.accessErpBarcode = selectedModules.includes("accessErpBarcode");
       payload.accessAttachment = selectedModules.includes("accessAttachment");
-      payload.accessBomCompletenessAudit = selectedModules.includes("accessBomCompletenessAudit");
-      payload.accessCycleCountAudit = selectedModules.includes("accessCycleCountAudit");
-      payload.accessLocationAudit = selectedModules.includes("accessLocationAudit");
-      payload.accessFreeStockAudit = selectedModules.includes("accessFreeStockAudit");
+      payload.accessBomCompletenessAudit = selectedModules.includes(
+        "accessBomCompletenessAudit",
+      );
+      payload.accessCycleCountAudit = selectedModules.includes(
+        "accessCycleCountAudit",
+      );
+      payload.accessLocationAudit = selectedModules.includes(
+        "accessLocationAudit",
+      );
+      payload.accessFreeStockAudit = selectedModules.includes(
+        "accessFreeStockAudit",
+      );
     }
 
     if (editingUser) {
@@ -354,24 +392,30 @@ const AdminUserFormModal: React.FC<Props> = ({
     !role ||
     (isSalesRole && !watch("zone")) ||
     (!editingUser && (!password || !allSatisfied || !passwordsMatch)) ||
-    (!!password && (!allSatisfied || !passwordsMatch))
-
+    (!!password && (!allSatisfied || !passwordsMatch));
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="xs" fullWidth>
       {/* Updated Title Color to Fanuc Red */}
-      <DialogTitle sx={{
-        display: "flex", justifyContent: "center", alignItems: "center",
-        fontWeight: 700, fontSize: "20px", letterSpacing: 0.5,
-        color: "error.main",
-        pb: 1,
-        position: "relative",
-        textTransform: "uppercase",
-      }}>
+      <DialogTitle
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          fontWeight: 700,
+          fontSize: "20px",
+          letterSpacing: 0.5,
+          color: "error.main",
+          pb: 1,
+          position: "relative",
+          textTransform: "uppercase",
+        }}
+      >
         {editingUser ? "Edit User Credentials" : "Create User Credentials"}
         <IconButton
           onClick={handleClose}
-          size="small" sx={{ position: "absolute", right: 12 }}
+          size="small"
+          sx={{ position: "absolute", right: 12 }}
         >
           <CloseIcon fontSize="small" />
         </IconButton>
@@ -521,7 +565,10 @@ const AdminUserFormModal: React.FC<Props> = ({
                   </ListSubheader>,
                   ...group.modules.map((module) => (
                     <MenuItem key={module.key} value={module.key} dense>
-                      <Checkbox checked={selectedModules.includes(module.key)} size="small" />
+                      <Checkbox
+                        checked={selectedModules.includes(module.key)}
+                        size="small"
+                      />
                       <ListItemText primary={module.label} />
                     </MenuItem>
                   )),
@@ -550,9 +597,7 @@ const AdminUserFormModal: React.FC<Props> = ({
                     if (!editingUser && !val) return "Password is required";
                     if (val) {
                       if (isUserRole) {
-                        return (
-                          pinValidation.check(val) || pinValidation.label
-                        );
+                        return pinValidation.check(val) || pinValidation.label;
                       }
                       if (val.length < 8) return "Min 8 characters";
                     }
@@ -575,12 +620,7 @@ const AdminUserFormModal: React.FC<Props> = ({
               {!isUserRole && (password || !editingUser) && (
                 <Box>
                   {passwordChecks.map(({ label }, i) => (
-                    <Box
-                      key={label}
-                      display="flex"
-                      alignItems="center"
-                      gap={1}
-                    >
+                    <Box key={label} display="flex" alignItems="center" gap={1}>
                       {passwordStatus[i] ? (
                         <CheckCircle size={16} color="green" />
                       ) : (
@@ -625,7 +665,10 @@ const AdminUserFormModal: React.FC<Props> = ({
       </DialogContent>
       <Divider />
       <DialogActions sx={{ px: 3, pb: 2, gap: 1 }}>
-        <CommonButton onClick={handleSubmit(submitHandler)} disabled={disableSubmit}>
+        <CommonButton
+          onClick={handleSubmit(submitHandler)}
+          disabled={disableSubmit}
+        >
           {editingUser ? "UPDATE USER" : "CREATE USER"}
         </CommonButton>
       </DialogActions>

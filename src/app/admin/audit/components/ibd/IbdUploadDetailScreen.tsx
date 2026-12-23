@@ -20,6 +20,7 @@ import {
   Typography,
   Tooltip,
   useTheme,
+  FormControlLabel,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -173,6 +174,31 @@ export default function IbdUploadDetailScreen() {
                 <SearchIcon sx={{ fontSize: 20 }} />
               </IconButton>
             </Box>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  size="small"
+                  checked={params.printFilter === "ALL"}
+                  disabled={printOpen}
+                  onChange={(e) => {
+                    clearSelection();
+
+                    updateParams({
+                      printFilter: e.target.checked ? "ALL" : "NOT_PRINTED",
+                      page: 1,
+                    });
+                  }}
+                />
+              }
+              label="Show Printed"
+              sx={{
+                m: 0,
+                "& .MuiFormControlLabel-label": {
+                  fontSize: "14px",
+                  whiteSpace: "nowrap",
+                },
+              }}
+            />
             <CommonButton
               onClick={() => setPrintOpen(true)}
               disabled={loading || printOpen || selected.size === 0}
@@ -250,8 +276,8 @@ export default function IbdUploadDetailScreen() {
                   <TableRow>
                     <TableCell colSpan={colSpan} align="center" sx={{ py: 4 }}>
                       <Typography variant="body2" color="text.secondary">
-                        {params.search
-                          ? "No rows match your search."
+                        {params.search || params.printFilter !== "ALL"
+                          ? "No rows match your filters."
                           : "No rows found."}
                       </Typography>
                     </TableCell>
