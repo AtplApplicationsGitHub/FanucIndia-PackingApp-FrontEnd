@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../../utils/getBomAuditError";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
 import type { BomAuditPreview } from "../../types/audit";
 
 export function usePreviewBomAudit() {

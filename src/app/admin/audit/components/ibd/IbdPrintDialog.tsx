@@ -18,7 +18,7 @@ import CloseIcon from "@mui/icons-material/Close";
 
 import CommonButton from "@/common/components/CommonButton";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { showGlobalMessage } from "../../utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 import { ibdError } from "../../hooks/ibd/useIbdUploads";
 import type { IbdPrinter, IbdPrintMode } from "../../types/ibd";
 

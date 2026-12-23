@@ -9,15 +9,15 @@ import AuditTypeCard from "./AuditTypeCard";
 import AuditPlansTable from "./AuditPlansTable";
 import { useAuditCounts } from "../../hooks/planning/useAuditCounts";
 import type { AuditType } from "../../types/audit";
-import { AUDIT_LABELS } from "../../utils/auditLabels";
+import { AUDIT_LABELS } from "../../utils/shared/auditLabels";
 import { useEffect, useState } from "react";
 import {
   isPlanningTab,
   DEFAULT_PLANNING_TAB,
   planningRoute,
   type PlanningTab,
-} from "../../utils/auditRoutes";
-import { loadPlanningState } from "../../utils/auditPlanningState";
+} from "../../utils/shared/auditRoutes";
+import { loadPlanningState } from "../../utils/shared/auditPlanningState";
 
 const gridSx = {
   display: "grid",

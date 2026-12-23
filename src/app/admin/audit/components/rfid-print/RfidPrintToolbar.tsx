@@ -16,7 +16,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import CommonButton from "@/common/components/CommonButton";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
-import { showGlobalMessage } from "../../utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 
 type Props = {
   search: string;

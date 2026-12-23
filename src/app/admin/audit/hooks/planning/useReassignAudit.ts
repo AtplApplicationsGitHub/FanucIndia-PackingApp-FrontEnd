@@ -1,7 +1,7 @@
 "use client";
 
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../../utils/getBomAuditError";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
 import type { AuditType } from "../../types/audit";
 
 const REASSIGN_URL: Partial<Record<AuditType, (id: number) => string>> = {

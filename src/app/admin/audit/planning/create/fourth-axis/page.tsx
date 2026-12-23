@@ -32,11 +32,11 @@ import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import ExcelUploadButton from "../../../components/shared/ExcelUploadButton";
 import OperatorListDialog from "../../../components/bom/OperatorListDialog";
 import { useAuditOperators } from "../../../hooks/shared/useAuditOperators";
-import { useLocationSearch } from "../../../hooks/location-audit/useLocationSearch";
+import { useLocationSearch } from "../../../hooks/location/useLocationSearch";
 import type { AuditOperator } from "../../../types/audit";
-import { showGlobalMessage } from "../../../utils/auditEvents";
-import { planningRoute } from "../../../utils/auditRoutes";
-import { getBomAuditError } from "../../../utils/getBomAuditError";
+import { showGlobalMessage } from "../../../utils/shared/auditEvents";
+import { planningRoute } from "../../../utils/shared/auditRoutes";
+import { getBomAuditError } from "../../../utils/shared/getBomAuditError";
 
 type Preview = {
   columns: { index: number; header: string }[];

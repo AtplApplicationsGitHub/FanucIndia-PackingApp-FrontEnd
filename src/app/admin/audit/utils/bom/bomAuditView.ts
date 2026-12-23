@@ -1,5 +1,5 @@
-import type { AuditRow, BomAuditDetail } from "../types/audit";
-import type { AuditDetailView } from "../types/auditDetail";
+import type { AuditRow, BomAuditDetail } from "../../types/audit";
+import type { AuditDetailView } from "../../types/auditDetail";
 
 type LocationWithMaterials = {
   storageBin: string;

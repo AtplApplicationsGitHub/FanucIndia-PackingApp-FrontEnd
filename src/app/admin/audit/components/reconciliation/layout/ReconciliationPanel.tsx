@@ -3,7 +3,7 @@
 import {
   SkippedRemarksDialog,
   UnexpectedRemarksDialog,
-} from "./AuditRemarksDialogs";
+} from "../dialogs/AuditRemarksDialogs";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import {
@@ -55,24 +55,24 @@ import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import CommonButton from "@/common/components/CommonButton";
-import BulkReviewDialog from "./BulkReviewDialog";
-import DiscrepancyReviewDialog from "./DiscrepancyReviewDialog";
-import LocationVarianceDialog from "./LocationVarianceDialog";
-import ReconMetricCard from "./ReconMetricCard";
-import AccuracyInfoCard from "./AccuracyInfoCard";
-import { IssueChip, VarianceStatusChip } from "./ReconChips";
-import { useDownloadAuditReport } from "../../hooks/reconciliation/useDownloadAuditReport";
-import { useReconciliationDetail } from "../../hooks/reconciliation/useReconciliationDetail";
-import { useReconciliationLines } from "../../hooks/reconciliation/useReconciliationLines";
+import BulkReviewDialog from "../dialogs/BulkReviewDialog";
+import DiscrepancyReviewDialog from "../dialogs/DiscrepancyReviewDialog";
+import LocationVarianceDialog from "../dialogs/LocationVarianceDialog";
+import ReconMetricCard from "../cards/ReconMetricCard";
+import AccuracyInfoCard from "../cards/AccuracyInfoCard";
+import { IssueChip, VarianceStatusChip } from "../shared/ReconChips";
+import { useDownloadAuditReport } from "../../../hooks/reconciliation/useDownloadAuditReport";
+import { useReconciliationDetail } from "../../../hooks/reconciliation/useReconciliationDetail";
+import { useReconciliationLines } from "../../../hooks/reconciliation/useReconciliationLines";
 import {
   CATEGORY_ALL,
   CATEGORY_ALL_EXCEPT_VALID,
   formatDateTime,
   isReviewable,
   toReviewable,
-} from "../../utils/reconLabels";
-import type { AuditRow, AuditType } from "../../types/audit";
-import type { AuditLocationUpload } from "../../types/auditDetail";
+} from "../../../utils/reconciliation/reconLabels";
+import type { AuditRow, AuditType } from "../../../types/audit";
+import type { AuditLocationUpload } from "../../../types/auditDetail";
 import type {
   ReconAuditDetail,
   ReconCategoryFilter,
@@ -81,8 +81,8 @@ import type {
   ReconSapAction,
   ReconVariance,
   ReconVarianceStatus,
-} from "../../types/reconciliation";
-import ClassificationVarianceDialog from "./ClassificationVarianceDialog";
+} from "../../../types/reconciliation";
+import ClassificationVarianceDialog from "../dialogs/ClassificationVarianceDialog";
 
 const toast = (message: string, severity: "success" | "error" | "info") =>
   window.dispatchEvent(

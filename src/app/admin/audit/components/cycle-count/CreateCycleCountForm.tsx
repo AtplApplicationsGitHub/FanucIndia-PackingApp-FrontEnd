@@ -27,7 +27,7 @@ import OperatorListDialog from "../bom/OperatorListDialog";
 import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
 import { useCreateCycleCount } from "../../hooks/cycle-count/useCreateCycleCount";
 import { usePreviewCycleCount } from "../../hooks/cycle-count/usePreviewCycleCount";
-import { planningRoute } from "../../utils/auditRoutes";
+import { planningRoute } from "../../utils/shared/auditRoutes";
 import type {
   CycleCountPreview,
   CycleCountSelection,
@@ -35,7 +35,7 @@ import type {
 import {
   getCycleCountDateBounds,
   getCycleCountRangeError,
-} from "../../utils/cycleCountDates";
+} from "../../utils/cycle-count/cycleCountDates";
 import type { AuditOperator, AuditRow } from "../../types/audit";
 
 const MAX_AUDIT_NAME = 255;
@@ -50,7 +50,7 @@ const showError = (message: string) =>
   );
 
 const UPLOAD_HINT =
-  "Upload the .xlsx file. Only storage bins associated with qualifying Sales Orders within the selected date range will be included. Operator ID is optional..";
+  "Upload the .xlsx file. Only storage bins associated with qualifying Sales Orders within the selected date range will be included. Operator ID is optional.";
 
 type PreviewData = {
   rows: AuditRow[];

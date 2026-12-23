@@ -12,12 +12,15 @@ import {
   UserCheck,
   CheckCircle2,
 } from "lucide-react";
-import AuditTimeline, { type AuditTimelineStep } from "./AuditTimeline";
-import ReconciliationPanel from "./ReconciliationPanel";
-import { AUDIT_LABELS } from "../../utils/auditLabels";
-import { auditStatusColor, auditStatusLabel } from "../../utils/auditStatus";
-import type { AuditType } from "../../types/audit";
-import type { AuditDetailView } from "../../types/auditDetail";
+import AuditTimeline, { type AuditTimelineStep } from "../layout/AuditTimeline";
+import ReconciliationPanel from "../layout/ReconciliationPanel";
+import { AUDIT_LABELS } from "../../../utils/shared/auditLabels";
+import {
+  auditStatusColor,
+  auditStatusLabel,
+} from "../../../utils/shared/auditStatus";
+import type { AuditType } from "../../../types/audit";
+import type { AuditDetailView } from "../../../types/auditDetail";
 type Props = {
   auditType: AuditType;
   auditId: number;

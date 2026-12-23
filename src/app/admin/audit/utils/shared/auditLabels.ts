@@ -1,4 +1,4 @@
-import type { AuditType } from "../types/audit";
+import type { AuditType } from "../../types/audit";
 
 export const AUDIT_LABELS: Record<AuditType, string> = {
   cycle_count: "Cycle Count",

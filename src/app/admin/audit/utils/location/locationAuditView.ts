@@ -1,5 +1,5 @@
-import type { AuditDetailView } from "../types/auditDetail";
-import type { LocationAuditDetail } from "../types/locationAudit";
+import type { AuditDetailView } from "../../types/auditDetail";
+import type { LocationAuditDetail } from "../../types/locationAudit";
 
 const latest = (dates: (string | null)[]) =>
   dates.reduce<string | null>(

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import { getISTDateKey } from "@/common/utils/dateTime";
-import { showGlobalMessage } from "../../../audit/utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 import type { AuditPagination } from "../../types/audit";
 import type { IbdListParams, IbdUpload } from "../../types/ibd";
 

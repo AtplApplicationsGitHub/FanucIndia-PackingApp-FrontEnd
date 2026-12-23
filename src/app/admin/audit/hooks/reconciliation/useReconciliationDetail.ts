@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../../utils/getBomAuditError";
-import { AUDIT_TYPE_API } from "../../utils/auditLabels";
-import { notifyAuditsUpdated } from "../../utils/auditEvents";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
+import { AUDIT_TYPE_API } from "../../utils/shared/auditLabels";
+import { notifyAuditsUpdated } from "../../utils/shared/auditEvents";
 import type { AuditType } from "../../types/audit";
 import type {
   ReconAuditDetail,

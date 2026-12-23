@@ -6,8 +6,8 @@ import type {
   CreateLocationAuditInput,
   CreateLocationAuditResult,
 } from "../../types/locationAudit";
-import { getBomAuditError } from "../../utils/getBomAuditError";
-import { notifyAuditsUpdated } from "../../utils/auditEvents";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
+import { notifyAuditsUpdated } from "../../utils/shared/auditEvents";
 
 export function useCreateLocationAudit() {
   const [loading, setLoading] = useState(false);

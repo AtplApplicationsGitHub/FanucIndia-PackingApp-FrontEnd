@@ -1,7 +1,7 @@
 "use client";
 
-import AuditTableDialog from "../shared/AuditTableDialog";
-import type { ReconClassificationSummary } from "../../types/reconciliation";
+import AuditTableDialog from "../../shared/AuditTableDialog";
+import type { ReconClassificationSummary } from "../../../types/reconciliation";
 
 type Props = {
   open: boolean;

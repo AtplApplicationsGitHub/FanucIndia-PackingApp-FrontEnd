@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../../utils/getBomAuditError";
-import { AUDIT_TYPE_API } from "../../utils/auditLabels";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
+import { AUDIT_TYPE_API } from "../../utils/shared/auditLabels";
 import type { FourthAxisReconDetail } from "../../types/reconciliation";
 
 export function useFourthAxisAuditDetail(id: number | null) {

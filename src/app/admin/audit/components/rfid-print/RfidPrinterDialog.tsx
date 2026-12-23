@@ -18,7 +18,7 @@ import {
 import CommonButton from "@/common/components/CommonButton";
 
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { showGlobalMessage } from "../../utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 
 type Printer = {
   id: number;

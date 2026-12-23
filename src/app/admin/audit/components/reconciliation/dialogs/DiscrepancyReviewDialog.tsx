@@ -1,6 +1,6 @@
 "use client";
 
-import OperatorAuditEvidence from "./OperatorAuditEvidence";
+import OperatorAuditEvidence from "../shared/OperatorAuditEvidence";
 import { useEffect, useState } from "react";
 
 import {
@@ -23,18 +23,21 @@ import {
 import { X } from "lucide-react";
 
 import CommonButton from "@/common/components/CommonButton";
-import ReconDecisionFields from "./ReconDecisionFields";
-import { IssueChip, VarianceStatusChip } from "./ReconChips";
-import { ISSUE_HINTS, formatDateTime } from "../../utils/reconLabels";
+import ReconDecisionFields from "../shared/ReconDecisionFields";
+import { IssueChip, VarianceStatusChip } from "../shared/ReconChips";
+import {
+  ISSUE_HINTS,
+  formatDateTime,
+} from "../../../utils/reconciliation/reconLabels";
 import {
   optionLabel,
   useReconOptions,
-} from "../../hooks/reconciliation/useReconOptions";
+} from "../../../hooks/reconciliation/useReconOptions";
 import type {
   ReconDecision,
   ReconSapAction,
   ReconVariance,
-} from "../../types/reconciliation";
+} from "../../../types/reconciliation";
 
 type Props = {
   variance: ReconVariance | null;

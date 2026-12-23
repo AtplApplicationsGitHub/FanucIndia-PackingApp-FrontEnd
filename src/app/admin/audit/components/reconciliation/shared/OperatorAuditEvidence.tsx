@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
-import FreeStockMetricCard from "../free-stock/prerequisite/shared/FreeStockMetricCard";
+import FreeStockMetricCard from "../../free-stock/prerequisite/shared/FreeStockMetricCard";
 
 type Props = {
   ydNumber?: string | null;

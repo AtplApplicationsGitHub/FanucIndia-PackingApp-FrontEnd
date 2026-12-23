@@ -7,12 +7,12 @@ import {
   ISSUE_LABELS,
   RECON_STATUS_COLORS,
   RECON_STATUS_LABELS,
-} from "../../utils/reconLabels";
+} from "../../../utils/reconciliation/reconLabels";
 import type {
   ReconAuditStatus,
   ReconIssueType,
   ReconVarianceStatus,
-} from "../../types/reconciliation";
+} from "../../../types/reconciliation";
 
 export function ReconStatusChip({ status }: { status: ReconAuditStatus }) {
   return (

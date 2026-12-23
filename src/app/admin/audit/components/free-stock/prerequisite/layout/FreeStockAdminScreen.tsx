@@ -11,7 +11,7 @@ import {
 } from "../../../../utils/free-stock/freeStockExport";
 import { freeStockApi } from "../../../../services/freeStock.service";
 import { useFreeStock } from "../../../../hooks/free-stock/useFreeStock";
-import { showGlobalMessage } from "../../../../utils/auditEvents";
+import { showGlobalMessage } from "../../../../utils/shared/auditEvents";
 
 import FreeStockTable from "../tables/FreeStockTable";
 import FreeStockSoTable from "../tables/FreeStockSoTable";

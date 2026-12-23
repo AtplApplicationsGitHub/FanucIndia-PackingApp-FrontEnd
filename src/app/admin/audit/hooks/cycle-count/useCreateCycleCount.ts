@@ -6,8 +6,8 @@ import type {
   CreateCycleCountInput,
   CreateCycleCountResult,
 } from "../../types/cycleCount";
-import { getBomAuditError } from "../../utils/getBomAuditError";
-import { notifyAuditsUpdated } from "../../utils/auditEvents";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
+import { notifyAuditsUpdated } from "../../utils/shared/auditEvents";
 
 export function useCreateCycleCount() {
   const [loading, setLoading] = useState(false);

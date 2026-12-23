@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../../utils/getBomAuditError";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
 import type { AuditType } from "../../types/audit";
 const REPORT_ENDPOINTS = {
   bom: API.BOM_AUDIT.REPORT,

@@ -1,4 +1,4 @@
-import type { AuditType } from "../types/audit";
+import type { AuditType } from "../../types/audit";
 import { AUDIT_TYPES } from "./auditLabels";
 
 export const AUDIT_PLANNING_ROUTE = "/admin/audit/planning";

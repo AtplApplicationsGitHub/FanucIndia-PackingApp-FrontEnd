@@ -1,4 +1,4 @@
-import type { AuditListParams, AuditType } from "../types/audit";
+import type { AuditListParams, AuditType } from "../../types/audit";
 import { AUDIT_TYPES } from "./auditLabels";
 
 const KEY = "audit_planning_state";

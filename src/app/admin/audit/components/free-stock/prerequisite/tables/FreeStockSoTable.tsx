@@ -17,7 +17,7 @@ import { secureDownload } from "@/common/lib/secure-download";
 import { formatDateIST } from "@/common/utils/dateTime";
 import { FreeStockSearch } from "../layout/FreeStockToolbar";
 import { freeStockApi } from "../../../../services/freeStock.service";
-import { showGlobalMessage } from "../../../../utils/auditEvents";
+import { showGlobalMessage } from "../../../../utils/shared/auditEvents";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 
 import type {

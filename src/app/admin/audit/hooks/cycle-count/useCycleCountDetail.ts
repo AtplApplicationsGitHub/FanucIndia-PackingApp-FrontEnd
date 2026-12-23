@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../../utils/getBomAuditError";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
 import type { CycleCountAuditDetail } from "../../types/cycleCount";
 
 export function useCycleCountDetail(id: number | null) {

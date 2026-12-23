@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { showGlobalMessage } from "../../utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 import { ibdError } from "./useIbdUploads";
 import type { AuditPagination } from "../../types/audit";
 import type { IbdRow, IbdRowsParams, IbdUpload } from "../../types/ibd";

@@ -21,12 +21,12 @@ import AuditCreationPreviewLayout from "../shared/AuditCreationPreviewLayout";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import BomAssignPreview from "../bom/BomAssignPreview";
 import OperatorListDialog from "../bom/OperatorListDialog";
-import { useLocationSearch } from "../../hooks/location-audit/useLocationSearch";
+import { useLocationSearch } from "../../hooks/location/useLocationSearch";
 import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
-import { useCreateLocationAudit } from "../../hooks/location-audit/useCreateLocationAudit";
-import { usePreviewLocationAudit } from "../../hooks/location-audit/usePreviewLocationAudit";
-import { planningRoute } from "../../utils/auditRoutes";
-import { getLocationPreviewError } from "../../utils/location-audit/getLocationPreviewError";
+import { useCreateLocationAudit } from "../../hooks/location/useCreateLocationAudit";
+import { usePreviewLocationAudit } from "../../hooks/location/usePreviewLocationAudit";
+import { planningRoute } from "../../utils/shared/auditRoutes";
+import { getLocationPreviewError } from "../../utils/location/getLocationPreviewError";
 import type { AuditOperator, AuditRow } from "../../types/audit";
 import type { LocationAuditPreview } from "../../types/locationAudit";
 

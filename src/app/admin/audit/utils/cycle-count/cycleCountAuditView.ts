@@ -1,11 +1,11 @@
 import dayjs from "dayjs";
-import type { AuditListRow } from "../types/audit";
-import type { AuditDetailView } from "../types/auditDetail";
+import type { AuditListRow } from "../../types/audit";
+import type { AuditDetailView } from "../../types/auditDetail";
 import type {
   CycleCountAuditDetail,
   CycleCountAuditListItem,
-} from "../types/cycleCount";
-import { auditStatusLabel } from "./auditStatus";
+} from "../../types/cycleCount";
+import { auditStatusLabel } from "../shared/auditStatus";
 
 export function cycleCountListRow(
   audit: CycleCountAuditListItem,

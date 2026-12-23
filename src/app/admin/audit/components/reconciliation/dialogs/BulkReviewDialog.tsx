@@ -16,17 +16,17 @@ import {
 import { X } from "lucide-react";
 
 import CommonButton from "@/common/components/CommonButton";
-import ReconDecisionFields from "./ReconDecisionFields";
+import ReconDecisionFields from "../shared/ReconDecisionFields";
 import {
   ISSUE_COLORS,
   ISSUE_LABELS,
   ISSUE_ORDER,
-} from "../../utils/reconLabels";
+} from "../../../utils/reconciliation/reconLabels";
 import type {
   ReconDecision,
   ReconSapAction,
   ReconVariance,
-} from "../../types/reconciliation";
+} from "../../../types/reconciliation";
 
 type Props = {
   open: boolean;

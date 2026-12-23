@@ -14,7 +14,7 @@ import {
   Box,
 } from "@mui/material";
 
-import { formatDateTime } from "../../utils/reconLabels";
+import { formatDateTime } from "../../../utils/reconciliation/reconLabels";
 
 export type AuditTimelineStep = {
   key: string;

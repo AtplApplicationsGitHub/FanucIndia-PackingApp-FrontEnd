@@ -6,7 +6,7 @@ import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import { getISTDateKey } from "@/common/utils/dateTime";
 
 import { readRfidResponse } from "../../utils/rfid-print/rfidApi";
-import { showGlobalMessage } from "../../utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 
 import type { RfidPrintRow, RfidListResponse } from "../../types/rfidPrint";
 

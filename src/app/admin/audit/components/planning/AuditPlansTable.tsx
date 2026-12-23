@@ -40,13 +40,13 @@ import { useAuditList } from "../../hooks/planning/useAuditList";
 import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
 import { useDeleteAudit } from "../../hooks/planning/useDeleteAudit";
 import { useReassignAudit } from "../../hooks/planning/useReassignAudit";
-import { AUDIT_LABELS } from "../../utils/auditLabels";
-import { auditStatusColor } from "../../utils/auditStatus";
+import { AUDIT_LABELS } from "../../utils/shared/auditLabels";
+import { auditStatusColor } from "../../utils/shared/auditStatus";
 import {
   notifyAuditsUpdated,
   showGlobalMessage,
-} from "../../utils/auditEvents";
-import { auditViewRoute } from "../../utils/auditRoutes";
+} from "../../utils/shared/auditEvents";
+import { auditViewRoute } from "../../utils/shared/auditRoutes";
 import type {
   AuditListRow,
   AuditOperator,

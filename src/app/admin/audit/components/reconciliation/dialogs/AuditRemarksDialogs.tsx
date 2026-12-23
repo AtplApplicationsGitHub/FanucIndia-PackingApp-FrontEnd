@@ -23,10 +23,10 @@ import { X } from "lucide-react";
 import type {
   ReconLine,
   ReconLocationSummary,
-} from "../../types/reconciliation";
-import FreeStockMetricCard from "../free-stock/prerequisite/shared/FreeStockMetricCard";
-import { formatDateTime } from "../../utils/reconLabels";
-import AuditTableDialog from "../shared/AuditTableDialog";
+} from "../../../types/reconciliation";
+import FreeStockMetricCard from "../../free-stock/prerequisite/shared/FreeStockMetricCard";
+import { formatDateTime } from "../../../utils/reconciliation/reconLabels";
+import AuditTableDialog from "../../shared/AuditTableDialog";
 
 function RemarksDialog({
   open,

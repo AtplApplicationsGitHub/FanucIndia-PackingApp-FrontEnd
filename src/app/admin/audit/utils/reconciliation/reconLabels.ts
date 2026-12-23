@@ -4,7 +4,7 @@ import type {
   ReconIssueType,
   ReconLine,
   ReconVariance,
-} from "../types/reconciliation";
+} from "../../types/reconciliation";
 
 type ChipColor = "default" | "error" | "warning" | "info" | "success";
 

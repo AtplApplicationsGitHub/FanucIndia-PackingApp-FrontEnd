@@ -23,14 +23,14 @@ import {
   useTheme,
 } from "@mui/material";
 import { X } from "lucide-react";
-import AuditStatusPill from "../shared/AuditStatusPill";
+import AuditStatusPill from "../../shared/AuditStatusPill";
 
-import { formatDateTime } from "../../utils/reconLabels";
+import { formatDateTime } from "../../../utils/reconciliation/reconLabels";
 import type {
   ReconLocationSummary,
   ReconUnknownBinRackSummary,
-} from "../../types/reconciliation";
-import type { AuditLocationUpload } from "../../types/auditDetail";
+} from "../../../types/reconciliation";
+import type { AuditLocationUpload } from "../../../types/auditDetail";
 
 type Props = {
   open: boolean;

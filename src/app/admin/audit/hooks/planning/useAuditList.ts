@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../../utils/getBomAuditError";
-import { cycleCountListRow } from "../../utils/cycleCountAuditView";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
+import { cycleCountListRow } from "../../utils/cycle-count/cycleCountAuditView";
 import type { CycleCountAuditListItem } from "../../types/cycleCount";
-import { AUDIT_TYPE_API } from "../../utils/auditLabels";
+import { AUDIT_TYPE_API } from "../../utils/shared/auditLabels";
 import {
   AUDITS_UPDATED_EVENT,
   showGlobalMessage,
-} from "../../utils/auditEvents";
+} from "../../utils/shared/auditEvents";
 import type {
   AuditListParams,
   AuditListRow,
@@ -19,7 +19,7 @@ import type {
 import {
   loadSavedParams,
   savePlanningState,
-} from "../../utils/auditPlanningState";
+} from "../../utils/shared/auditPlanningState";
 
 const EMPTY_STATUS_COUNTS = {
   ASSIGNED: 0,

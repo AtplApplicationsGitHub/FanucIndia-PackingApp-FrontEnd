@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Box, Paper, Typography } from "@mui/material";
 import CommonButton from "@/common/components/CommonButton";
 import type { AuditType } from "../../types/audit";
-import { AUDIT_CREATE_ROUTES } from "../../utils/auditRoutes";
+import { AUDIT_CREATE_ROUTES } from "../../utils/shared/auditRoutes";
 import { Plus } from "lucide-react";
 
 type Props = {

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import type { CreateBomAuditResult } from "../../types/audit";
-import { getBomAuditError } from "../../utils/getBomAuditError";
-import { notifyAuditsUpdated } from "../../utils/auditEvents";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
+import { notifyAuditsUpdated } from "../../utils/shared/auditEvents";
 
 export function useCreateBomAudit() {
   const [loading, setLoading] = useState(false);

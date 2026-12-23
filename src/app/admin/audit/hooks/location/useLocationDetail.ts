@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { getBomAuditError } from "../../utils/getBomAuditError";
+import { getBomAuditError } from "../../utils/shared/getBomAuditError";
 import type { LocationAuditDetail } from "../../types/locationAudit";
 
 export function useLocationAuditDetail(id: number | null) {

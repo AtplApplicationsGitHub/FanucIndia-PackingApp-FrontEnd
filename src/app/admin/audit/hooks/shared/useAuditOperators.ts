@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
-import { showGlobalMessage } from "../../utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 import type { AuditOperator, AuditType } from "../../types/audit";
-import { AUDIT_TYPE_API } from "../../utils/auditLabels";
+import { AUDIT_TYPE_API } from "../../utils/shared/auditLabels";
 
 export function useAuditOperators(
   enabled: boolean,

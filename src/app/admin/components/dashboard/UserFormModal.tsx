@@ -76,7 +76,7 @@ const MODULE_GROUPS = [
       { label: "BOM/4th Axis Audit", key: "accessBomCompletenessAudit" },
       { label: "Cycle Count", key: "accessCycleCountAudit" },
       { label: "Location Audit", key: "accessLocationAudit" },
-      { label: "Free Stock / 4th Axis", key: "accessFreeStockAudit" },
+      { label: "Free Stock", key: "accessFreeStockAudit" },
     ],
   },
   {

@@ -21,7 +21,7 @@ import BomAssignPreview from "./BomAssignPreview";
 import OperatorListDialog from "./OperatorListDialog";
 import { useAuditOperators } from "../../hooks/shared/useAuditOperators";
 
-import { planningRoute } from "../../utils/auditRoutes";
+import { planningRoute } from "../../utils/shared/auditRoutes";
 import { useCreateBomAudit } from "../../hooks/bom/useCreateBomAudit";
 import { usePreviewBomAudit } from "../../hooks/bom/usePreviewBomAudit";
 import type {

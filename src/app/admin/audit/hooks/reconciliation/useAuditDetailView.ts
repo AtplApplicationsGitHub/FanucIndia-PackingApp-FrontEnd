@@ -2,12 +2,12 @@
 
 import { useMemo } from "react";
 
-import { cycleCountDetailToView } from "../../utils/cycleCountAuditView";
+import { cycleCountDetailToView } from "../../utils/cycle-count/cycleCountAuditView";
 import { useCycleCountDetail } from "../cycle-count/useCycleCountDetail";
-import { bomDetailToView } from "../../utils/bomAuditView";
+import { bomDetailToView } from "../../utils/bom/bomAuditView";
 import { useBomAuditDetail } from "../bom/useBomDetail";
-import { locationDetailToView } from "../../utils/locationAuditView";
-import { useLocationAuditDetail } from "../location-audit/useLocationDetail";
+import { locationDetailToView } from "../../utils/location/locationAuditView";
+import { useLocationAuditDetail } from "../location/useLocationDetail";
 import type { AuditType } from "../../types/audit";
 import type { AuditDetailView } from "../../types/auditDetail";
 import { useFourthAxisAuditDetail } from "../fourth-axis/useFourthAxisDetail";

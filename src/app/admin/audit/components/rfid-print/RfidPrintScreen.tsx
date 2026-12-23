@@ -17,7 +17,7 @@ import { useRfidPrint } from "../../hooks/rfid-print/useRfidPrint";
 
 import { readRfidResponse } from "../../utils/rfid-print/rfidApi";
 import { parseRfidExcel } from "../../utils/rfid-print/rfidExcel";
-import { showGlobalMessage } from "../../utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import type {
   RfidExcelData,

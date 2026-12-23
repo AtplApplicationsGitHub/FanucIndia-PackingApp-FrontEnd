@@ -44,7 +44,7 @@ import ExcelUploadButton from "../shared/ExcelUploadButton";
 import { useIbdUploads } from "../../hooks/ibd/useIbdUploads";
 import IbdPrintDialog from "./IbdPrintDialog";
 import type { IbdUpload } from "../../types/ibd";
-import { showGlobalMessage } from "../../utils/auditEvents";
+import { showGlobalMessage } from "../../utils/shared/auditEvents";
 
 const UPLOAD_HINT = "Upload a .xlsx file.";
 
