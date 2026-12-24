@@ -20,7 +20,6 @@ import {
   Typography,
   Tooltip,
   useTheme,
-  FormControlLabel,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -30,6 +29,7 @@ import { formatDateTimeIST } from "@/common/utils/dateTime";
 import CommonButton from "@/common/components/CommonButton";
 import { useIbdUploadRows } from "../../hooks/ibd/useIbdUploadRows";
 import IbdPrintDialog from "./IbdPrintDialog";
+import IbdPrintFilterTabs from "./IbdPrintFilterTabs";
 import AuditTableDialog from "../shared/AuditTableDialog";
 import type { IbdRow } from "../../types/ibd";
 
@@ -107,6 +107,14 @@ export default function IbdUploadDetailScreen() {
 
   return (
     <Box sx={{ width: "100%" }}>
+      <IbdPrintFilterTabs
+        value={params.printFilter}
+        disabled={printOpen}
+        onChange={(printFilter) => {
+          clearSelection();
+          updateParams({ printFilter, page: 1 });
+        }}
+      />
       <Box sx={{ px: 2, pt: 0, pb: 2, mt: -1 }}>
         <Box sx={{ display: "flex", justifyContent: "center" }}>
           <Paper
@@ -174,31 +182,6 @@ export default function IbdUploadDetailScreen() {
                 <SearchIcon sx={{ fontSize: 20 }} />
               </IconButton>
             </Box>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  size="small"
-                  checked={params.printFilter === "ALL"}
-                  disabled={printOpen}
-                  onChange={(e) => {
-                    clearSelection();
-
-                    updateParams({
-                      printFilter: e.target.checked ? "ALL" : "NOT_PRINTED",
-                      page: 1,
-                    });
-                  }}
-                />
-              }
-              label="Show Printed"
-              sx={{
-                m: 0,
-                "& .MuiFormControlLabel-label": {
-                  fontSize: "14px",
-                  whiteSpace: "nowrap",
-                },
-              }}
-            />
             <CommonButton
               onClick={() => setPrintOpen(true)}
               disabled={loading || printOpen || selected.size === 0}

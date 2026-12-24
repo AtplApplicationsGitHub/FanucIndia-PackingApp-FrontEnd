@@ -34,7 +34,6 @@ const RemarksTextarea: React.FC<Props> = ({
     size="small"
     variant="outlined"
     autoComplete="off"
-    inputProps={{ maxLength: 15 }}
     sx={{
       mb: 1,
       "& .MuiOutlinedInput-root": {

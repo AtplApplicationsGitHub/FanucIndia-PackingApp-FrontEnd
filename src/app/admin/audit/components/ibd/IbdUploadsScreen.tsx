@@ -24,8 +24,6 @@ import {
   ListItemIcon,
   ListItemText,
   TextField,
-  Checkbox,
-  FormControlLabel,
   Link as MuiLink,
 } from "@mui/material";
 import HistoryIcon from "@mui/icons-material/History";
@@ -43,6 +41,7 @@ import { formatDateTimeIST } from "@/common/utils/dateTime";
 import ExcelUploadButton from "../shared/ExcelUploadButton";
 import { useIbdUploads } from "../../hooks/ibd/useIbdUploads";
 import IbdPrintDialog from "./IbdPrintDialog";
+import IbdPrintFilterTabs from "./IbdPrintFilterTabs";
 import type { IbdUpload } from "../../types/ibd";
 import { showGlobalMessage } from "../../utils/shared/auditEvents";
 
@@ -100,6 +99,10 @@ export default function IbdUploadsScreen() {
 
   return (
     <Box sx={{ width: "100%" }}>
+      <IbdPrintFilterTabs
+        value={params.printFilter}
+        onChange={(printFilter) => updateParams({ printFilter, page: 1 })}
+      />
       {/* TOOLBAR: search + upload */}
       <Box sx={{ px: 2, pt: 0, pb: 2, mt: -1 }}>
         <Box sx={{ display: "flex", justifyContent: "center" }}>
@@ -203,28 +206,6 @@ export default function IbdUploadsScreen() {
                 }}
               />
             </LocalizationProvider>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  size="small"
-                  checked={params.printFilter === "ALL"}
-                  onChange={(e) =>
-                    updateParams({
-                      printFilter: e.target.checked ? "ALL" : "NOT_PRINTED",
-                      page: 1,
-                    })
-                  }
-                />
-              }
-              label="Show Printed"
-              sx={{
-                m: 0,
-                "& .MuiFormControlLabel-label": {
-                  fontSize: "14px",
-                  whiteSpace: "nowrap",
-                },
-              }}
-            />
             <Box sx={{ minWidth: 0, display: "flex", alignItems: "center" }}>
               <ExcelUploadButton
                 file={null}

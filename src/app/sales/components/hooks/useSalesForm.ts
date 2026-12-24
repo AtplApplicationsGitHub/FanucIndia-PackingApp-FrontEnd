@@ -25,11 +25,7 @@ export type SalesFormValues = {
   labelRemarks?: string;
 };
 
-const REMARK_FIELDS = [
-  "specialRemarks",
-  "additionalRemarks",
-  "labelRemarks",
-] as const;
+const REMARK_FIELDS = ["labelRemarks"] as const;
 
 type OriginalRemarks = Partial<Record<(typeof REMARK_FIELDS)[number], string | null>>;
 
@@ -89,7 +85,7 @@ export const useSalesForm = (onSuccess?: () => void) => {
       newErrors.customerId = "Customer is required";
     }
 
-    // Preserve unchanged legacy remarks when editing an existing order.
+    // Preserve unchanged legacy label remarks when editing an existing order.
     for (const field of REMARK_FIELDS) {
       const value = form[field] ?? "";
       if (isEdit && originalRemarks && value === (originalRemarks[field] ?? "")) continue;
@@ -117,7 +113,7 @@ export const useSalesForm = (onSuccess?: () => void) => {
           form.paymentClearance === "true" || form.paymentClearance === true,
       };
 
-      // Do not resubmit unchanged over-limit remarks from older orders.
+      // Do not resubmit unchanged over-limit label remarks from older orders.
       if (isEdit && originalRemarks) {
         for (const field of REMARK_FIELDS) {
           if ((form[field] ?? "").length > 15 && form[field] === originalRemarks[field]) {

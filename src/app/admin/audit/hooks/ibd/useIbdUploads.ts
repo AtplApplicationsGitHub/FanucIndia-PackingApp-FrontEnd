@@ -38,7 +38,7 @@ export function useIbdUploads() {
     limit: 10,
     search: "",
     uploadedDate: getISTDateKey(new Date()),
-    printFilter: "NOT_PRINTED",
+    printFilter: "ALL",
   }));
   const [searchInput, setSearchInput] = useState("");
   const [restored, setRestored] = useState(false);
@@ -103,6 +103,7 @@ export function useIbdUploads() {
     const limit = Number(qs.get("limit"));
     const search = qs.get("search") ?? "";
     const uploadedDate = qs.get("uploadedDate");
+    const printFilter = qs.get("printFilter");
 
     setParams((prev) => ({
       ...prev,
@@ -110,7 +111,10 @@ export function useIbdUploads() {
       limit: [10, 20, 50, 100].includes(limit) ? limit : 10,
       search,
       uploadedDate: uploadedDate ?? prev.uploadedDate,
-      printFilter: qs.get("printFilter") === "ALL" ? "ALL" : "NOT_PRINTED",
+      printFilter:
+        printFilter === "PRINTED" || printFilter === "NOT_PRINTED"
+          ? printFilter
+          : "ALL",
     }));
     setSearchInput(qs.get("searchInput") ?? search);
     setRestored(true);

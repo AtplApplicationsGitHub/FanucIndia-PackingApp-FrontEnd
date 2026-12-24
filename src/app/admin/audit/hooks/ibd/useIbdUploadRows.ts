@@ -19,7 +19,7 @@ export function useIbdUploadRows(uploadId: number) {
     page: 1,
     limit: 10,
     search: "",
-    printFilter: "NOT_PRINTED",
+    printFilter: "ALL",
   });
   const [upload, setUpload] = useState<IbdUpload | null>(null);
   const [rows, setRows] = useState<IbdRow[]>([]);

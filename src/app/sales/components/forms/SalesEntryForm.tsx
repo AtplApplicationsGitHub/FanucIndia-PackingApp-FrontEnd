@@ -230,7 +230,6 @@ const SalesEntryForm: React.FC<SalesEntryFormProps> = ({
             value={form.additionalRemarks}
             onChange={(e) => onChange("additionalRemarks", e.target.value)}
             placeholder="Enter additional remarks"
-            inputProps={{ maxLength: 15 }}
             error={!!errors.additionalRemarks}
             helperText={errors.additionalRemarks}
             multiline
