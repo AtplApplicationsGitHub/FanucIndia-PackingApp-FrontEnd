@@ -79,7 +79,14 @@ export default function FreeStockDetailDialog({
   };
   const historyColumns: FreeStockDataColumn<FreeStockHistory>[] = [
     { key: "name", label: "Name", render: (entry) => entry.reservedByName },
-    { key: "zone", label: "Zone", render: (entry) => entry.reservedZoneName },
+    {
+      key: "zone",
+      label: "Zone",
+      render: (entry) =>
+        role === "ADMIN" && entry.reservedZoneName === "No Sales Zone"
+          ? "—"
+          : entry.reservedZoneName,
+    },
     {
       key: "qty",
       label: "Qty",
