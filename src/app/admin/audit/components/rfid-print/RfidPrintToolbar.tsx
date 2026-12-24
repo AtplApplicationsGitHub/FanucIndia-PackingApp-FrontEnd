@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Box, Paper, InputBase, IconButton, Tooltip } from "@mui/material";
 
-import { Plus, Printer } from "lucide-react";
+import { Plus, Printer, Trash2 } from "lucide-react";
 
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -31,6 +31,7 @@ type Props = {
   onUpload: (file: File) => void;
   onAdd: () => void;
   onPrint: () => void;
+  onDelete: () => void;
 };
 
 export default function RfidPrintToolbar({
@@ -46,6 +47,7 @@ export default function RfidPrintToolbar({
   onUpload,
   onAdd,
   onPrint,
+  onDelete,
 }: Props) {
   const [searchInput, setSearchInput] = useState(search);
 
@@ -229,6 +231,14 @@ export default function RfidPrintToolbar({
             onClick={onPrint}
           >
             PRINT
+          </CommonButton>
+
+          <CommonButton
+            startIcon={<Trash2 size={16} />}
+            disabled={loading || uploading || selectedCount === 0}
+            onClick={onDelete}
+          >
+            DELETE
           </CommonButton>
         </Paper>
       </Box>

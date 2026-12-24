@@ -218,7 +218,7 @@ export default function CreateFourthAxisAuditForm() {
                 readOnly={!!preview}
                 onChange={setFile}
                 onError={(message) => showGlobalMessage(message, "error")}
-                uploadTooltip="Upload a .xlsx file."
+                uploadTooltip="Upload a .xlsx file. For duplicate Tag Numbers, enter the unique Tag ID as text."
               />
               {!preview && (
                 <CommonButton
@@ -301,7 +301,7 @@ export default function CreateFourthAxisAuditForm() {
               <TableHead sx={{ bgcolor: "primary.main" }}>
                 <TableRow sx={{ height: 50 }}>
                   <TableCell sx={headCellSx}>S.NO</TableCell>
-                  <TableCell sx={headCellSx}>TAG NUMBERS</TableCell>
+                  <TableCell sx={headCellSx}>TAG NUMBER / TAG ID</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -427,7 +427,7 @@ export default function CreateFourthAxisAuditForm() {
             select
             fullWidth
             size="small"
-            label="Tag Number Column"
+            label="Tag Number / Tag ID Column"
             value={column}
             sx={{ mt: 1 }}
             onChange={(event) => setColumn(Number(event.target.value))}

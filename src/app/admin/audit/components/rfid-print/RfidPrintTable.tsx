@@ -28,6 +28,7 @@ import {
 
 import PrintIcon from "@mui/icons-material/Print";
 import HistoryIcon from "@mui/icons-material/History";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 import { formatDateTimeIST } from "@/common/utils/dateTime";
@@ -48,6 +49,7 @@ type Props = {
   onSize: (size: number) => void;
   onPrint: (row: RfidPrintRow) => void;
   onLogs: (row: RfidPrintRow) => void;
+  onDelete: (row: RfidPrintRow) => void;
 };
 
 export default function RfidPrintTable({
@@ -64,6 +66,7 @@ export default function RfidPrintTable({
   onSize,
   onPrint,
   onLogs,
+  onDelete,
 }: Props) {
   const theme = useTheme();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -304,6 +307,12 @@ export default function RfidPrintTable({
             <HistoryIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText>Logs</ListItemText>
+        </MenuItem>
+        <MenuItem disabled={loading} onClick={() => handleAction(onDelete)}>
+          <ListItemIcon>
+            <DeleteOutlineIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText sx={{ color: "error.main" }}>Delete</ListItemText>
         </MenuItem>
       </Menu>
 

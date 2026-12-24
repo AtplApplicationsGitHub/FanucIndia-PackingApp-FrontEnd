@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box } from "@mui/material";
 
 import { formatDateTimeIST } from "@/common/utils/dateTime";
 
 import AuditTableDialog from "../shared/AuditTableDialog";
+import ConfirmDeleteDialog from "@/common/components/ConfirmDeleteDialog";
 
 import RfidPrintToolbar from "./RfidPrintToolbar";
 import RfidPrintTable from "./RfidPrintTable";
@@ -36,6 +37,9 @@ export default function RfidPrintScreen() {
   const rfid = useRfidPrint();
 
   const [uploading, setUploading] = useState(false);
+  const [deleteIds, setDeleteIds] = useState<number[]>([]);
+  const [deleting, setDeleting] = useState(false);
+  const deleteInFlight = useRef(false);
 
   const [excelData, setExcelData] = useState<RfidExcelData | null>(null);
 
@@ -197,6 +201,41 @@ export default function RfidPrintScreen() {
       setUploading(false);
     }
   };
+  const handleDelete = async () => {
+    if (deleteInFlight.current || uploading || !deleteIds.length) return;
+    deleteInFlight.current = true;
+    setDeleting(true);
+    const ids = [...deleteIds];
+    try {
+      const response = await fetchWithAuth(API.RFID_TAG_PRINT.DELETE, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rowIds: ids }),
+      });
+      const result = await readRfidResponse<{ deletedCount: number }>(
+        response,
+        "Failed to delete RFID tags.",
+      );
+      rfid.removeSelection(ids);
+      setDeleteIds([]);
+      rfid.refresh();
+      showGlobalMessage(
+        result.deletedCount === 1
+          ? "RFID tag deleted successfully."
+          : `${result.deletedCount} RFID tags deleted successfully.`,
+        "success",
+      );
+    } catch (error) {
+      showGlobalMessage(
+        error instanceof Error ? error.message : "Failed to delete RFID tags.",
+        "error",
+      );
+    } finally {
+      deleteInFlight.current = false;
+      setDeleting(false);
+    }
+  };
+
   // Calls the API to print existing RFID records.
   const submitPrint = async (
     printerId: number,
@@ -352,7 +391,7 @@ export default function RfidPrintScreen() {
         fromDate={rfid.fromDate}
         toDate={rfid.toDate}
         selectedCount={rfid.selected.length}
-        uploading={uploading}
+        uploading={uploading || deleting}
         loading={rfid.loading}
         onSearchChange={rfid.changeSearch}
         onFromDateChange={rfid.changeFromDate}
@@ -360,11 +399,12 @@ export default function RfidPrintScreen() {
         onUpload={handleUpload}
         onAdd={() => setAddOpen(true)}
         onPrint={() => setPrintIds([...rfid.selected])}
+        onDelete={() => setDeleteIds([...rfid.selected])}
       />
 
       <RfidPrintTable
         rows={rfid.rows}
-        loading={rfid.loading || uploading}
+        loading={rfid.loading || uploading || deleting}
         total={rfid.total}
         page={rfid.page}
         size={rfid.size}
@@ -375,11 +415,27 @@ export default function RfidPrintScreen() {
         onPage={rfid.setPage}
         onSize={rfid.changeSize}
         onPrint={(row) => setPrintIds([row.id])}
+        onDelete={(row) => setDeleteIds([row.id])}
         onLogs={(row) => {
           setLogsPage(0);
           setLogsTotal(0);
           setHistoryRow(row);
         }}
+      />
+
+      <ConfirmDeleteDialog
+        open={deleteIds.length > 0}
+        loading={deleting}
+        onCancel={() => {
+          if (!deleteInFlight.current) setDeleteIds([]);
+        }}
+        onConfirm={handleDelete}
+        confirmText="DELETE"
+        description={
+          deleteIds.length === 1
+            ? "Are you sure you want to delete this RFID tag?"
+            : `Are you sure you want to delete these ${deleteIds.length} RFID tags?`
+        }
       />
 
       {excelData && (

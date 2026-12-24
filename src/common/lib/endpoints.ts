@@ -143,6 +143,7 @@ export const API = {
     LIST: `${API_BASE_URL}/rfid-tag-print`,
     IMPORT: `${API_BASE_URL}/rfid-tag-print/import`,
     CREATE: `${API_BASE_URL}/rfid-tag-print`,
+    DELETE: `${API_BASE_URL}/rfid-tag-print`,
     PRINT: `${API_BASE_URL}/rfid-tag-print/print`,
     LOGS: (id: number) => `${API_BASE_URL}/rfid-tag-print/${id}/logs`,
   },

@@ -75,6 +75,8 @@ export function useRfidPrint() {
         );
 
         setTotal(result.pagination.total);
+        const lastPage = Math.max(0, Math.ceil(result.pagination.total / size) - 1);
+        if (page > lastPage) setPage(lastPage);
       } catch (error) {
         if (controller.signal.aborted) return;
 
@@ -136,6 +138,11 @@ export function useRfidPrint() {
     setSelected([]);
   };
 
+  const removeSelection = (ids: number[]) => {
+    const removed = new Set(ids);
+    setSelected((previous) => previous.filter((id) => !removed.has(id)));
+  };
+
   const changeSearch = (value: string) => {
     setSearch(value);
     setPage(0);
@@ -171,6 +178,7 @@ export function useRfidPrint() {
     toggleRow,
     togglePage,
     clearSelection,
+    removeSelection,
     setPage,
     changeSearch,
     changeFromDate,
