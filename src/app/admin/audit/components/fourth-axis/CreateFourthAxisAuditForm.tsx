@@ -41,7 +41,9 @@ import { getBomAuditError } from "../../utils/shared/getBomAuditError";
 type Preview = {
   columns: { index: number; header: string }[];
   selectedColumn: number | null;
-  rows: { rowNumber: number; tagNumber: string }[];
+  rows: { rowNumber: number; tagNumber: string; expectedTagCount: number }[];
+  catalogCount: number;
+  expectedTagCount: number;
 };
 
 async function sendWorkbook(url: string, body: FormData, fallback: string) {
@@ -218,7 +220,7 @@ export default function CreateFourthAxisAuditForm() {
                 readOnly={!!preview}
                 onChange={setFile}
                 onError={(message) => showGlobalMessage(message, "error")}
-                uploadTooltip="Upload a .xlsx file. For duplicate Tag Numbers, enter the unique Tag ID as text."
+                uploadTooltip="Upload a .xlsx file containing Cat.No. All active RFID Tag IDs for each catalog will be included."
               />
               {!preview && (
                 <CommonButton
@@ -271,9 +273,31 @@ export default function CreateFourthAxisAuditForm() {
             transition: "opacity .2s",
           }}
         >
+          {preview && (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexWrap: "wrap",
+                gap: 3,
+                px: 2,
+                py: 1,
+                borderBottom: "1px solid",
+                borderColor: "divider",
+              }}
+            >
+              <Typography variant="body2">
+                Distinct Catalogs: <strong>{preview.catalogCount}</strong>
+              </Typography>
+              <Typography variant="body2">
+                Expected Tags: <strong>{preview.expectedTagCount}</strong>
+              </Typography>
+            </Box>
+          )}
           <TableContainer>
             <Table
-              aria-label="4th Axis audit tags"
+              aria-label="4th Axis audit catalog preview"
               sx={(theme) => ({
                 tableLayout: "fixed",
                 width: "100%",
@@ -295,19 +319,21 @@ export default function CreateFourthAxisAuditForm() {
               })}
             >
               <colgroup>
-                <col style={{ width: "33.33%" }} />
-                <col style={{ width: "66.67%" }} />
+                <col style={{ width: "15%" }} />
+                <col style={{ width: "55%" }} />
+                <col style={{ width: "30%" }} />
               </colgroup>
               <TableHead sx={{ bgcolor: "primary.main" }}>
                 <TableRow sx={{ height: 50 }}>
                   <TableCell sx={headCellSx}>S.NO</TableCell>
-                  <TableCell sx={headCellSx}>TAG NUMBER / TAG ID</TableCell>
+                  <TableCell sx={headCellSx}>CAT.NO</TableCell>
+                  <TableCell sx={headCellSx} align="right">EXPECTED TAGS</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {rows.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={2} align="center" sx={{ py: 3 }}>
+                    <TableCell colSpan={3} align="center" sx={{ py: 3 }}>
                       <Typography variant="body2" color="text.secondary">
                         No data
                       </Typography>
@@ -322,6 +348,7 @@ export default function CreateFourthAxisAuditForm() {
                         <TableCell title={row.tagNumber}>
                           {row.tagNumber}
                         </TableCell>
+                        <TableCell align="right">{row.expectedTagCount}</TableCell>
                       </TableRow>
                     ))
                 )}
@@ -427,7 +454,7 @@ export default function CreateFourthAxisAuditForm() {
             select
             fullWidth
             size="small"
-            label="Tag Number / Tag ID Column"
+            label="Cat.No Column"
             value={column}
             sx={{ mt: 1 }}
             onChange={(event) => setColumn(Number(event.target.value))}

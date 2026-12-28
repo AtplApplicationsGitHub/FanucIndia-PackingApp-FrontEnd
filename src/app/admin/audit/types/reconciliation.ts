@@ -45,6 +45,8 @@ export type ReconVariance = {
   operatorName?: string;
   materialCode: string;
   tagNumber?: string;
+  tagId?: string | null;
+  catalogTagNumber?: string | null;
   classification?: string | null;
   ydNumber?: string | null;
   soNumber?: string | null;
@@ -152,6 +154,8 @@ export type ReconAuditDetail = {
   openVariances: number;
   resolvedVariances: number;
   locations: ReconLocationSummary[];
+  catalogWise?: boolean;
+  deletableMissingTagCount?: number;
   classifications?: string[];
   hasEmptyClassification?: boolean;
   classificationSummary?: ReconClassificationSummary[];

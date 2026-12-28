@@ -4,7 +4,7 @@ import {
   SkippedRemarksDialog,
   UnexpectedRemarksDialog,
 } from "../dialogs/AuditRemarksDialogs";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   alpha,
@@ -47,6 +47,7 @@ import {
   PencilLine,
   Package,
   ScanLine,
+  Trash2,
   X,
 } from "lucide-react";
 import SearchIcon from "@mui/icons-material/Search";
@@ -55,6 +56,7 @@ import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import CommonButton from "@/common/components/CommonButton";
+import ConfirmDeleteDialog from "@/common/components/ConfirmDeleteDialog";
 import BulkReviewDialog from "../dialogs/BulkReviewDialog";
 import DiscrepancyReviewDialog from "../dialogs/DiscrepancyReviewDialog";
 import LocationVarianceDialog from "../dialogs/LocationVarianceDialog";
@@ -159,7 +161,8 @@ const LOCATION_COLUMNS: typeof COLUMNS = [
 ];
 const FOURTH_AXIS_COLUMNS: typeof COLUMNS = [
   { key: "sno", label: "S.No", width: 64 },
-  { key: "tag", label: "Tag Number", width: 220 },
+  { key: "tag", label: "Cat.No.", width: 180 },
+  { key: "tagId", label: "Expected Tag ID", width: 240 },
   { key: "classification", label: "Classification", width: 170 },
   { key: "scan", label: "Scanned Code", width: 240 },
   { key: "category", label: "Category", width: 130 },
@@ -225,6 +228,7 @@ export default function ReconciliationPanel({
     error: errorRaw,
     saveDecision,
     saveBulkDecision,
+    deleteMissingTags,
     closeAudit,
   } = useReconciliationDetail(
     auditType,
@@ -277,6 +281,9 @@ export default function ReconciliationPanel({
   const [saving, setSaving] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [confirmDeleteTags, setConfirmDeleteTags] = useState(false);
+  const [deletingTags, setDeletingTags] = useState(false);
+  const deleteTagsInFlight = useRef(false);
   const [locationsOpen, setLocationsOpen] = useState(false);
   const [skippedOpen, setSkippedOpen] = useState(false);
   const [unexpectedRemarks, setUnexpectedRemarks] = useState<ReconLine | null>(
@@ -295,6 +302,7 @@ export default function ReconciliationPanel({
     setIssueFilter(getDefaultCategory(auditStatus));
     setSkippedOpen(false);
     setUnexpectedRemarks(null);
+    setConfirmDeleteTags(false);
     setPage(0);
     setSelectedIds([]);
   }, [auditType, auditId, auditStatus]);
@@ -466,7 +474,7 @@ export default function ReconciliationPanel({
       },
       {
         value: "EXCESS",
-        label: fourthAxis ? "Unknown" : "Unexpected",
+        label: fourthAxis ? (detail?.catalogWise ? "Mismatch" : "Unknown") : "Unexpected",
         count: filteredCategoryCounts.EXCESS,
         color: "warning",
       },
@@ -480,7 +488,7 @@ export default function ReconciliationPanel({
       // { value: "AMBIGUOUS", label: "Ambiguous", count: filteredCategoryCounts.AMBIGUOUS, color: "warning" },
       {
         value: "VALID",
-        label: fourthAxis ? "Found" : "Valid",
+        label: fourthAxis ? (detail?.catalogWise ? "Matched" : "Found") : "Valid",
         count: filteredCategoryCounts.VALID,
         color: "success",
       },
@@ -533,6 +541,9 @@ export default function ReconciliationPanel({
   );
   const isClosed = detail.status === "CLOSED";
   const locked = pending || (!isClosed && !detail.canReview);
+  const deletableMissingTagCount = detail.deletableMissingTagCount ?? 0;
+  const canDeleteTags = fourthAxis && !locked && !isClosed &&
+    detail.canReview && deletableMissingTagCount > 0;
   const reviewingLine = pageRows.find((v) => v.id === reviewId);
   const reviewing = reviewingLine ? toReviewable(reviewingLine) : null;
 
@@ -603,6 +614,27 @@ export default function ReconciliationPanel({
       );
     } finally {
       setBulkSaving(false);
+    }
+  };
+
+  const handleDeleteMissingTags = async () => {
+    if (!canDeleteTags || deleteTagsInFlight.current) return;
+    deleteTagsInFlight.current = true;
+    setDeletingTags(true);
+    try {
+      const count = await deleteMissingTags();
+      setConfirmDeleteTags(false);
+      toast(
+        count === 0
+          ? "No active missing RFID tags to delete."
+          : `${count} missing RFID ${count === 1 ? "tag" : "tags"} deleted.`,
+        count === 0 ? "info" : "success",
+      );
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Failed to delete missing RFID tags.", "error");
+    } finally {
+      deleteTagsInFlight.current = false;
+      setDeletingTags(false);
     }
   };
 
@@ -867,6 +899,30 @@ export default function ReconciliationPanel({
                 <MenuItem value="RESOLVED">Resolved</MenuItem>
               </Select>
             </FormControl>
+            {fourthAxis && !isClosed && (
+              <Tooltip title={canDeleteTags ? "Delete all missing tags in this audit" : "No active missing tags available to delete"}>
+                <span>
+                  <CommonButton
+                    color="error"
+                    startIcon={<Trash2 size={17} />}
+                    disabled={!canDeleteTags || deletingTags || closing}
+                    onClick={() => setConfirmDeleteTags(true)}
+                    sx={{
+                      height: 40,
+                      bgcolor: "error.main",
+                      color: "error.contrastText",
+                      "&:hover": {
+                        bgcolor: "error.dark",
+                        color: "error.contrastText",
+                        "& svg": { color: "inherit" },
+                      },
+                    }}
+                  >
+                    Delete Tags
+                  </CommonButton>
+                </span>
+              </Tooltip>
+            )}
             {!location && !fourthAxis && (
               <Chip
                 size="small"
@@ -1206,6 +1262,10 @@ export default function ReconciliationPanel({
                             {v.tagNumber || v.materialCode || "—"}
                           </TableCell>
 
+                          <TableCell sx={{ overflowWrap: "anywhere" }}>
+                            {v.tagId ?? "—"}
+                          </TableCell>
+
                           <TableCell>
                             {v.classification?.trim() || "Empty"}{" "}
                           </TableCell>
@@ -1283,9 +1343,9 @@ export default function ReconciliationPanel({
                             size="small"
                             label={
                               v.issueType === "VALID"
-                                ? "Found"
+                                ? (detail?.catalogWise ? "Matched" : "Found")
                                 : v.issueType === "EXCESS"
-                                  ? "Unknown"
+                                  ? (v.catalogTagNumber ? "Mismatch" : "Unknown")
                                   : "Missing"
                             }
                             color={
@@ -1409,6 +1469,22 @@ export default function ReconciliationPanel({
         onClose={() => setReviewId(null)}
         onSave={handleSave}
       />
+
+      {fourthAxis && (
+        <ConfirmDeleteDialog
+          open={confirmDeleteTags}
+          title="DELETE TAGS"
+          description={
+            `Delete all ${deletableMissingTagCount} active missing RFID tag ${deletableMissingTagCount === 1 ? "record" : "records"} from RFID Tag Print for audit ${detail.auditNo}? This applies to the entire audit, regardless of filters or selected rows. Audit and reconciliation records will be retained.`
+          }
+          loading={deletingTags}
+          confirmText="DELETE"
+          onCancel={() => {
+            if (!deleteTagsInFlight.current) setConfirmDeleteTags(false);
+          }}
+          onConfirm={handleDeleteMissingTags}
+        />
+      )}
 
       <Dialog
         open={confirmClose}

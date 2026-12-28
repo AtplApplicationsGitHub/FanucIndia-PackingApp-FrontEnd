@@ -124,6 +124,31 @@ export function useReconciliationDetail(
     [apiType, id],
   );
 
+  const deleteMissingTags = useCallback(async () => {
+    if (id === null || auditType !== "free_stock") {
+      throw new Error("This action is only available for 4th Axis audits.");
+    }
+    const res = await fetchWithAuth(
+      API.AUDIT.RECONCILIATION.FOURTH_AXIS_DELETE_MISSING_TAGS(id),
+      { method: "DELETE" },
+    );
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(getBomAuditError(json, "Failed to delete missing RFID tags."));
+    }
+    const deletedCount = json.data?.deletedCount;
+    if (typeof deletedCount !== "number") {
+      throw new Error("The server did not return the RFID deletion result.");
+    }
+    // The original audit counts and review statuses are deliberately unchanged.
+    setDetail((current) =>
+      current?.id === id && current.auditType === "FREE_STOCK"
+        ? { ...current, deletableMissingTagCount: 0 }
+        : current,
+    );
+    return deletedCount;
+  }, [auditType, id]);
+
   const closeAudit = useCallback(async () => {
     if (id === null) return null;
     const res = await fetchWithAuth(
@@ -145,6 +170,7 @@ export function useReconciliationDetail(
     reload: load,
     saveDecision,
     saveBulkDecision,
+    deleteMissingTags,
     closeAudit,
   };
 }

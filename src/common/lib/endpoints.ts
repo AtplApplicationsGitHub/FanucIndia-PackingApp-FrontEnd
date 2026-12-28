@@ -517,6 +517,8 @@ export const API = {
         `${API_BASE_URL}/audit/reconciliation/LOCATION_AUDIT/${id}/report`,
       FOURTH_AXIS_REPORT: (id: number) =>
         `${API_BASE_URL}/audit/reconciliation/FREE_STOCK/${id}/report`,
+      FOURTH_AXIS_DELETE_MISSING_TAGS: (id: number) =>
+        `${API_BASE_URL}/audit/reconciliation/FREE_STOCK/${id}/missing-tags`,
       DETAIL: (auditType: string, id: number) =>
         `${API_BASE_URL}/audit/reconciliation/${auditType}/${id}`,
       LINES: (auditType: string, id: number) =>
