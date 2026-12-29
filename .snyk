@@ -1,0 +1,19 @@
+# Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.
+version: v1.25.1
+# ignores vulnerabilities until expiry date; change duration by modifying expiry date
+ignore:
+  SNYK-JS-AXIOS-24427179:
+    - '*':
+        reason: >-
+          Affected Fetch adapter configuration not used in reviewed frontend
+          source. No official patch available.
+        expires: 2027-01-28T00:00:00.000Z
+        created: 2026-12-29T06:42:34.125Z
+  SNYK-JS-JSZIP-24427184:
+    - '*':
+        reason: >-
+          ExcelJS processes spreadsheets in memory. No archive extraction to
+          filesystem identified. No official patch available.
+        expires: 2027-01-28T00:00:00.000Z
+        created: 2026-12-29T06:42:49.658Z
+patch: {}

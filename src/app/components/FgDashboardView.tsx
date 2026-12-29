@@ -255,7 +255,7 @@ export default function FgDashboardView() {
       const blob = await res.blob();
 
       if (action === "view" && isViewable(fileName)) {
-        secureView(blob);
+        secureView(blob, fileName);
       } else {
         secureDownload(blob, fileName);
       }
@@ -574,17 +574,11 @@ export default function FgDashboardView() {
 
       // Process the download
       const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute(
-        "download",
+
+      secureDownload(
+        blob,
         `FG_Dashboard_${dayjs().format("YYYYMMDD_HHmm")}.xlsx`,
       );
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
-      window.URL.revokeObjectURL(url);
 
       setSnackbar({
         open: true,

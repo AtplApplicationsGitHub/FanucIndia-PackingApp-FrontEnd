@@ -84,7 +84,9 @@
     "exceljs": {
       "archiver": "^8.0.0",
       "glob": "^10.4.5",
-      "unzipper": "0.12.5"
+      "unzipper": "0.12.5",
+      "fast-csv": "5.0.9",
+      "@fast-csv/parse": "5.0.9"
     }
   }
 }

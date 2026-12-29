@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import { useState, useEffect, useCallback } from "react";
 import { SalesOrder, Lookup } from "@/app/admin/components/types/admin";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
+import { secureDownload } from "@/common/lib/secure-download";
 
 export function useAssign() {
   const [orders, setOrders] = useState<SalesOrder[]>([]);
@@ -85,7 +86,6 @@ export function useAssign() {
       }
 
       const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
 
       const contentDisposition = response.headers.get("Content-Disposition");
       let filename =
@@ -99,14 +99,7 @@ export function useAssign() {
           filename = match[1];
         }
       }
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", filename);
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      secureDownload(blob, filename);
 
       return { success: true, missingOrders: [] };
     } catch (err: any) {
@@ -130,7 +123,9 @@ export function useAssign() {
 
     try {
       // 1. Get the simplified list for UI (Active Export List)
-      const listRes = await fetchWithAuth(`${API.ADMIN.ACTIVE_EXPORT_LIST}?includeF105=true`);
+      const listRes = await fetchWithAuth(
+        `${API.ADMIN.ACTIVE_EXPORT_LIST}?includeF105=true`,
+      );
       if (listRes.status === 401 || listRes.status === 403) {
         if (typeof window !== "undefined") window.location.href = "/login";
         return;
@@ -784,9 +779,10 @@ export function useAssign() {
 
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
-          const message = typeof errorData.message === "string"
-            ? errorData.message
-            : errorData.message?.message;
+          const message =
+            typeof errorData.message === "string"
+              ? errorData.message
+              : errorData.message?.message;
           throw new Error(message || "Failed to update orders");
         }
 
@@ -833,17 +829,8 @@ export function useAssign() {
 
       // Trigger file download
       const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute(
-        "download",
-        `ERP_Data_${dayjs().format("YYYYMMDD_HHmm")}.zip`,
-      );
-      document.body.appendChild(link);
-      link.click();
-      link.parentNode?.removeChild(link);
-      window.URL.revokeObjectURL(url);
+
+      secureDownload(blob, `ERP_Data_${dayjs().format("YYYYMMDD_HHmm")}.zip`);
 
       return { success: true, missingSOs };
     } catch (err: any) {

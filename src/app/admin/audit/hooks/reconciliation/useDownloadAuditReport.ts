@@ -4,6 +4,8 @@ import { useState } from "react";
 import { API, fetchWithAuth } from "@/common/lib/endpoints";
 import { getBomAuditError } from "../../utils/shared/getBomAuditError";
 import type { AuditType } from "../../types/audit";
+import { secureDownload } from "@/common/lib/secure-download";
+
 const REPORT_ENDPOINTS = {
   bom: API.BOM_AUDIT.REPORT,
   cycle_count: API.CYCLE_COUNT.REPORT,
@@ -30,14 +32,7 @@ export function useDownloadAuditReport(auditType: AuditType = "bom") {
       const fileName = match?.[1] ?? `${auditNo}_Report.xlsx`;
 
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      secureDownload(blob, fileName);
     } catch (err) {
       window.dispatchEvent(
         new CustomEvent("show-global-message", {

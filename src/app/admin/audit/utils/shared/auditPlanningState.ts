@@ -1,7 +1,7 @@
 import type { AuditListParams, AuditType } from "../../types/audit";
 import { AUDIT_TYPES } from "./auditLabels";
 
-const KEY = "audit_planning_state";
+const AUDIT_PLANNING_STORAGE_KEY = "audit_planning_state";
 const STATUSES = [
   "ALL",
   "ASSIGNED",
@@ -15,7 +15,7 @@ type Saved = { tab: AuditType; params: AuditListParams };
 // Load the saved planning state from sessionStorage
 export function loadPlanningState(): Saved | null {
   try {
-    const raw = sessionStorage.getItem(KEY);
+    const raw = sessionStorage.getItem(AUDIT_PLANNING_STORAGE_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
     return AUDIT_TYPES.includes(s?.tab) ? s : null;
@@ -25,13 +25,16 @@ export function loadPlanningState(): Saved | null {
 }
 export function savePlanningState(tab: AuditType, params: AuditListParams) {
   try {
-    sessionStorage.setItem(KEY, JSON.stringify({ tab, params }));
+    sessionStorage.setItem(
+      AUDIT_PLANNING_STORAGE_KEY,
+      JSON.stringify({ tab, params }),
+    );
   } catch {}
 }
 
 export function clearPlanningState() {
   try {
-    sessionStorage.removeItem(KEY);
+    sessionStorage.removeItem(AUDIT_PLANNING_STORAGE_KEY);
   } catch {}
 }
 

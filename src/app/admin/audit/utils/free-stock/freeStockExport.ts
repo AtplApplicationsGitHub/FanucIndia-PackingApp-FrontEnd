@@ -4,15 +4,10 @@ import type { FreeStockFilters } from "../../types/freeStock";
 import { freeStockApi } from "../../services/freeStock.service";
 import { checked } from "./freeStockErrors";
 import { stockCell } from "./freeStockFormat";
+import { secureDownload } from "@/common/lib/secure-download";
+
 export function saveBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob),
-    link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  secureDownload(blob, fileName);
 }
 export async function downloadReservationTemplate() {
   const response = await checked(

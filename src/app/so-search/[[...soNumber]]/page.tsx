@@ -262,7 +262,7 @@ export default function SoSearchPage() {
       .then((res) => (res.ok ? res.blob() : Promise.reject("Failed")))
       .then((blob) => {
         if (action === "view" && isViewable(fileName)) {
-          secureView(blob);
+          secureView(blob, fileName);
         } else {
           secureDownload(blob, fileName);
         }
@@ -306,7 +306,7 @@ export default function SoSearchPage() {
       const blob = await res.blob();
 
       if (action === "view" && isViewable(fileName)) {
-        secureView(blob);
+        secureView(blob, fileName);
       } else {
         secureDownload(blob, fileName);
       }
@@ -471,7 +471,7 @@ export default function SoSearchPage() {
       })
       .then((blob) => {
         if (action === "view" && isViewable(resolvedName)) {
-          secureView(blob);
+          secureView(blob, resolvedName);
         } else {
           secureDownload(blob, resolvedName);
         }
@@ -507,7 +507,7 @@ export default function SoSearchPage() {
       )
       .then((blob) => {
         if (action === "view" && isViewable(fileName)) {
-          secureView(blob);
+          secureView(blob, fileName);
         } else {
           secureDownload(blob, fileName);
         }

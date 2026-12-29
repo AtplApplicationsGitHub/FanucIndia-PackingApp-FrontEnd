@@ -22,7 +22,7 @@ import {
   alpha,
   Divider,
   Snackbar,
-  Alert
+  Alert,
 } from "@mui/material";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -72,10 +72,15 @@ export default function UploadAttachmentDialog({
 
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState("");
-  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">("success");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<"success" | "error">(
+    "success",
+  );
 
-  const handleSnackbarClose = (event?: React.SyntheticEvent | Event, reason?: string) => {
-    if (reason === 'clickaway') return;
+  const handleSnackbarClose = (
+    event?: React.SyntheticEvent | Event,
+    reason?: string,
+  ) => {
+    if (reason === "clickaway") return;
     setSnackbarOpen(false);
   };
 
@@ -130,8 +135,8 @@ export default function UploadAttachmentDialog({
         prev.map((x) =>
           batchRows.some((b) => b.id === x.id)
             ? { ...x, uploading: true, error: null }
-            : x
-        )
+            : x,
+        ),
       );
 
       try {
@@ -144,7 +149,7 @@ export default function UploadAttachmentDialog({
         const res = await uploadMaterialFiles(
           saleOrderNumber,
           undefined,
-          filesToUpload
+          filesToUpload,
         );
 
         const createdItems = res.items || [];
@@ -164,7 +169,7 @@ export default function UploadAttachmentDialog({
               };
             }
             return x;
-          })
+          }),
         );
         onUploaded?.();
         setSnackbarMessage("Files uploaded successfully");
@@ -176,12 +181,12 @@ export default function UploadAttachmentDialog({
           prev.map((x) =>
             batchRows.some((b) => b.id === x.id)
               ? { ...x, uploading: false, uploaded: false, error: msg }
-              : x
-          )
+              : x,
+          ),
         );
       }
     },
-    [saleOrderNumber, onUploaded]
+    [saleOrderNumber, onUploaded],
   );
 
   const onDrop = useCallback(
@@ -207,7 +212,7 @@ export default function UploadAttachmentDialog({
         void startBatchUpload(newRows);
       }
     },
-    [startBatchUpload]
+    [startBatchUpload],
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -237,14 +242,14 @@ export default function UploadAttachmentDialog({
   const beginEdit = (r: Row) => {
     if (!r.uploaded || !r.dbId) return;
     setRows((prev) =>
-      prev.map((x) => (x.id === r.id ? { ...x, editing: true } : x))
+      prev.map((x) => (x.id === r.id ? { ...x, editing: true } : x)),
     );
   };
 
   const saveDesc = async (r: Row, value: string) => {
     if (!r.dbId) return;
     setRows((prev) =>
-      prev.map((x) => (x.id === r.id ? { ...x, saving: true } : x))
+      prev.map((x) => (x.id === r.id ? { ...x, saving: true } : x)),
     );
     try {
       await updateMaterialFile(r.dbId, { description: value });
@@ -252,8 +257,8 @@ export default function UploadAttachmentDialog({
         prev.map((x) =>
           x.id === r.id
             ? { ...x, editing: false, saving: false, descDraft: value }
-            : x
-        )
+            : x,
+        ),
       );
       onUploaded?.();
       setSnackbarMessage("File description saved successfully");
@@ -261,7 +266,7 @@ export default function UploadAttachmentDialog({
       setSnackbarOpen(true);
     } finally {
       setRows((prev) =>
-        prev.map((x) => (x.id === r.id ? { ...x, saving: false } : x))
+        prev.map((x) => (x.id === r.id ? { ...x, saving: false } : x)),
       );
     }
   };
@@ -272,16 +277,29 @@ export default function UploadAttachmentDialog({
     const w = window.open("", "_blank");
     if (!w) return;
 
+    w.opener = null;
+
     try {
       const res = await fetchWithAuth(url, { method: "GET" });
       if (!res.ok) throw new Error(await res.text());
       const blob = await res.blob();
       const objUrl = URL.createObjectURL(blob);
-      w.location.href = objUrl;
+      const parsedUrl = new URL(objUrl);
+
+      if (
+        parsedUrl.protocol !== "blob:" ||
+        parsedUrl.origin !== window.location.origin
+      ) {
+        URL.revokeObjectURL(objUrl);
+        throw new Error("Invalid attachment URL");
+      }
+
+      w.location.href = parsedUrl.href;
+
       setTimeout(() => URL.revokeObjectURL(objUrl), 60_000);
     } catch {
       w.document.write(
-        '<p style="font-family:sans-serif">Failed to open file.</p>'
+        '<p style="font-family:sans-serif">Failed to open file.</p>',
       );
       w.document.close();
     }
@@ -293,18 +311,32 @@ export default function UploadAttachmentDialog({
   const lightYellow = alpha(theme.palette.primary.main, 0.25);
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 2 } }}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="md"
+      PaperProps={{ sx: { borderRadius: 2 } }}
+    >
       <DialogTitle
         sx={{
-          display: "flex", justifyContent: "center", alignItems: "center",
-          fontWeight: 700, fontSize: "20px", letterSpacing: 0.5,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          fontWeight: 700,
+          fontSize: "20px",
+          letterSpacing: 0.5,
           color: "error.main",
           pb: 1,
           position: "relative",
         }}
       >
         ATTACHMENTS
-        <IconButton size="small" onClick={onClose} sx={{ position: "absolute", right: 12 }}>
+        <IconButton
+          size="small"
+          onClick={onClose}
+          sx={{ position: "absolute", right: 12 }}
+        >
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
@@ -315,17 +347,18 @@ export default function UploadAttachmentDialog({
           sx={{
             mb: 2,
             p: 8,
-            border: (theme) => `2px dashed ${isDragActive ? theme.palette.primary.main : theme.palette.divider}`,
+            border: (theme) =>
+              `2px dashed ${isDragActive ? theme.palette.primary.main : theme.palette.divider}`,
             borderRadius: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            textAlign: 'center',
-            cursor: 'pointer',
-            bgcolor: isDragActive ? 'action.hover' : 'transparent',
-            transition: 'background-color 0.2s, border-color 0.2s',
-            '&:hover': { borderColor: 'primary.main' },
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            textAlign: "center",
+            cursor: "pointer",
+            bgcolor: isDragActive ? "action.hover" : "transparent",
+            transition: "background-color 0.2s, border-color 0.2s",
+            "&:hover": { borderColor: "primary.main" },
           }}
         >
           <input {...getInputProps()} />
@@ -337,13 +370,16 @@ export default function UploadAttachmentDialog({
             Supports all file types
           </Typography>
           {loadingList && (
-            <Box sx={{ mt: 1, width: '100%' }}>
+            <Box sx={{ mt: 1, width: "100%" }}>
               <LinearProgress />
             </Box>
           )}
         </Box>
 
-        <TableContainer component={Paper} sx={{ borderRadius: 2, overflow: 'hidden', boxShadow: 1 }}>
+        <TableContainer
+          component={Paper}
+          sx={{ borderRadius: 2, overflow: "hidden", boxShadow: 1 }}
+        >
           <Table
             size="small"
             sx={{
@@ -354,11 +390,24 @@ export default function UploadAttachmentDialog({
           >
             <TableHead sx={{ bgcolor: headerBg }}>
               <TableRow>
-                <TableCell sx={{ color: headerText, fontWeight: "bold" }}>S.No</TableCell>
-                <TableCell sx={{ color: headerText, fontWeight: "bold" }}>File Name</TableCell>
-                <TableCell sx={{ color: headerText, fontWeight: "bold" }}>Description</TableCell>
-                <TableCell sx={{ color: headerText, fontWeight: "bold" }}>Status</TableCell>
-                <TableCell align="center" sx={{ color: headerText, fontWeight: "bold" }}>Actions</TableCell>
+                <TableCell sx={{ color: headerText, fontWeight: "bold" }}>
+                  S.No
+                </TableCell>
+                <TableCell sx={{ color: headerText, fontWeight: "bold" }}>
+                  File Name
+                </TableCell>
+                <TableCell sx={{ color: headerText, fontWeight: "bold" }}>
+                  Description
+                </TableCell>
+                <TableCell sx={{ color: headerText, fontWeight: "bold" }}>
+                  Status
+                </TableCell>
+                <TableCell
+                  align="center"
+                  sx={{ color: headerText, fontWeight: "bold" }}
+                >
+                  Actions
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -392,8 +441,8 @@ export default function UploadAttachmentDialog({
                                 prev.map((x) =>
                                   x.id === r.id
                                     ? { ...x, descDraft: e.target.value }
-                                    : x
-                                )
+                                    : x,
+                                ),
                               )
                             }
                             onBlur={(e) => void saveDesc(r, e.target.value)}
@@ -402,7 +451,7 @@ export default function UploadAttachmentDialog({
                                 e.preventDefault();
                                 void saveDesc(
                                   r,
-                                  (e.target as HTMLInputElement).value
+                                  (e.target as HTMLInputElement).value,
                                 );
                               }
                             }}
