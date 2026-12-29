@@ -24,6 +24,7 @@ import {
   Moon,
   Monitor,
   ChevronRight,
+  BookOpen,
 } from "lucide-react";
 import { ColorModeContext, ColorMode } from "@/common/lib/color-mode-context";
 import { logoutUser } from "@/common/lib/auth";
@@ -50,7 +51,7 @@ export default function UserMenu({
   const [themeAnchor, setThemeAnchor] = useState<null | HTMLElement>(null);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [, setDetectedRole] = useState<UserRole | undefined>(userRole);
+  const [detectedRole, setDetectedRole] = useState<UserRole | undefined>(userRole);
 
   useEffect(() => {
     if (userRole) {
@@ -67,6 +68,13 @@ export default function UserMenu({
       }
     }
   }, [userRole]);
+
+  const effectiveRole = userRole ?? detectedRole;
+  const manualHref = effectiveRole === "ADMIN"
+    ? "/admin/user-manual"
+    : effectiveRole === "SALES"
+      ? "/sales/user-manual"
+      : null;
 
   const isMainOpen = Boolean(mainAnchor);
   const isThemeOpen = Boolean(themeAnchor);
@@ -193,6 +201,20 @@ export default function UserMenu({
           <ListItemText>THEMES</ListItemText>
           <ChevronRight size={14} style={{ marginLeft: "auto" }} />
         </MenuItem>
+
+        {variant === "full" && manualHref && (
+          <MenuItem
+            onClick={() => {
+              handleMainClose();
+              router.push(manualHref);
+            }}
+          >
+            <ListItemIcon>
+              <BookOpen size={18} />
+            </ListItemIcon>
+            <ListItemText>USER MANUAL</ListItemText>
+          </MenuItem>
+        )}
 
         {variant === "full" && [
           <MenuItem
