@@ -38,7 +38,7 @@ export function useIbdUploads() {
     limit: 10,
     search: "",
     uploadedDate: getISTDateKey(new Date()),
-    printFilter: "ALL",
+    printFilter: "NOT_PRINTED",
   }));
   const [searchInput, setSearchInput] = useState("");
   const [restored, setRestored] = useState(false);
@@ -112,9 +112,11 @@ export function useIbdUploads() {
       search,
       uploadedDate: uploadedDate ?? prev.uploadedDate,
       printFilter:
-        printFilter === "PRINTED" || printFilter === "NOT_PRINTED"
+        printFilter === "ALL" ||
+        printFilter === "PRINTED" ||
+        printFilter === "NOT_PRINTED"
           ? printFilter
-          : "ALL",
+          : "NOT_PRINTED",
     }));
     setSearchInput(qs.get("searchInput") ?? search);
     setRestored(true);
@@ -154,8 +156,6 @@ export function useIbdUploads() {
         ...prev,
         page: 1,
         search: "",
-        uploadedDate: "",
-        printFilter: "NOT_PRINTED",
       }));
       setSearchInput("");
     } catch (e) {
